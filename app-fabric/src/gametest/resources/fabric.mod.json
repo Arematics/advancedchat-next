@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "advancedchat-gametest",
+  "version": "1",
+  "name": "AdvancedChat Next: adapter tests",
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["advancedchat-gametest.mixins.json"],
+  "entrypoints": {
+    "fabric-client-gametest": ["com.arematics.advancedchat.gametest.AdapterTest"]
+  }
+}

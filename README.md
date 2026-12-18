@@ -6,7 +6,7 @@ log and server-provided views.
 > **AI-managed project.** The code, tests and documentation of this project are written and maintained by AI (Claude)
 > under human direction. Please keep that in mind when you review, use or contribute to it.
 
-**Status:** early foundation. There is no playable mod yet.
+**Status:** early foundation. The mod loads and records messages, but does not change the chat yet.
 
 ## Modules
 
@@ -14,15 +14,38 @@ log and server-provided views.
 |---|---|---|
 | `api` | Text and message model, UI description, ports, extension API | no |
 | `core` | Message processing and history | no |
+| `platform-mc-26.3` | Adapter for Minecraft 26.3: text, messages, actions, drawing | Minecraft |
+| `ui-owo` | Adapter for owo-lib: turns `UiNode` trees into screens | both |
+| `app-fabric` | Entry point that connects everything, adapter tests | both |
 
-Adapters for Minecraft and owo-lib follow in modules of their own. See [docs/architecture.md](docs/architecture.md).
+See [docs/architecture.md](docs/architecture.md).
 
 ## Build
 
-Requires JDK 25.
+Requires JDK 25. There is no official owo-lib for Minecraft 26.3 yet, so a pinned community port is built once:
+
+```bash
+scripts/install-owo.sh
+```
 
 ```bash
 ./gradlew build
+```
+
+The mod ends up in `app-fabric/build/libs` and contains owo-lib. It needs Fabric API.
+
+## Adapter tests
+
+They run in the real Minecraft client. Both commands accept `-Pbackend=opengl` (default) or `-Pbackend=vulkan`.
+
+```bash
+./gradlew :app-fabric:runClientGameTest
+```
+
+The same tests against the jar players install:
+
+```bash
+./gradlew :app-fabric:runReleaseJarTest
 ```
 
 ## Credits and license

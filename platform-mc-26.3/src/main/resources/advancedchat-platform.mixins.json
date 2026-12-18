@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.arematics.advancedchat.platform.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChatComponentMixin",
+    "ChatListenerMixin",
+    "ScreenInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

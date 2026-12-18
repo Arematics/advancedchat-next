@@ -1,0 +1,190 @@
+package com.arematics.advancedchat.gametest;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Objects;
+import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.message.MessageSource;
+import com.arematics.advancedchat.api.platform.ClientActions;
+import com.arematics.advancedchat.api.platform.NativeHandle;
+import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.app.AdvancedChat;
+import com.arematics.advancedchat.app.AdvancedChatClient;
+import com.arematics.advancedchat.platform.GuiCanvas;
+import com.arematics.advancedchat.platform.TextConverter;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.resources.Identifier;
+
+/** What every platform adapter has to do, checked in the real client. */
+public class AdapterTest implements FabricClientGameTest {
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        String backend = context.computeOnClient(mc -> RenderSystem.getDevice().getDeviceInfo().backendName());
+        Checks.check("backend " + backend, backend.equalsIgnoreCase(System.getProperty("advancedchat.test.backend")));
+
+        AdvancedChat chat = FabricLoader.getInstance()
+                .getEntrypoints("client", ClientModInitializer.class).stream()
+                .filter(AdvancedChatClient.class::isInstance)
+                .map(entrypoint -> Objects.requireNonNull(((AdvancedChatClient) entrypoint).chat()))
+                .findFirst().orElseThrow();
+
+        checkText(context, chat);
+        new UiCheck(context, chat).run("title");
+        registerCanvasCheck(chat.converter());
+
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            checkMessages(context, chat);
+            checkActions(context, chat);
+            context.takeScreenshot("canvas");
+            new UiCheck(context, chat).run("world");
+        }
+        Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
+        Checks.finished();
+    }
+
+    private void checkText(ClientGameTestContext context, AdvancedChat chat) {
+        TextConverter converter = chat.converter();
+        Component original = Component.literal("red ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+                .append(Component.literal("link").withStyle(style -> style
+                        .withBold(false)
+                        .withClickEvent(new ClickEvent.RunCommand("/help"))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("tip")))
+                        .withInsertion("inserted")))
+                .append(Component.translatable("gui.done"));
+
+        ChatText text = context.computeOnClient(mc -> converter.toChatText(original));
+        Checks.equal("plain text", original.getString(), text.plain());
+        TextStyle red = text.spans().getFirst().style();
+        Checks.check("color and bold", Objects.equals(red.color(), 0xFF5555) && red.bold() && red.handle() == null);
+
+        ChatText again = context.computeOnClient(mc -> converter.toChatText(converter.toComponent(text)));
+        Checks.equal("round trip keeps everything", text, again);
+        var link = converter.toStyle(text.spans().get(1).style());
+        Checks.check("click, hover and insertion survive", new ClickEvent.RunCommand("/help").equals(link.getClickEvent())
+                                                           && link.getHoverEvent() != null
+                                                           && "inserted".equals(link.getInsertion())
+                                                           && !link.isBold());
+
+        int width = chat.measurer().width("red ", red);
+        int expected = context.computeOnClient(mc -> mc.font.width(
+                Component.literal("red ").withStyle(ChatFormatting.BOLD)
+        ));
+        Checks.equal("bold text width", expected, width);
+    }
+
+    private void checkMessages(ClientGameTestContext context, AdvancedChat chat) {
+        context.runOnClient(mc -> vanilla(mc).clearMessages(true));
+        Checks.check("clearing empties the history", chat.history().messages().isEmpty());
+
+        context.runOnClient(mc -> {
+            vanilla(mc).addServerSystemMessage(Component.literal("from server"));
+            vanilla(mc).addClientSystemMessage(Component.literal("from client"));
+        });
+        List<ChatMessage> messages = chat.history().messages();
+        Checks.equal("server and client message", List.of(MessageSource.SERVER, MessageSource.CLIENT),
+                     messages.stream().map(ChatMessage::source).toList());
+        Checks.check("indicator is kept", messages.getFirst().indicator() != null);
+
+        context.runOnClient(mc -> chat.actions().sendChat("hallo äöü"));
+        ChatMessage own = waitForMessage(context, chat, "hallo äöü");
+        String name = context.computeOnClient(mc -> mc.player.getGameProfile().name());
+        Checks.equal("source of a player message", MessageSource.PLAYER, own.source());
+        Checks.check("sender is known", own.sender() != null && own.sender().name().equals(name));
+
+        MessageSignature signature = new MessageSignature(new byte[MessageSignature.BYTES]);
+        context.runOnClient(mc -> vanilla(mc).addPlayerMessage(Component.literal("signed"), signature, null));
+        ChatMessage signed = waitForMessage(context, chat, "signed");
+        Checks.check("no sender left over", signed.sender() == null && signed.signature() != null);
+        context.runOnClient(mc -> vanilla(mc).deleteMessage(new MessageSignature(new byte[MessageSignature.BYTES])));
+        Checks.check("server can delete a message", !chat.history().messages().contains(signed));
+    }
+
+    private void checkActions(ClientGameTestContext context, AdvancedChat chat) {
+        ClientActions actions = chat.actions();
+        String tooLong = "x".repeat(ClientActions.MAX_CHAT_LENGTH + 1);
+        Checks.check("too long message is refused", context.computeOnClient(mc -> {
+            try {
+                actions.sendChat(tooLong);
+                return false;
+            } catch (IllegalArgumentException expected) {
+                return true;
+            }
+        }));
+
+        context.runOnClient(mc -> actions.sendCommand("me waves"));
+        waitForMessage(context, chat, "waves");
+        Checks.passed("command");
+
+        // The test shares the clipboard with the desktop, so its content is restored
+        String clipboard = context.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
+        context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.CopyToClipboard("copied"))));
+        String copied = context.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
+        context.runOnClient(mc -> actions.copyToClipboard(clipboard));
+        Checks.equal("click copies", "copied", copied);
+
+        context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.RunCommand("/list"))));
+        waitForMessage(context, chat, "There are 1 of a max");
+        Checks.passed("click runs a command");
+
+        // Text in /me is signed, and Minecraft never signs something the player only clicked
+        context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.RunCommand("/me clicked"))));
+        context.waitForScreen(ConfirmScreen.class);
+        context.setScreen(() -> null);
+        Checks.passed("click on a signed command asks first");
+
+        URI uri = URI.create("https://example.com");
+        context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.OpenUrl(uri))));
+        context.waitForScreen(ConfirmLinkScreen.class);
+        context.setScreen(() -> null);
+        Checks.passed("click on a link asks first");
+    }
+
+    private NativeHandle handle(AdvancedChat chat, ClickEvent event) {
+        Component component = Component.literal("click").withStyle(style -> style.withClickEvent(event));
+        return Objects.requireNonNull(chat.converter().toChatText(component).spans().getFirst().style().handle());
+    }
+
+    private ChatMessage waitForMessage(ClientGameTestContext context, AdvancedChat chat, String content) {
+        context.waitFor(mc -> find(chat, content) != null);
+        return context.computeOnClient(mc -> find(chat, content));
+    }
+
+    private ChatMessage find(AdvancedChat chat, String content) {
+        return chat.history().messages().stream()
+                .filter(message -> message.original().plain().contains(content))
+                .findFirst().orElse(null);
+    }
+
+    private ChatComponent vanilla(Minecraft minecraft) {
+        return minecraft.gui.hud.getChat();
+    }
+
+    /** Drawing cannot be asserted reliably, so it ends up in the screenshot "canvas". */
+    private void registerCanvasCheck(TextConverter converter) {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("advancedchat-gametest", "canvas"), (graphics, delta) -> {
+            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter);
+            ChatText text = ChatText.of("Canvas ", TextStyle.EMPTY.withColor(0xFFAA00)).append(ChatText.of("clipped text äöü"));
+            canvas.fill(10, 10, 80, 14, 0xC0000000);
+            canvas.clipped(10, 10, 80, 14, () -> canvas.text(text, 13, 13, 0xFFFFFFFF));
+        });
+    }
+
+}

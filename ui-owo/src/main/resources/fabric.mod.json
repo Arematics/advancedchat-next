@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "advancedchat-ui",
+  "version": "0.1.0",
+  "name": "AdvancedChat Next: owo-lib adapter",
+  "license": "MIT",
+  "environment": "client",
+  "depends": {
+    "minecraft": "~26.3",
+    "owo": "*"
+  }
+}

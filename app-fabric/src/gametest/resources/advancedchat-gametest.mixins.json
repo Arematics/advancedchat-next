@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.arematics.advancedchat.gametest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["GraphicsApiMixin", "VsyncMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

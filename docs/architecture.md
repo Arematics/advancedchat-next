@@ -10,7 +10,12 @@ Both change incompatibly between versions. Everything except the adapters is the
 - Screens are described as a tree of `UiNode`. The UI adapter turns it into widgets.
 - The extension API contains no Minecraft or owo-lib types.
 
+- `ui-owo` gets the text conversion passed in and does not depend on a platform module.
+- Mixins contain no logic. They only forward to a normal class of the platform adapter.
+
 A version update means a new platform adapter and a rebuilt UI adapter. Logic and extensions stay as they are.
+
+`AdapterTest` in `app-fabric` describes what every adapter has to do. It runs in the real client with OpenGL and Vulkan.
 
 ## One history, many views
 
