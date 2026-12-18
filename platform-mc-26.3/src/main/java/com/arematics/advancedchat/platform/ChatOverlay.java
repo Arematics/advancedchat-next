@@ -7,6 +7,8 @@ import java.util.stream.Collectors;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.ChatArea;
 import com.arematics.advancedchat.api.platform.ChatDisplay;
+import com.arematics.advancedchat.api.platform.ChatFrame;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -14,6 +16,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.ChatComponent.DisplayMode;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.network.chat.ClickEvent;
@@ -21,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix3x2f;
 import org.slf4j.Logger;
 
 /** Shows a {@link ChatDisplay} in place of the vanilla chat and follows all vanilla chat options. */
@@ -38,6 +40,8 @@ public class ChatOverlay {
     private final Logger logger;
     private boolean failed;
     private boolean vanillaShown;
+    private int pointerX;
+    private int pointerY;
 
     public ChatOverlay(
             @NotNull Minecraft minecraft,
@@ -63,9 +67,9 @@ public class ChatOverlay {
         vanillaShown = isVanillaNeeded(mode);
         if (vanillaShown) return false;
 
-        graphics.pose().pushMatrix();
+        pointerX = mouseX;
+        pointerY = mouseY;
         try {
-            transform(graphics.pose());
             var pointer = new GuiCanvas.Pointer(mouseX, mouseY, mode.foreground, insertions);
             show(new GuiCanvas(graphics, font, converter, pointer), graphics.guiHeight(), mode);
             return true;
@@ -75,8 +79,6 @@ public class ChatOverlay {
             vanillaShown = true;
             logger.error("Chat display failed, using the vanilla chat", exception);
             return false;
-        } finally {
-            graphics.pose().popMatrix();
         }
     }
 
@@ -84,12 +86,43 @@ public class ChatOverlay {
     public boolean findClickableText(@NotNull ActiveTextCollector texts, int screenHeight, @NotNull DisplayMode mode) {
         if (isVanillaNeeded(mode)) return false;
 
-        ActiveTextCollector.Parameters parameters = texts.defaultParameters();
-        Matrix3x2f pose = new Matrix3x2f(parameters.pose());
-        transform(pose);
-        texts.defaultParameters(parameters.withPose(pose));
         show(new ClickCanvas(texts, converter), screenHeight, mode);
         return true;
+    }
+
+    /**
+     * A click into the open chat, before vanilla looks for clickable text.
+     *
+     * @return whether the click is used up
+     */
+    public boolean press(int x, int y, int button, @NotNull EditBox input) {
+        if (vanillaShown) return false;
+
+        pointerX = x;
+        pointerY = y;
+        boolean primary = button == InputConstants.MOUSE_BUTTON_LEFT;
+        if (!primary && button != InputConstants.MOUSE_BUTTON_RIGHT) return false;
+
+        boolean used = display.press(x, y, primary);
+        startInput(input);
+        return used;
+    }
+
+    public boolean drag(int x, int y) {
+        return !vanillaShown && display.drag(x, y);
+    }
+
+    public boolean release(int x, int y) {
+        return !vanillaShown && display.release(x, y);
+    }
+
+    /** Puts the start text of the current tab into an input nobody has typed into. */
+    public void startInput(@NotNull EditBox input) {
+        if (failed) return;
+
+        String value = input.getValue();
+        String wanted = display.startInput(value);
+        if (!wanted.equals(value)) input.setValue(wanted);
     }
 
     /** @return false if vanilla has to scroll itself */
@@ -116,17 +149,15 @@ public class ChatOverlay {
         return failed || mode.showRestrictedPrompt;
     }
 
-    private void transform(Matrix3x2f pose) {
-        float scale = minecraft.options.chatScale().get().floatValue();
-        pose.scale(scale, scale).translate(INDENT, 0);
-    }
-
     private void show(Canvas canvas, int screenHeight, DisplayMode mode) {
         ChatArea area = area(screenHeight, mode.foreground);
-        display.draw(canvas, area);
+        float scale = minecraft.options.chatScale().get().floatValue();
+        int screenWidth = minecraft.getWindow().getGuiScaledWidth();
+        display.draw(canvas, new ChatFrame(screenWidth, screenHeight, pointerX, pointerY, scale, area));
 
         long waiting = minecraft.gui.chatListener().queueSize();
-        if (waiting > 0) showWaiting(canvas, area, waiting);
+        if (waiting == 0) return;
+        canvas.layer(INDENT * scale, 0, scale, true, layer -> showWaiting(layer, area, waiting));
     }
 
     private ChatArea area(int screenHeight, boolean focused) {

@@ -1,0 +1,125 @@
+package com.arematics.advancedchat.core.layout;
+
+import java.util.ArrayList;
+import java.util.List;
+import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.TextMeasurer;
+import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextStyle;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/** The line above an open window: its tabs, a button for a new one, free room to move it and a grip to resize it. */
+class TabBar {
+
+    static final int HEIGHT = 12;
+
+    private static final int PADDING = 4;
+    private static final int GAP = 1;
+    private static final int ADD_WIDTH = 11;
+    private static final int GRIP_WIDTH = 9;
+
+    /** Always left free, so a window full of tabs can still be moved. */
+    private static final int HANDLE_WIDTH = 12;
+
+    private static final int BACKGROUND = 0x80000000;
+    private static final int TAB_COLOR = 0x60000000;
+    private static final int ACTIVE_COLOR = 0xB0303038;
+    private static final int ACCENT = 0xFFFFAA00;
+    private static final int TEXT = 0xFFB0B0B0;
+    private static final int ACTIVE_TEXT = 0xFFFFFFFF;
+
+    private final Bounds bounds;
+    private final boolean locked;
+    private final List<Item> items = new ArrayList<>();
+    private final int addX;
+
+    TabBar(@NotNull Bounds window, boolean locked, @NotNull List<Label> labels, @NotNull TextMeasurer measurer) {
+        this.bounds = new Bounds(window.x(), window.y(), window.width(), HEIGHT);
+        this.locked = locked;
+
+        int room = bounds.width() - ADD_WIDTH - HANDLE_WIDTH - GRIP_WIDTH;
+        int wanted = labels.stream().mapToInt(label -> width(label, measurer) + GAP).sum();
+        int widest = wanted <= room ? Integer.MAX_VALUE : room / labels.size() - GAP;
+        int x = bounds.x();
+        for (Label label : labels) {
+            int width = Math.max(1, Math.min(widest, width(label, measurer)));
+            items.add(new Item(label, x, width));
+            x += width + GAP;
+        }
+        this.addX = x;
+    }
+
+    void draw(@NotNull Canvas canvas, boolean current) {
+        int y = bounds.y();
+        canvas.fill(bounds.x(), y, bounds.width(), HEIGHT, BACKGROUND);
+        for (Item item : items) {
+            Label label = item.label;
+            canvas.fill(item.x, y, item.width, HEIGHT, label.active ? ACTIVE_COLOR : TAB_COLOR);
+            if (label.active) canvas.fill(item.x, y, item.width, 1, current ? ACCENT : TEXT);
+            canvas.clipped(item.x, y, item.width, HEIGHT, () -> canvas.text(
+                    text(label), item.x + PADDING, y + 2, label.active ? ACTIVE_TEXT : TEXT
+            ));
+        }
+        canvas.text(ChatText.of("+"), addX + 3, y + 2, TEXT);
+        if (!locked) drawGrip(canvas);
+    }
+
+    /** @return the tab at the point, or null */
+    @Nullable String tabAt(int x, int y) {
+        if (!bounds.contains(x, y)) return null;
+        return items.stream()
+                .filter(item -> x >= item.x && x < item.x + item.width)
+                .map(item -> item.label.tab)
+                .findFirst().orElse(null);
+    }
+
+    boolean isAdd(int x, int y) {
+        return bounds.contains(x, y) && x >= addX && x < addX + ADD_WIDTH;
+    }
+
+    boolean isGrip(int x, int y) {
+        return bounds.contains(x, y) && x >= bounds.right() - GRIP_WIDTH;
+    }
+
+    boolean contains(int x, int y) {
+        return bounds.contains(x, y);
+    }
+
+    /** @return where a tab dropped here belongs, not counting the dropped one itself */
+    int positionAt(int x, @NotNull String dropped) {
+        return (int) items.stream()
+                .filter(item -> !item.label.tab.equals(dropped) && item.x + item.width / 2 < x)
+                .count();
+    }
+
+    private void drawGrip(Canvas canvas) {
+        int right = bounds.right() - 2;
+        int top = bounds.y() + 2;
+        canvas.fill(right - 5, top, 5, 1, TEXT);
+        canvas.fill(right - 1, top, 1, 5, TEXT);
+    }
+
+    private static int width(Label label, TextMeasurer measurer) {
+        return 2 * PADDING + text(label).spans().stream()
+                .mapToInt(span -> measurer.width(span.content(), span.style()))
+                .sum();
+    }
+
+    private static ChatText text(Label label) {
+        ChatText name = ChatText.of(label.name);
+        if (label.unread == 0) return name;
+
+        String count = label.unread > 99 ? " 99+" : " " + label.unread;
+        return name.append(ChatText.of(count, TextStyle.EMPTY.withColor(ACCENT & 0xFFFFFF)));
+    }
+
+    record Label(@NotNull String tab, @NotNull String name, int unread, boolean active) {
+
+    }
+
+    private record Item(Label label, int x, int width) {
+
+    }
+
+}

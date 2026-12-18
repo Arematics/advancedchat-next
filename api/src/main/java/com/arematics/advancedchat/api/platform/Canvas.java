@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.api.platform;
 
+import java.util.function.Consumer;
 import com.arematics.advancedchat.api.text.ChatText;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,6 +14,13 @@ public interface Canvas {
 
     /** Draws the trust marker of a message and explains it to a player who points at it. */
     void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity);
+
+    /**
+     * Draws with an own origin and scale.
+     *
+     * @param pointed whether texts in it react to the mouse; false for everything covered by something else
+     */
+    void layer(double x, double y, double scale, boolean pointed, @NotNull Consumer<Canvas> drawing);
 
     /** Restricts everything drawn by the task to the given area. */
     void clipped(int x, int y, int width, int height, @NotNull Runnable drawing);

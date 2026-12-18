@@ -1,10 +1,12 @@
 package com.arematics.advancedchat.platform;
 
+import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
 import net.minecraft.client.gui.ActiveTextCollector;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix3x2f;
 
 /** Draws nothing. It only tells vanilla where which text is, so clicks are found exactly where the text is shown. */
 class ClickCanvas implements Canvas {
@@ -28,6 +30,23 @@ class ClickCanvas implements Canvas {
 
     @Override
     public void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity) {
+    }
+
+    @Override
+    public void layer(double x, double y, double scale, boolean pointed, @NotNull Consumer<Canvas> drawing) {
+        // Text covered by another window cannot be clicked
+        if (!pointed) return;
+
+        ActiveTextCollector.Parameters previous = texts.defaultParameters();
+        Matrix3x2f pose = new Matrix3x2f(previous.pose())
+                .translate((float) x, (float) y)
+                .scale((float) scale, (float) scale);
+        texts.defaultParameters(previous.withPose(pose));
+        try {
+            drawing.accept(this);
+        } finally {
+            texts.defaultParameters(previous);
+        }
     }
 
     @Override

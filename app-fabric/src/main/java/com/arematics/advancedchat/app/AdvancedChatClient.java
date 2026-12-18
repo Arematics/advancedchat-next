@@ -1,7 +1,6 @@
 package com.arematics.advancedchat.app;
 
 import java.nio.file.Path;
-import com.arematics.advancedchat.core.config.SettingsFile;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,12 +17,13 @@ public class AdvancedChatClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         // Font and chat do not exist before the client has started
-        Path settings = FabricLoader.getInstance().getConfigDir().resolve("advancedchat-next/settings.json");
+        Path folder = FabricLoader.getInstance().getConfigDir().resolve("advancedchat-next");
         ClientLifecycleEvents.CLIENT_STARTED.register(minecraft ->
-                chat = new AdvancedChat(minecraft, LOGGER, new SettingsFile(settings)));
+                chat = new AdvancedChat(minecraft, LOGGER, folder));
 
         // Key mappings have to be registered before the client has started
         new SettingsAccess(this::openSettings).register();
+        new ChatMouse(() -> chat).register();
     }
 
     private void openSettings() {

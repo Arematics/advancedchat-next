@@ -27,11 +27,23 @@ everywhere. The original text, signature and indicator of a message are never ch
 Only the message area is replaced. Input, command suggestions, drafts and narration remain vanilla, so other mods that
 extend the chat screen keep working.
 
+- `ChatLayout` arranges the windows. Every tab has its own `ChatWindow`, a view with its own filter and scroll position.
 - `ChatWindow` draws through `Canvas`. For clicks it draws once more onto a `ClickCanvas`, which hands the texts to the
   vanilla search. Clicks therefore always match what is shown and behave exactly like in vanilla.
 - All vanilla chat options apply.
 - If the display fails, or the account is restricted, the vanilla chat takes over. It keeps its own messages all the time.
 - A proxy moving the player to another server clears the chat for a moment. `ChatFeed.preserve` keeps the history.
+
+## Windows and tabs are plain data
+
+`Layout` is immutable and always complete: every tab is in exactly one window and no window is empty. A file edited by
+hand is repaired the same way. It is stored in `config/advancedchat-next/layout.json`.
+
+- A window without a `Placement` stays where vanilla shows its chat and follows the options of the game.
+- Positions are shares of the free room, so a window at an edge stays there when the size of the game changes.
+- Smaller windows are always in front. Otherwise a large one could hide them without a way to get them back.
+- Only the window under the mouse reacts, so covered text cannot be clicked.
+- Hidden tabs do not wrap lines. They only count unread messages until they are shown.
 
 ## Settings have layers
 

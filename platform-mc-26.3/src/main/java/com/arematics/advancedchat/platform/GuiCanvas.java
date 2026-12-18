@@ -67,6 +67,17 @@ public class GuiCanvas implements Canvas {
     }
 
     @Override
+    public void layer(double x, double y, double scale, boolean pointed, @NotNull Consumer<Canvas> drawing) {
+        graphics.pose().pushMatrix();
+        try {
+            graphics.pose().translate((float) x, (float) y).scale((float) scale, (float) scale);
+            drawing.accept(new GuiCanvas(graphics, font, converter, pointed ? pointer : Pointer.NONE));
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    @Override
     public void clipped(int x, int y, int width, int height, @NotNull Runnable drawing) {
         ActiveTextCollector.Parameters previous = parameters;
         graphics.enableScissor(x, y, x + width, y + height);

@@ -56,6 +56,11 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     }
 
     @Override
+    public void close() {
+        onClose();
+    }
+
+    @Override
     public void onClose() {
         minecraft.gui.setScreen(parent);
     }

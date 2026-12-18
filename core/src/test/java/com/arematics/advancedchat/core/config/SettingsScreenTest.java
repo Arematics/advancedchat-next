@@ -89,6 +89,11 @@ class SettingsScreenTest {
             replaced.put(slot, content);
         }
 
+        @Override
+        public void close() {
+            handler.onClose();
+        }
+
     }
 
     private static class OneWide implements TextMeasurer {

@@ -4,7 +4,7 @@ import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.TextStyle;
 
 /** Every character is one wide, bold ones are two. */
-class FixedWidth implements TextMeasurer {
+public class FixedWidth implements TextMeasurer {
 
     @Override
     public int width(String content, TextStyle style) {

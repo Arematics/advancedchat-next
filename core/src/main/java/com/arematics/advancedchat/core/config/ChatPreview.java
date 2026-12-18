@@ -53,7 +53,7 @@ class ChatPreview implements CanvasPainter {
     @Override
     public void paint(@NotNull Canvas canvas, int width, int height) {
         ChatArea area = new ChatArea(width - MARGINS, height, LINES, LINE_HEIGHT, TEXT_OFFSET, 1, 0.5f, true);
-        window.draw(new ShiftedCanvas(canvas, MARGIN_LEFT), area);
+        canvas.layer(MARGIN_LEFT, 0, 1, false, layer -> window.draw(layer, area));
     }
 
     private ChatMessage message(ChatText text) {

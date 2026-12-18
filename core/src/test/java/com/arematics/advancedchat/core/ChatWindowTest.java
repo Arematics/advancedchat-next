@@ -4,15 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
-import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.ChatArea;
-import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,10 +34,10 @@ class ChatWindowTest {
     void messagesFadeOutOnlyWhileTheChatIsClosed() {
         add("a");
         now = now.plusMillis(9500);
-        assertEquals(64, draw(false).textAlpha.getFirst());
+        assertEquals(64, draw(false).textAlpha().getFirst());
 
         now = now.plusSeconds(1);
-        assertTrue(draw(false).texts.isEmpty());
+        assertTrue(draw(false).texts().isEmpty());
         assertEquals(List.of("a"), shown());
     }
 
@@ -107,18 +102,18 @@ class ChatWindowTest {
         now = now.plusSeconds(60);
         history.add(ChatMessage.received(ChatText.of("a"), MessageSource.SERVER, now, null, null, null));
 
-        assertEquals(List.of("a (2)"), draw(false).texts);
+        assertEquals(List.of("a (2)"), draw(false).texts());
     }
 
     @Test
-    void followsTheChosenVisibility() {
+    void showsOnlyWhatPassesTheFilter() {
         add("a");
         shown();
 
-        window.showOnly(Set.of(MessageSource.PLAYER));
+        window.setFilter(message -> message.source() == MessageSource.PLAYER);
         assertTrue(shown().isEmpty());
 
-        window.showOnly(Set.of(MessageSource.PLAYER, MessageSource.SERVER));
+        window.setFilter(message -> true);
         assertEquals(List.of("a"), shown());
     }
 
@@ -127,7 +122,7 @@ class ChatWindowTest {
         ChatMessage message = Messages.server("a").withBackground(0x80FF0000);
         history.add(message);
 
-        assertEquals(0x80FF0000, draw(true).fills.getFirst());
+        assertEquals(0x80FF0000, draw(true).fills().getFirst());
     }
 
     private void add(String... contents) {
@@ -144,42 +139,6 @@ class ChatWindowTest {
         Recorder canvas = new Recorder();
         window.draw(canvas, new ChatArea(20, 100, 3, 9, 8, 1, 0.5f, focused));
         return canvas;
-    }
-
-    private static class Recorder implements Canvas {
-
-        private final List<String> texts = new ArrayList<>();
-        private final List<Integer> textAlpha = new ArrayList<>();
-        private final List<Integer> fills = new ArrayList<>();
-
-        @Override
-        public void fill(int x, int y, int width, int height, int argb) {
-            fills.add(argb);
-        }
-
-        @Override
-        public void text(ChatText text, int x, int y, int argb) {
-            texts.add(text.plain());
-            textAlpha.add(argb >>> 24);
-        }
-
-        @Override
-        public void indicator(NativeHandle indicator, int x, int y, int width, int height, float opacity) {
-        }
-
-        @Override
-        public void clipped(int x, int y, int width, int height, Runnable drawing) {
-            drawing.run();
-        }
-
-        /** Lines are drawn from the newest to the oldest, the unread label comes last. */
-        private List<String> inReadingOrder() {
-            List<String> ordered = new ArrayList<>(texts.stream().filter(text -> !text.startsWith("↓")).toList());
-            Collections.reverse(ordered);
-            texts.stream().filter(text -> text.startsWith("↓")).forEach(ordered::add);
-            return ordered;
-        }
-
     }
 
 }

@@ -9,14 +9,22 @@ log and server-provided views.
 **Status:** early foundation. The mod replaces the chat display: 5000 messages of history, a stable view while
 scrolled up, a counter for new messages and one for the input length. Time, colors, stacking and history size can be changed
 on a settings screen with search, preview and undo. It opens from the chat options of the game or with a key of your
-choice. There are no windows, tabs, filters or themes yet.
+choice.
+
+While the chat is open, every window has a tab bar:
+
+- Plus creates a tab, a right click edits one: which messages it shows, a start text such as `/msg Alex `, text size.
+- Drag a tab out to give it an own window, or onto another tab bar to move it there.
+- Drag the free part of the bar to move a window, its right end to resize it.
+
+There are no filters, macros, chat log or themes yet.
 
 ## Modules
 
 | Module | Content | May use Minecraft or owo-lib |
 |---|---|---|
 | `api` | Text and message model, UI description, ports, extension API | no |
-| `core` | Message processing, history, chat window and settings | no |
+| `core` | Message processing, history, windows, tabs and settings | no |
 | `platform-mc-26.3` | Adapter for Minecraft 26.3: text, messages, actions, drawing | Minecraft |
 | `ui-owo` | Adapter for owo-lib: turns `UiNode` trees into screens | both |
 | `app-fabric` | Entry point that connects everything, adapter tests | both |
@@ -39,7 +47,7 @@ The mod ends up in `app-fabric/build/libs` and contains owo-lib. It needs Fabric
 
 ## Adapter tests
 
-They run in the real Minecraft client. Both commands accept `-Pbackend=opengl` (default) or `-Pbackend=vulkan`.
+They run in the real Minecraft client, without a visible window, sound or access to the clipboard. Both commands accept `-Pbackend=opengl` (default) or `-Pbackend=vulkan`.
 
 ```bash
 ./gradlew :app-fabric:runClientGameTest

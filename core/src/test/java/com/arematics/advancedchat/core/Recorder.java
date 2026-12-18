@@ -1,0 +1,63 @@
+package com.arematics.advancedchat.core;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Consumer;
+import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.NativeHandle;
+import com.arematics.advancedchat.api.text.ChatText;
+
+/** Remembers what is drawn instead of drawing it. */
+public class Recorder implements Canvas {
+
+    private final List<String> texts = new ArrayList<>();
+    private final List<Integer> textAlpha = new ArrayList<>();
+    private final List<Integer> fills = new ArrayList<>();
+
+    @Override
+    public void fill(int x, int y, int width, int height, int argb) {
+        fills.add(argb);
+    }
+
+    @Override
+    public void text(ChatText text, int x, int y, int argb) {
+        texts.add(text.plain());
+        textAlpha.add(argb >>> 24);
+    }
+
+    @Override
+    public void indicator(NativeHandle indicator, int x, int y, int width, int height, float opacity) {
+    }
+
+    @Override
+    public void clipped(int x, int y, int width, int height, Runnable drawing) {
+        drawing.run();
+    }
+
+    @Override
+    public void layer(double x, double y, double scale, boolean pointed, Consumer<Canvas> drawing) {
+        drawing.accept(this);
+    }
+
+    public List<String> texts() {
+        return texts;
+    }
+
+    public List<Integer> textAlpha() {
+        return textAlpha;
+    }
+
+    public List<Integer> fills() {
+        return fills;
+    }
+
+    /** Lines are drawn from the newest to the oldest, the unread label comes last. */
+    public List<String> inReadingOrder() {
+        List<String> ordered = new ArrayList<>(texts.stream().filter(text -> !text.startsWith("↓")).toList());
+        Collections.reverse(ordered);
+        texts.stream().filter(text -> text.startsWith("↓")).forEach(ordered::add);
+        return ordered;
+    }
+
+}

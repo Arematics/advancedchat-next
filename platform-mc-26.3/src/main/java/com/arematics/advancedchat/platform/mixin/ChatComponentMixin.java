@@ -46,6 +46,11 @@ public class ChatComponentMixin implements ChatHook {
     }
 
     @Override
+    public @Nullable ChatOverlay advancedchat$overlay() {
+        return advancedchat$overlay;
+    }
+
+    @Override
     public void advancedchat$runWithSender(@NotNull Sender sender, @NotNull Runnable task) {
         advancedchat$sender = sender;
         try {

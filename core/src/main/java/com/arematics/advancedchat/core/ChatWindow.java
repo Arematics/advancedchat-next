@@ -4,21 +4,18 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
+import java.util.function.Predicate;
 import com.arematics.advancedchat.api.message.ChatMessage;
-import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.ChatArea;
-import com.arematics.advancedchat.api.platform.ChatDisplay;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
 import org.jetbrains.annotations.NotNull;
 
 /** A view on the history. Wrapped lines are cached and only the visible ones are drawn. */
-public class ChatWindow implements ChatDisplay, HistoryListener {
+public class ChatWindow implements HistoryListener {
 
     private static final int FADE_STEPS = 10;
 
@@ -38,7 +35,7 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
     private final InstantSource clock;
     private final List<Line> lines = new ArrayList<>();
     private ChatStyle style;
-    private Set<MessageSource> sources = EnumSet.allOf(MessageSource.class);
+    private Predicate<ChatMessage> filter = message -> true;
     private int width;
     private int page = 1;
     private int scrolled;
@@ -64,12 +61,12 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
         rebuild();
     }
 
-    @Override
     public void draw(@NotNull Canvas canvas, @NotNull ChatArea area) {
         page = Math.max(1, area.lines());
         if (width != area.width()) {
-            width = area.width();
             rebuild();
+            width = area.width();
+            history.messages().forEach(message -> lines.addAll(wrap(message)));
         }
         // Opening and closing the chat changes how many lines fit
         scroll(0);
@@ -86,23 +83,19 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
         drawUnread(canvas, area);
     }
 
-    @Override
+    /** @param amount positive to see older messages */
     public void scroll(int amount) {
         scrolled = Math.clamp(scrolled + (long) amount, 0, Math.max(0, lines.size() - page));
         if (scrolled == 0) unread = 0;
     }
 
-    @Override
     public void scrollToEnd() {
         scrolled = 0;
         unread = 0;
     }
 
-    @Override
-    public void showOnly(@NotNull Set<MessageSource> sources) {
-        if (this.sources.equals(sources)) return;
-
-        this.sources = Set.copyOf(sources);
+    public void setFilter(@NotNull Predicate<ChatMessage> filter) {
+        this.filter = filter;
         rebuild();
     }
 
@@ -144,15 +137,16 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
         scroll(belowView ? difference : 0);
     }
 
+    /** Waits for the next frame, so hidden windows cost nothing. */
     private void rebuild() {
+        width = 0;
         lines.clear();
-        history.messages().forEach(message -> lines.addAll(wrap(message)));
         scrollToEnd();
     }
 
     private List<Line> wrap(ChatMessage message) {
         // The width is unknown until the first frame, which then builds all lines
-        if (width == 0 || !sources.contains(message.source())) return List.of();
+        if (width == 0 || !filter.test(message)) return List.of();
 
         ChatText text = style.time(message.receivedAt()).append(message.display());
         if (message.count() > 1) text = text.append(ChatText.of(" (" + message.count() + ")", COUNT_STYLE));

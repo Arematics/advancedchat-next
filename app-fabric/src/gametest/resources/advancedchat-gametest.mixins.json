@@ -2,7 +2,14 @@
   "required": true,
   "package": "com.arematics.advancedchat.gametest.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["GraphicsApiMixin", "VsyncMixin"],
+  "client": [
+    "BackgroundAppMixin",
+    "ClipboardMixin",
+    "GraphicsApiMixin",
+    "HiddenWindowMixin",
+    "SilenceMixin",
+    "VsyncMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -57,6 +57,7 @@ public class AdapterTest implements FabricClientGameTest {
             context.takeScreenshot("canvas");
             new UiCheck(context, chat).run("world");
             new ChatCheck(context, chat).run();
+            new LayoutCheck(context, chat).run();
             new SettingsCheck(context, chat).run();
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
@@ -144,11 +145,8 @@ public class AdapterTest implements FabricClientGameTest {
         waitForMessage(context, chat, "waves");
         Checks.passed("command");
 
-        // The test shares the clipboard with the desktop, so its content is restored
-        String clipboard = context.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
         context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.CopyToClipboard("copied"))));
         String copied = context.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
-        context.runOnClient(mc -> actions.copyToClipboard(clipboard));
         Checks.equal("click copies", "copied", copied);
 
         context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.RunCommand("/list"))));

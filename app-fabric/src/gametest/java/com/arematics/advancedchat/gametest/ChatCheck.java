@@ -6,8 +6,8 @@ import java.util.function.Consumer;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.Canvas;
-import com.arematics.advancedchat.api.platform.ChatArea;
 import com.arematics.advancedchat.api.platform.ChatDisplay;
+import com.arematics.advancedchat.api.platform.ChatFrame;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.platform.ChatOverlay;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -251,7 +251,7 @@ class ChatCheck {
         private Set<MessageSource> sources = Set.of();
 
         @Override
-        public void draw(Canvas canvas, ChatArea area) {
+        public void draw(Canvas canvas, ChatFrame frame) {
             throw new IllegalStateException("Broken on purpose");
         }
 
@@ -266,6 +266,26 @@ class ChatCheck {
         @Override
         public void showOnly(Set<MessageSource> sources) {
             this.sources = sources;
+        }
+
+        @Override
+        public boolean press(int x, int y, boolean primary) {
+            return false;
+        }
+
+        @Override
+        public boolean drag(int x, int y) {
+            return false;
+        }
+
+        @Override
+        public boolean release(int x, int y) {
+            return false;
+        }
+
+        @Override
+        public String startInput(String input) {
+            return input;
         }
 
     }
