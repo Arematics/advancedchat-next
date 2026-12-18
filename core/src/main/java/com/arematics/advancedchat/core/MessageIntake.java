@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.core;
 
+import java.util.List;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ChatFeed;
 import com.arematics.advancedchat.api.platform.NativeHandle;
@@ -32,6 +33,12 @@ public class MessageIntake implements ChatFeed {
     @Override
     public void cleared() {
         history.clear();
+    }
+
+    @Override
+    public @NotNull Runnable preserve() {
+        List<ChatMessage> messages = history.messages();
+        return () -> history.restore(messages);
     }
 
 }

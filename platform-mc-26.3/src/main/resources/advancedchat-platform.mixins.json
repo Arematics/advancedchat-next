@@ -5,6 +5,8 @@
   "client": [
     "ChatComponentMixin",
     "ChatListenerMixin",
+    "ChatScreenMixin",
+    "ChatStateMixin",
     "ScreenInvoker"
   ],
   "injectors": {

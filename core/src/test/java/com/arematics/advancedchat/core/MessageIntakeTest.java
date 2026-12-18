@@ -3,6 +3,8 @@ package com.arematics.advancedchat.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.text.ChatText;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +43,18 @@ class MessageIntakeTest {
 
         intake.cleared();
         assertTrue(history.messages().isEmpty());
+    }
+
+    @Test
+    void preservedMessagesComeBackUnchanged() {
+        intake.received(Messages.server(ChatText.of("signed"), new Messages.Handle("signature")));
+        List<ChatMessage> before = history.messages();
+
+        Runnable restore = intake.preserve();
+        intake.cleared();
+        restore.run();
+
+        assertEquals(before, history.messages());
     }
 
 }

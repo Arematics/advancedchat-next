@@ -38,9 +38,13 @@ public class MessageHistory {
     public void add(@NotNull ChatMessage message) {
         if (stack(message)) return;
 
-        messages.add(message);
-        listeners.forEach(listener -> listener.onAdded(message));
-        if (messages.size() > capacity) removeAt(0);
+        append(message);
+    }
+
+    /** Replaces everything with messages that have been in the history before. */
+    public void restore(@NotNull List<ChatMessage> previous) {
+        clear();
+        previous.forEach(this::append);
     }
 
     /** @return whether a message with this signature existed */
@@ -60,6 +64,12 @@ public class MessageHistory {
         }
     }
 
+    private void append(ChatMessage message) {
+        messages.add(message);
+        listeners.forEach(listener -> listener.onAdded(message));
+        if (messages.size() > capacity) removeAt(0);
+    }
+
     private boolean stack(ChatMessage message) {
         // Signed messages stay separate, otherwise the server could no longer delete a single one of them
         if (message.signature() != null) return false;
@@ -69,7 +79,7 @@ public class MessageHistory {
             ChatMessage existing = messages.get(index);
             if (!isEqual(existing, message)) continue;
 
-            ChatMessage stacked = existing.withCount(existing.count() + message.count());
+            ChatMessage stacked = existing.withRepeat(message);
             messages.set(index, stacked);
             listeners.forEach(listener -> listener.onChanged(stacked));
             return true;

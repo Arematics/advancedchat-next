@@ -12,4 +12,11 @@ public interface ChatFeed {
 
     void cleared();
 
+    /**
+     * Called before the chat is cleared only for a moment, for example when a proxy moves the player to another server.
+     *
+     * @return brings the current messages back
+     */
+    @NotNull Runnable preserve();
+
 }

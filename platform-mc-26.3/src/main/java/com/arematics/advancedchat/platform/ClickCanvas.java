@@ -1,0 +1,38 @@
+package com.arematics.advancedchat.platform;
+
+import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.NativeHandle;
+import com.arematics.advancedchat.api.text.ChatText;
+import net.minecraft.client.gui.ActiveTextCollector;
+import org.jetbrains.annotations.NotNull;
+
+/** Draws nothing. It only tells vanilla where which text is, so clicks are found exactly where the text is shown. */
+class ClickCanvas implements Canvas {
+
+    private final ActiveTextCollector texts;
+    private final TextConverter converter;
+
+    ClickCanvas(@NotNull ActiveTextCollector texts, @NotNull TextConverter converter) {
+        this.texts = texts;
+        this.converter = converter;
+    }
+
+    @Override
+    public void text(@NotNull ChatText text, int x, int y, int argb) {
+        texts.accept(x, y, converter.toComponent(text));
+    }
+
+    @Override
+    public void fill(int x, int y, int width, int height, int argb) {
+    }
+
+    @Override
+    public void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity) {
+    }
+
+    @Override
+    public void clipped(int x, int y, int width, int height, @NotNull Runnable drawing) {
+        drawing.run();
+    }
+
+}

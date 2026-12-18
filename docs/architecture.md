@@ -22,6 +22,17 @@ A version update means a new platform adapter and a rebuilt UI adapter. Logic an
 `MessageHistory` is the only store. Windows, tabs and the log listen to it, so deleting or stacking a message takes effect
 everywhere. The original text, signature and indicator of a message are never changed by processing.
 
+## The vanilla chat screen stays
+
+Only the message area is replaced. Input, command suggestions, drafts and narration remain vanilla, so other mods that
+extend the chat screen keep working.
+
+- `ChatWindow` draws through `Canvas`. For clicks it draws once more onto a `ClickCanvas`, which hands the texts to the
+  vanilla search. Clicks therefore always match what is shown and behave exactly like in vanilla.
+- All vanilla chat options apply.
+- If the display fails, or the account is restricted, the vanilla chat takes over. It keeps its own messages all the time.
+- A proxy moving the player to another server clears the chat for a moment. `ChatFeed.preserve` keeps the history.
+
 ## Licensing rules
 
 The project is meant to be published under MIT.

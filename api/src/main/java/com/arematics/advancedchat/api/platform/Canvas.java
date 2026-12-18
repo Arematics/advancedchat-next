@@ -8,7 +8,11 @@ public interface Canvas {
 
     void fill(int x, int y, int width, int height, int argb);
 
+    /** @param argb color of spans without an own color; its alpha applies to the whole text */
     void text(@NotNull ChatText text, int x, int y, int argb);
+
+    /** Draws the trust marker of a message and explains it to a player who points at it. */
+    void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity);
 
     /** Restricts everything drawn by the task to the given area. */
     void clipped(int x, int y, int width, int height, @NotNull Runnable drawing);

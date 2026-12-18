@@ -1,0 +1,204 @@
+package com.arematics.advancedchat.core;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.message.MessageSource;
+import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.ChatArea;
+import com.arematics.advancedchat.api.platform.ChatDisplay;
+import com.arematics.advancedchat.api.platform.TextMeasurer;
+import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextStyle;
+import org.jetbrains.annotations.NotNull;
+
+/** A view on the history. Wrapped lines are cached and only the visible ones are drawn. */
+public class ChatWindow implements ChatDisplay, HistoryListener {
+
+    private static final Duration VISIBLE_TIME = Duration.ofSeconds(10);
+    private static final int FADE_STEPS = 10;
+
+    private static final int MARGIN_LEFT = 4;
+    private static final int MARGIN_RIGHT = 8;
+    private static final int INDICATOR_WIDTH = 2;
+    private static final int SCROLLBAR_WIDTH = 2;
+
+    private static final int WHITE = 0xFFFFFF;
+    private static final int SCROLLBAR_COLOR = 0xB0FFFFFF;
+    private static final int UNREAD_COLOR = 0xFFFFAA00;
+    private static final TextStyle COUNT_STYLE = TextStyle.EMPTY.withColor(0xAAAAAA);
+
+    private final MessageHistory history;
+    private final TextMeasurer measurer;
+    private final LineWrapper wrapper;
+    private final InstantSource clock;
+    private final List<Line> lines = new ArrayList<>();
+    private Set<MessageSource> sources = EnumSet.allOf(MessageSource.class);
+    private int width;
+    private int page = 1;
+    private int scrolled;
+    private int unread;
+
+    public ChatWindow(@NotNull MessageHistory history, @NotNull TextMeasurer measurer, @NotNull InstantSource clock) {
+        this.history = history;
+        this.measurer = measurer;
+        this.wrapper = new LineWrapper(measurer);
+        this.clock = clock;
+    }
+
+    @Override
+    public void draw(@NotNull Canvas canvas, @NotNull ChatArea area) {
+        page = Math.max(1, area.lines());
+        if (width != area.width()) {
+            width = area.width();
+            rebuild();
+        }
+        // Opening and closing the chat changes how many lines fit
+        scroll(0);
+
+        Instant now = clock.instant();
+        for (int row = 0; row < Math.min(page, lines.size() - scrolled); row++) {
+            Line line = lines.get(lines.size() - 1 - scrolled - row);
+            float opacity = area.focused() ? 1 : opacity(line.message, now);
+            if (opacity > 0) drawLine(canvas, area, line, area.bottom() - row * area.lineHeight(), opacity);
+        }
+
+        if (!area.focused()) return;
+        drawScrollbar(canvas, area);
+        drawUnread(canvas, area);
+    }
+
+    @Override
+    public void scroll(int amount) {
+        scrolled = Math.clamp(scrolled + (long) amount, 0, Math.max(0, lines.size() - page));
+        if (scrolled == 0) unread = 0;
+    }
+
+    @Override
+    public void scrollToEnd() {
+        scrolled = 0;
+        unread = 0;
+    }
+
+    @Override
+    public void showOnly(@NotNull Set<MessageSource> sources) {
+        if (this.sources.equals(sources)) return;
+
+        this.sources = Set.copyOf(sources);
+        rebuild();
+    }
+
+    @Override
+    public void onAdded(@NotNull ChatMessage message) {
+        List<Line> added = wrap(message);
+        if (added.isEmpty()) return;
+
+        lines.addAll(added);
+        if (scrolled == 0) return;
+
+        // Keep showing what the player is reading
+        scrolled += added.size();
+        unread++;
+    }
+
+    @Override
+    public void onChanged(@NotNull ChatMessage message) {
+        replace(message, wrap(message));
+    }
+
+    @Override
+    public void onRemoved(@NotNull ChatMessage message) {
+        replace(message, List.of());
+    }
+
+    private void replace(ChatMessage message, List<Line> replacement) {
+        int start = 0;
+        while (start < lines.size() && !lines.get(start).belongsTo(message)) start++;
+        int end = start;
+        while (end < lines.size() && lines.get(end).belongsTo(message)) end++;
+        if (start == end) return;
+
+        boolean belowView = lines.size() - start <= scrolled;
+        List<Line> previous = lines.subList(start, end);
+        int difference = replacement.size() - previous.size();
+        previous.clear();
+        lines.addAll(start, replacement);
+        scroll(belowView ? difference : 0);
+    }
+
+    private void rebuild() {
+        lines.clear();
+        history.messages().forEach(message -> lines.addAll(wrap(message)));
+        scrollToEnd();
+    }
+
+    private List<Line> wrap(ChatMessage message) {
+        // The width is unknown until the first frame, which then builds all lines
+        if (width == 0 || !sources.contains(message.source())) return List.of();
+
+        ChatText text = message.display();
+        if (message.count() > 1) text = text.append(ChatText.of(" (" + message.count() + ")", COUNT_STYLE));
+        return wrapper.wrap(text, width).stream().map(line -> new Line(message, line)).toList();
+    }
+
+    private float opacity(ChatMessage message, Instant now) {
+        double age = (double) Duration.between(message.receivedAt(), now).toMillis() / VISIBLE_TIME.toMillis();
+        double remaining = Math.clamp((1 - age) * FADE_STEPS, 0, 1);
+        return (float) (remaining * remaining);
+    }
+
+    private void drawLine(Canvas canvas, ChatArea area, Line line, int bottom, float opacity) {
+        int top = bottom - area.lineHeight();
+        ChatMessage message = line.message;
+        Integer background = message.background();
+        int color = background == null ? argb(0, area.backgroundOpacity() * opacity) : faded(background, opacity);
+        canvas.fill(-MARGIN_LEFT, top, MARGIN_LEFT + width + MARGIN_RIGHT, area.lineHeight(), color);
+
+        float textOpacity = area.textOpacity() * opacity;
+        if (message.indicator() != null) {
+            canvas.indicator(message.indicator(), -MARGIN_LEFT, top, INDICATOR_WIDTH, area.lineHeight(), textOpacity);
+        }
+        canvas.text(line.text, 0, bottom - area.textOffset(), argb(WHITE, textOpacity));
+    }
+
+    private void drawScrollbar(Canvas canvas, ChatArea area) {
+        if (lines.size() <= page) return;
+
+        int track = page * area.lineHeight();
+        int height = Math.max(area.lineHeight(), track * page / lines.size());
+        int offset = (track - height) * scrolled / (lines.size() - page);
+        int color = unread > 0 ? UNREAD_COLOR : SCROLLBAR_COLOR;
+        int left = width + MARGIN_RIGHT - SCROLLBAR_WIDTH;
+        canvas.fill(left, area.bottom() - offset - height, SCROLLBAR_WIDTH, height, color);
+    }
+
+    private void drawUnread(Canvas canvas, ChatArea area) {
+        if (unread == 0) return;
+
+        String label = "↓ " + unread;
+        int left = width + MARGIN_RIGHT - SCROLLBAR_WIDTH - measurer.width(label, TextStyle.EMPTY);
+        canvas.text(ChatText.of(label), left, area.bottom() + 2, UNREAD_COLOR);
+    }
+
+    private int faded(int argb, float opacity) {
+        return argb(argb & 0xFFFFFF, (argb >>> 24) / 255f * opacity);
+    }
+
+    private int argb(int rgb, float opacity) {
+        return Math.round(opacity * 255) << 24 | rgb;
+    }
+
+    private record Line(ChatMessage message, ChatText text) {
+
+        private boolean belongsTo(ChatMessage other) {
+            return message.id().equals(other.id());
+        }
+
+    }
+
+}

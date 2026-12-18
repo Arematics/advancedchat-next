@@ -5,6 +5,7 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.message.Sender;
 import com.arematics.advancedchat.api.platform.ChatFeed;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
@@ -15,10 +16,16 @@ import org.jetbrains.annotations.Nullable;
 /** Translates vanilla chat events for a feed. Keeps the mixins free of logic. */
 public class MessageReader {
 
+    private final Minecraft minecraft;
     private final ChatFeed feed;
     private final TextConverter converter;
 
-    public MessageReader(@NotNull ChatFeed feed, @NotNull TextConverter converter) {
+    public MessageReader(
+            @NotNull Minecraft minecraft,
+            @NotNull ChatFeed feed,
+            @NotNull TextConverter converter
+    ) {
+        this.minecraft = minecraft;
         this.feed = feed;
         this.converter = converter;
     }
@@ -27,7 +34,7 @@ public class MessageReader {
         MessageSignature signature = message.signature();
         GuiMessageTag tag = message.tag();
         feed.received(ChatMessage.received(
-                converter.toChatText(message.content()),
+                converter.toChatText(message.content(), minecraft.options.chatColors().get()),
                 toSource(message.source()),
                 Instant.now(),
                 sender,
@@ -44,7 +51,11 @@ public class MessageReader {
         feed.cleared();
     }
 
-    private MessageSource toSource(GuiMessageSource source) {
+    public @NotNull Runnable preserve() {
+        return feed.preserve();
+    }
+
+    static @NotNull MessageSource toSource(@NotNull GuiMessageSource source) {
         return switch (source) {
             case PLAYER -> MessageSource.PLAYER;
             case SYSTEM_SERVER -> MessageSource.SERVER;

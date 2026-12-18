@@ -8,6 +8,7 @@ import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextSpan;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.app.AdvancedChatClient;
@@ -55,6 +56,7 @@ public class AdapterTest implements FabricClientGameTest {
             checkActions(context, chat);
             context.takeScreenshot("canvas");
             new UiCheck(context, chat).run("world");
+            new ChatCheck(context, chat).run();
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
         Checks.finished();
@@ -82,6 +84,14 @@ public class AdapterTest implements FabricClientGameTest {
                                                            && link.getHoverEvent() != null
                                                            && "inserted".equals(link.getInsertion())
                                                            && !link.isBold());
+
+        Component legacy = Component.literal("\u00a7cred \u00a7lbold");
+        ChatText codes = context.computeOnClient(mc -> converter.toChatText(legacy));
+        Checks.equal("legacy color codes disappear from the text", "red bold", codes.plain());
+        Checks.check("legacy color codes become styles", Objects.equals(codes.spans().getFirst().style().color(), 0xFF5555)
+                                                         && codes.spans().getLast().style().bold());
+        Checks.equal("switched off legacy colors", List.of(TextStyle.EMPTY), context.computeOnClient(mc ->
+                converter.toChatText(legacy, false).spans().stream().map(TextSpan::style).toList()));
 
         int width = chat.measurer().width("red ", red);
         int expected = context.computeOnClient(mc -> mc.font.width(
@@ -180,7 +190,7 @@ public class AdapterTest implements FabricClientGameTest {
     /** Drawing cannot be asserted reliably, so it ends up in the screenshot "canvas". */
     private void registerCanvasCheck(TextConverter converter) {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("advancedchat-gametest", "canvas"), (graphics, delta) -> {
-            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter);
+            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, GuiCanvas.Pointer.NONE);
             ChatText text = ChatText.of("Canvas ", TextStyle.EMPTY.withColor(0xFFAA00)).append(ChatText.of("clipped text äöü"));
             canvas.fill(10, 10, 80, 14, 0xC0000000);
             canvas.clipped(10, 10, 80, 14, () -> canvas.text(text, 13, 13, 0xFFFFFFFF));

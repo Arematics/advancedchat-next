@@ -1,13 +1,17 @@
 package com.arematics.advancedchat.app;
 
+import java.time.InstantSource;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.ui.UiScreens;
+import com.arematics.advancedchat.core.ChatWindow;
 import com.arematics.advancedchat.core.MessageHistory;
 import com.arematics.advancedchat.core.MessageIntake;
 import com.arematics.advancedchat.core.MessagePipeline;
 import com.arematics.advancedchat.platform.ChatHook;
+import com.arematics.advancedchat.platform.ChatOverlay;
 import com.arematics.advancedchat.platform.FontMeasurer;
+import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.ui.OwoUiScreens;
@@ -33,8 +37,14 @@ public class AdvancedChat {
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.screens = new OwoUiScreens(minecraft, converter::toComponent);
 
+        ChatWindow window = new ChatWindow(history, measurer, InstantSource.system());
+        history.addListener(window);
+
         ChatHook chat = (ChatHook) minecraft.gui.hud.getChat();
-        chat.advancedchat$connect(new MessageIntake(pipeline, history), converter);
+        chat.advancedchat$connect(
+                new MessageReader(minecraft, new MessageIntake(pipeline, history), converter),
+                new ChatOverlay(minecraft, window, converter, logger)
+        );
     }
 
     public @NotNull TextConverter converter() {

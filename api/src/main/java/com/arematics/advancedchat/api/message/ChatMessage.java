@@ -62,6 +62,14 @@ public record ChatMessage(
         return copy(display, channel, background, count);
     }
 
+    /** Merges an equal message into this one. The newer time counts, so the message becomes visible again. */
+    public @NotNull ChatMessage withRepeat(@NotNull ChatMessage repeat) {
+        return new ChatMessage(
+                id, original, display, source, repeat.receivedAt, sender, signature, indicator, channel, background,
+                count + repeat.count
+        );
+    }
+
     private ChatMessage copy(ChatText display, String channel, Integer background, int count) {
         return new ChatMessage(
                 id, original, display, source, receivedAt, sender, signature, indicator, channel, background, count
