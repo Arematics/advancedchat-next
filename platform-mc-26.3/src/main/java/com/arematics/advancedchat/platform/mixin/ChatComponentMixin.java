@@ -75,9 +75,9 @@ public class ChatComponentMixin implements ChatHook {
     }
 
     @Inject(method = "clearMessages", at = @At("TAIL"))
-    private void advancedchat$onClear(boolean history, CallbackInfo info) {
+    private void advancedchat$onClear(boolean leaving, CallbackInfo info) {
         if (advancedchat$reader == null) return;
-        advancedchat$reader.cleared();
+        advancedchat$reader.cleared(leaving);
     }
 
     @Inject(method = "storeState", at = @At("RETURN"))

@@ -33,6 +33,17 @@ extend the chat screen keep working.
 - If the display fails, or the account is restricted, the vanilla chat takes over. It keeps its own messages all the time.
 - A proxy moving the player to another server clears the chat for a moment. `ChatFeed.preserve` keeps the history.
 
+## Settings have layers
+
+Values come from the default, a server suggestion, the player or a server profile; later ones win. A suggestion therefore
+never replaces a choice of the player. Only the layer of the player is stored, in `config/advancedchat-next/settings.json`.
+
+- Values are stored as text. Invalid ones are ignored, unknown keys are kept for extensions that are missing right now.
+- A damaged file is copied to `settings.json.broken` before defaults are used.
+- A `Setting` needs the texts `advancedchat.setting.<key>` and `advancedchat.setting.<key>.description`, a `SettingsPage`
+  needs `advancedchat.page.<id>`. The screen builds itself from that.
+- Screens change through `UiView.replace`. Only the named slot is rebuilt, so focus and scrolling stay.
+
 ## Licensing rules
 
 The project is meant to be published under MIT.

@@ -1,6 +1,7 @@
 package com.arematics.advancedchat.core;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ChatFeed;
 import com.arematics.advancedchat.api.platform.NativeHandle;
@@ -11,8 +12,14 @@ public class MessageIntake implements ChatFeed {
 
     private final MessagePipeline pipeline;
     private final MessageHistory history;
+    private final BooleanSupplier clearOnLeave;
 
-    public MessageIntake(@NotNull MessagePipeline pipeline, @NotNull MessageHistory history) {
+    public MessageIntake(
+            @NotNull MessagePipeline pipeline,
+            @NotNull MessageHistory history,
+            @NotNull BooleanSupplier clearOnLeave
+    ) {
+        this.clearOnLeave = clearOnLeave;
         this.pipeline = pipeline;
         this.history = history;
     }
@@ -31,7 +38,9 @@ public class MessageIntake implements ChatFeed {
     }
 
     @Override
-    public void cleared() {
+    public void cleared(boolean leaving) {
+        if (leaving && !clearOnLeave.getAsBoolean()) return;
+
         history.clear();
     }
 

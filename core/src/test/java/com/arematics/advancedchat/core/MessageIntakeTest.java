@@ -10,10 +10,11 @@ import org.junit.jupiter.api.Test;
 
 class MessageIntakeTest {
 
+    private boolean clearOnLeave = true;
     private final MessagePipeline pipeline = new MessagePipeline((id, exception) -> {
     });
     private final MessageHistory history = new MessageHistory(10, 0);
-    private final MessageIntake intake = new MessageIntake(pipeline, history);
+    private final MessageIntake intake = new MessageIntake(pipeline, history, () -> clearOnLeave);
 
     @Test
     void storesTheProcessedMessage() {
@@ -41,7 +42,7 @@ class MessageIntakeTest {
         intake.deleted(new Messages.Handle("signature"));
         assertEquals(1, history.messages().size());
 
-        intake.cleared();
+        intake.cleared(false);
         assertTrue(history.messages().isEmpty());
     }
 
@@ -51,10 +52,22 @@ class MessageIntakeTest {
         List<ChatMessage> before = history.messages();
 
         Runnable restore = intake.preserve();
-        intake.cleared();
+        intake.cleared(false);
         restore.run();
 
         assertEquals(before, history.messages());
+    }
+
+    @Test
+    void leavingClearsOnlyIfWanted() {
+        clearOnLeave = false;
+        intake.received(Messages.server("hello"));
+
+        intake.cleared(true);
+        assertEquals(1, history.messages().size());
+
+        intake.cleared(false);
+        assertTrue(history.messages().isEmpty());
     }
 
 }

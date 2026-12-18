@@ -18,7 +18,8 @@ public sealed interface UiNode {
 
     }
 
-    record TextInput(@NotNull String id, @NotNull String value, int maxLength) implements UiNode {
+    /** @param hint shown while the input is empty */
+    record TextInput(@NotNull String id, @NotNull String value, int maxLength, @NotNull String hint) implements UiNode {
 
     }
 
@@ -32,6 +33,29 @@ public sealed interface UiNode {
             options = List.copyOf(options);
             if (!options.contains(selected)) throw new IllegalArgumentException("Unknown option: " + selected);
         }
+
+    }
+
+    record Slider(@NotNull String id, int min, int max, int step, int value) implements UiNode {
+
+    }
+
+    record ColorPicker(@NotNull String id, int rgb) implements UiNode {
+
+    }
+
+    /** Takes the full width. Only for screens of the mod itself, a server cannot describe it. */
+    record Drawing(int height, @NotNull CanvasPainter painter) implements UiNode {
+
+    }
+
+    /** Gives a node a fixed width, for example a side bar. */
+    record Sized(int width, @NotNull UiNode content) implements UiNode {
+
+    }
+
+    /** A place whose content can be replaced later, see {@link UiView#replace}. */
+    record Slot(@NotNull String id, @NotNull UiNode content) implements UiNode {
 
     }
 

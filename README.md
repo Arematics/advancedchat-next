@@ -7,14 +7,16 @@ log and server-provided views.
 > under human direction. Please keep that in mind when you review, use or contribute to it.
 
 **Status:** early foundation. The mod replaces the chat display: 5000 messages of history, a stable view while
-scrolled up, a counter for new messages and one for the input length. There are no settings, windows or filters yet.
+scrolled up, a counter for new messages and one for the input length. Time, colors, stacking and history size can be changed
+on a settings screen with search, preview and undo. It opens from the chat options of the game or with a key of your
+choice. There are no windows, tabs, filters or themes yet.
 
 ## Modules
 
 | Module | Content | May use Minecraft or owo-lib |
 |---|---|---|
 | `api` | Text and message model, UI description, ports, extension API | no |
-| `core` | Message processing, history, line wrapping and chat window | no |
+| `core` | Message processing, history, chat window and settings | no |
 | `platform-mc-26.3` | Adapter for Minecraft 26.3: text, messages, actions, drawing | Minecraft |
 | `ui-owo` | Adapter for owo-lib: turns `UiNode` trees into screens | both |
 | `app-fabric` | Entry point that connects everything, adapter tests | both |

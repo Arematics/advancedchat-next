@@ -10,7 +10,8 @@ public interface ChatFeed {
 
     void deleted(@NotNull NativeHandle signature);
 
-    void cleared();
+    /** @param leaving true if the player left the world, false if they cleared the chat on purpose */
+    void cleared(boolean leaving);
 
     /**
      * Called before the chat is cleared only for a moment, for example when a proxy moves the player to another server.

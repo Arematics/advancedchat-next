@@ -47,8 +47,8 @@ public class MessageReader {
         feed.deleted(new NativeSignature(signature));
     }
 
-    public void cleared() {
-        feed.cleared();
+    public void cleared(boolean leaving) {
+        feed.cleared(leaving);
     }
 
     public @NotNull Runnable preserve() {

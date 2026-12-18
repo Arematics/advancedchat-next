@@ -14,16 +14,22 @@ import org.jetbrains.annotations.NotNull;
  */
 public class MessageHistory {
 
-    private final int capacity;
-    private final int stackRange;
+    private int capacity;
+    private int stackRange;
     private final List<ChatMessage> messages = new ArrayList<>();
     private final List<HistoryListener> listeners = new CopyOnWriteArrayList<>();
 
     /** @param stackRange how many of the newest messages are checked for an equal one; 0 turns stacking off */
     public MessageHistory(int capacity, int stackRange) {
+        configure(capacity, stackRange);
+    }
+
+    /** Takes effect at once for the capacity and for new messages for stacking. */
+    public final void configure(int capacity, int stackRange) {
         if (capacity < 1) throw new IllegalArgumentException("Capacity must be positive");
         this.capacity = capacity;
         this.stackRange = stackRange;
+        trim();
     }
 
     public void addListener(@NotNull HistoryListener listener) {
@@ -67,7 +73,13 @@ public class MessageHistory {
     private void append(ChatMessage message) {
         messages.add(message);
         listeners.forEach(listener -> listener.onAdded(message));
-        if (messages.size() > capacity) removeAt(0);
+        trim();
+    }
+
+    private void trim() {
+        while (messages.size() > capacity) {
+            removeAt(0);
+        }
     }
 
     private boolean stack(ChatMessage message) {

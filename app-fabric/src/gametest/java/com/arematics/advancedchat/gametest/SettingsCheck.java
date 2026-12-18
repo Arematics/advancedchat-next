@@ -1,0 +1,273 @@
+package com.arematics.advancedchat.gametest;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import com.arematics.advancedchat.api.config.Setting;
+import com.arematics.advancedchat.app.AdvancedChat;
+import com.arematics.advancedchat.core.ChatSettings;
+import com.arematics.advancedchat.core.config.Layer;
+import com.arematics.advancedchat.core.config.Settings;
+import com.arematics.advancedchat.core.config.SettingsFile;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import io.wispforest.owo.ui.core.ParentUIComponent;
+import io.wispforest.owo.ui.core.UIComponent;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.options.ChatOptionsScreen;
+import net.minecraft.network.chat.Component;
+
+/** Changes settings like a player and checks that they are applied and stored. */
+class SettingsCheck {
+
+    private final ClientGameTestContext context;
+    private final AdvancedChat chat;
+    private final OwoPointer pointer;
+
+    SettingsCheck(ClientGameTestContext context, AdvancedChat chat) {
+        this.context = context;
+        this.chat = chat;
+        this.pointer = new OwoPointer(context);
+    }
+
+    void run() {
+        checkTranslations();
+        openFromChatOptions();
+        checkControls();
+        checkUndoAndReset();
+        checkSearch();
+        checkClosing();
+        checkKeepingMessages();
+        resetAll();
+        checkGerman();
+    }
+
+    private void openFromChatOptions() {
+        context.setScreen(() -> new ChatOptionsScreen(null, Minecraft.getInstance().options));
+        context.waitTick();
+        context.takeScreenshot("settings-button");
+        int[] position = context.computeOnClient(mc -> {
+            AbstractWidget button = Screens.getWidgets(mc.gui.screen()).stream()
+                    .filter(widget -> widget.getMessage().getString().equals("AdvancedChat"))
+                    .findFirst().orElseThrow();
+            int scale = (int) mc.getWindow().getGuiScale();
+            return new int[] {(button.getX() + 10) * scale, (button.getY() + 10) * scale};
+        });
+        context.getInput().setCursorPos(position[0], position[1]);
+        context.waitTick();
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        pointer.waitFor("look.visible_seconds");
+        context.takeScreenshot("settings-look");
+        Checks.passed("settings open from the chat options");
+    }
+
+    private void checkControls() {
+        pointer.clickAt("look.visible_seconds", 0.99, 0.5);
+        expect("slider", ChatSettings.VISIBLE_SECONDS, 60);
+        pointer.moveTo("look.visible_seconds");
+        context.getInput().scroll(1);
+        context.waitTick();
+        expect("scrolling over a slider changes nothing", ChatSettings.VISIBLE_SECONDS, 60);
+
+        pointer.click("page:time");
+        pointer.waitFor("time.enabled");
+        pointer.click("time.enabled");
+        expect("toggle", ChatSettings.TIME_ENABLED, true);
+        pointer.chooseLastOption("time.format");
+        expect("choice", ChatSettings.TIME_FORMAT, "hh:mm a");
+
+        typeColor("#FFAA00");
+        expect("typed color", ChatSettings.TIME_COLOR, 0xFFAA00);
+        context.takeScreenshot("settings-time");
+        // Near the upper left corner of the picker, below the text box, every hue is almost white
+        pointer.clickAt("time.color", 0.01, 0.42);
+        int picked = get(ChatSettings.TIME_COLOR);
+        Checks.check("picked color " + Integer.toHexString(picked), picked != 0xFFAA00 && (picked & 0xFF) > 0xD0);
+    }
+
+    private void checkUndoAndReset() {
+        pointer.click("undo");
+        pointer.click("undo");
+        expect("undo works on one setting as one step", ChatSettings.TIME_FORMAT, "HH:mm");
+        expect("undo leaves earlier changes", ChatSettings.TIME_ENABLED, true);
+
+        pointer.waitFor("reset:time.enabled");
+        pointer.click("reset:time.enabled");
+        expect("reset", ChatSettings.TIME_ENABLED, false);
+        pointer.waitForNo("reset:time.enabled");
+        pointer.click("time.enabled");
+        expect("toggle works after a reset", ChatSettings.TIME_ENABLED, true);
+        typeColor("#55FF55");
+    }
+
+    private void checkSearch() {
+        pointer.click("search");
+        context.getInput().typeChars("repeats");
+        pointer.waitFor("history.stack_range");
+        Checks.check("search hides other settings", context.computeOnClient(mc -> pointer.find("time.color") == null));
+        context.takeScreenshot("settings-search");
+        pointer.clickAt("history.stack_range", 0.99, 0.5);
+        expect("setting found by searching", ChatSettings.STACK_RANGE, 20);
+
+        pointer.click("page:history");
+        pointer.waitFor("history.size");
+        context.takeScreenshot("settings-history");
+        pointer.clickAt("history.size", 0.01, 0.5);
+        expect("slider with steps", ChatSettings.HISTORY_SIZE, 100);
+    }
+
+    private void checkClosing() {
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitForScreen(ChatOptionsScreen.class);
+        Checks.passed("escape leads back to the chat options");
+
+        Map<String, String> stored = stored();
+        Checks.equal("settings are stored", context.computeOnClient(mc -> chat.settings().values(Layer.USER)), stored);
+        Checks.equal("stored value", "100", stored.get("history.size"));
+        Settings afterRestart = new Settings();
+        afterRestart.load(Layer.USER, stored);
+        Checks.equal("settings survive a restart", 0x55FF55, afterRestart.get(ChatSettings.TIME_COLOR));
+
+        context.setScreen(() -> null);
+        context.runOnClient(mc -> {
+            ChatComponent component = mc.gui.hud.getChat();
+            component.clearMessages(false);
+            for (int index = 0; index < 150; index++) {
+                component.addServerSystemMessage(Component.literal("Message " + index));
+            }
+            component.addServerSystemMessage(Component.literal("Again"));
+            component.addServerSystemMessage(Component.literal("Again"));
+        });
+        Checks.equal("smaller history is applied", 100, chat.history().messages().size());
+        Checks.equal("stacking is applied", 2, chat.history().messages().getLast().count());
+        context.getInput().pressKey(options -> options.keyChat);
+        context.waitForScreen(ChatScreen.class);
+        context.waitTick();
+        context.takeScreenshot("settings-applied");
+        context.setScreen(() -> null);
+    }
+
+    private void checkKeepingMessages() {
+        int before = chat.history().messages().size();
+        context.runOnClient(mc -> {
+            chat.settings().set(Layer.USER, ChatSettings.CLEAR_ON_LEAVE, "false");
+            mc.gui.hud.getChat().clearMessages(true);
+        });
+        Checks.equal("messages can be kept when leaving", before, chat.history().messages().size());
+        context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        Checks.check("clearing by key always works", chat.history().messages().isEmpty());
+    }
+
+    /** Also covers opening without another screen, as the key does. */
+    private void resetAll() {
+        context.runOnClient(mc -> {
+            settings().forEach(setting -> chat.settings().reset(Layer.USER, setting));
+            chat.openSettings();
+        });
+        pointer.waitFor("look.visible_seconds");
+        context.getInput().resizeWindow(1600, 900);
+        context.waitTick();
+        context.takeScreenshot("settings-large");
+        context.getInput().resizeWindow(854, 480);
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitFor(mc -> mc.gui.screen() == null);
+        Checks.equal("defaults are not stored", Map.of(), stored());
+    }
+
+    private void checkGerman() {
+        switchLanguage("de_de");
+        context.runOnClient(mc -> {
+            chat.settings().set(Layer.USER, ChatSettings.STACK_RANGE, "5");
+            chat.openSettings();
+        });
+        pointer.waitFor("page:history");
+        context.takeScreenshot("settings-german-look");
+        pointer.click("page:history");
+        pointer.waitFor("reset:history.stack_range");
+        context.takeScreenshot("settings-german-history");
+        pointer.click("reset:history.stack_range");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitFor(mc -> mc.gui.screen() == null);
+        switchLanguage("en_us");
+        Checks.passed("settings open in German");
+    }
+
+    private void switchLanguage(String code) {
+        CompletableFuture<Void> reloaded = context.computeOnClient(mc -> {
+            mc.options.languageCode = code;
+            mc.getLanguageManager().setSelected(code);
+            return mc.reloadResourcePacks();
+        });
+        context.waitFor(mc -> reloaded.isDone() && mc.gui.overlay() == null);
+    }
+
+    private void checkTranslations() {
+        JsonObject english = language("en_us");
+        JsonObject german = language("de_de");
+        Checks.equal("both languages have the same texts", english.keySet(), german.keySet());
+        Checks.check("every setting has a name and a description", settings().stream().allMatch(setting ->
+                english.has("advancedchat.setting." + setting.key())
+                && english.has("advancedchat.setting." + setting.key() + ".description")));
+    }
+
+    private JsonObject language(String name) {
+        String path = "/assets/advancedchat-next/lang/" + name + ".json";
+        try (Reader reader = new InputStreamReader(
+                Objects.requireNonNull(AdvancedChat.class.getResourceAsStream(path)), StandardCharsets.UTF_8
+        )) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private void typeColor(String color) {
+        context.runOnClient(mc -> {
+            UIComponent input = ((ParentUIComponent) pointer.find("time.color")).children().getFirst();
+            input.id("time.color.text");
+        });
+        pointer.click("time.color.text");
+        context.getInput().pressKey(InputConstants.KEY_END);
+        for (int index = 0; index < color.length(); index++) {
+            context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+        }
+        context.getInput().typeChars(color);
+        context.waitTick();
+    }
+
+    private List<Setting<?>> settings() {
+        return ChatSettings.PAGES.stream().<Setting<?>>flatMap(page -> page.settings().stream()).toList();
+    }
+
+    private Map<String, String> stored() {
+        try {
+            return new SettingsFile(
+                    FabricLoader.getInstance().getConfigDir().resolve("advancedchat-next/settings.json")
+            ).read();
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    private void expect(String name, Setting<?> setting, Object value) {
+        Checks.equal(name, value, get(setting));
+    }
+
+    private <T> T get(Setting<T> setting) {
+        return context.computeOnClient(mc -> chat.settings().get(setting));
+    }
+
+}

@@ -20,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 /** A view on the history. Wrapped lines are cached and only the visible ones are drawn. */
 public class ChatWindow implements ChatDisplay, HistoryListener {
 
-    private static final Duration VISIBLE_TIME = Duration.ofSeconds(10);
     private static final int FADE_STEPS = 10;
 
     private static final int MARGIN_LEFT = 4;
@@ -38,17 +37,31 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
     private final LineWrapper wrapper;
     private final InstantSource clock;
     private final List<Line> lines = new ArrayList<>();
+    private ChatStyle style;
     private Set<MessageSource> sources = EnumSet.allOf(MessageSource.class);
     private int width;
     private int page = 1;
     private int scrolled;
     private int unread;
 
-    public ChatWindow(@NotNull MessageHistory history, @NotNull TextMeasurer measurer, @NotNull InstantSource clock) {
+    public ChatWindow(
+            @NotNull MessageHistory history,
+            @NotNull TextMeasurer measurer,
+            @NotNull InstantSource clock,
+            @NotNull ChatStyle style
+    ) {
+        this.style = style;
         this.history = history;
         this.measurer = measurer;
         this.wrapper = new LineWrapper(measurer);
         this.clock = clock;
+    }
+
+    public void setStyle(@NotNull ChatStyle style) {
+        if (this.style.equals(style)) return;
+
+        this.style = style;
+        rebuild();
     }
 
     @Override
@@ -141,13 +154,13 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
         // The width is unknown until the first frame, which then builds all lines
         if (width == 0 || !sources.contains(message.source())) return List.of();
 
-        ChatText text = message.display();
+        ChatText text = style.time(message.receivedAt()).append(message.display());
         if (message.count() > 1) text = text.append(ChatText.of(" (" + message.count() + ")", COUNT_STYLE));
         return wrapper.wrap(text, width).stream().map(line -> new Line(message, line)).toList();
     }
 
     private float opacity(ChatMessage message, Instant now) {
-        double age = (double) Duration.between(message.receivedAt(), now).toMillis() / VISIBLE_TIME.toMillis();
+        double age = (double) Duration.between(message.receivedAt(), now).toMillis() / style.visibleTime().toMillis();
         double remaining = Math.clamp((1 - age) * FADE_STEPS, 0, 1);
         return (float) (remaining * remaining);
     }
@@ -156,11 +169,11 @@ public class ChatWindow implements ChatDisplay, HistoryListener {
         int top = bottom - area.lineHeight();
         ChatMessage message = line.message;
         Integer background = message.background();
-        int color = background == null ? argb(0, area.backgroundOpacity() * opacity) : faded(background, opacity);
+        int color = background == null ? argb(style.background(), area.backgroundOpacity() * opacity) : faded(background, opacity);
         canvas.fill(-MARGIN_LEFT, top, MARGIN_LEFT + width + MARGIN_RIGHT, area.lineHeight(), color);
 
         float textOpacity = area.textOpacity() * opacity;
-        if (message.indicator() != null) {
+        if (style.indicators() && message.indicator() != null) {
             canvas.indicator(message.indicator(), -MARGIN_LEFT, top, INDICATOR_WIDTH, area.lineHeight(), textOpacity);
         }
         canvas.text(line.text, 0, bottom - area.textOffset(), argb(WHITE, textOpacity));

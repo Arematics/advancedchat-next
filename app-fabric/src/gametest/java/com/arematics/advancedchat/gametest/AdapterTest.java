@@ -57,6 +57,7 @@ public class AdapterTest implements FabricClientGameTest {
             context.takeScreenshot("canvas");
             new UiCheck(context, chat).run("world");
             new ChatCheck(context, chat).run();
+            new SettingsCheck(context, chat).run();
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
         Checks.finished();

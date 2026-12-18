@@ -71,6 +71,10 @@ tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
     jvmArgs.add("-Dfabric.client.gametest")
     jvmArgs.add("-Dadvancedchat.test.backend=$backend")
     runDir = layout.buildDirectory.dir("run/releaseJarTest-$backend")
+
+    // Settings of an aborted run would change the next one
+    val settings = runDir.dir("config/advancedchat-next").get().asFile
+    doFirst { settings.deleteRecursively() }
 }
 
 tasks.processResources {

@@ -1,0 +1,236 @@
+package com.arematics.advancedchat.core.config;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import com.arematics.advancedchat.api.config.Setting;
+import com.arematics.advancedchat.api.config.SettingType;
+import com.arematics.advancedchat.api.config.SettingsPage;
+import com.arematics.advancedchat.api.platform.TextMeasurer;
+import com.arematics.advancedchat.api.platform.Translator;
+import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.api.ui.UiHandler;
+import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Direction;
+import com.arematics.advancedchat.api.ui.UiScreens;
+import com.arematics.advancedchat.api.ui.UiView;
+import org.jetbrains.annotations.NotNull;
+
+/** Pages on the left, settings of the page or search results on the right, a preview below. Changes apply on closing. */
+public class SettingsScreen implements UiHandler {
+
+    private static final String SEARCH = "search";
+    private static final String UNDO = "undo";
+    private static final String PAGE = "page:";
+    private static final String RESET = "reset:";
+    private static final String ROW = "row:";
+    private static final String STATUS = "status:";
+
+    private static final int PAGES_WIDTH = 80;
+    private static final int STATUS_WIDTH = 60;
+    private static final int MAX_SEARCH_LENGTH = 50;
+
+    private static final TextStyle SELECTED = TextStyle.EMPTY.withColor(0xFFAA00);
+    private static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(0xAAAAAA);
+
+    private final List<SettingsPage> pages;
+    private final Settings settings;
+    private final Translator translator;
+    private final Runnable onClose;
+    private final ChatPreview preview;
+    private UiView view;
+    private SettingsPage page;
+    private String search = "";
+
+    private SettingsScreen(
+            List<SettingsPage> pages,
+            Settings settings,
+            Translator translator,
+            TextMeasurer measurer,
+            Runnable onClose
+    ) {
+        this.pages = pages;
+        this.settings = settings;
+        this.translator = translator;
+        this.onClose = onClose;
+        this.preview = new ChatPreview(settings, measurer, translator);
+        this.page = pages.getFirst();
+    }
+
+    /** @param onClose stores and applies the settings */
+    public static void open(
+            @NotNull UiScreens screens,
+            @NotNull List<SettingsPage> pages,
+            @NotNull Settings settings,
+            @NotNull Translator translator,
+            @NotNull TextMeasurer measurer,
+            @NotNull Runnable onClose
+    ) {
+        settings.forgetChanges();
+        SettingsScreen screen = new SettingsScreen(pages, settings, translator, measurer, onClose);
+        ChatText title = ChatText.of(translator.translate("advancedchat.settings.title"));
+        screen.view = screens.open(title, screen.content(), screen);
+    }
+
+    @Override
+    public void onClick(@NotNull String id) {
+        if (id.equals(UNDO)) {
+            undo();
+        } else if (id.startsWith(PAGE)) {
+            pages.stream().filter(candidate -> id.equals(PAGE + candidate.id())).findFirst().ifPresent(this::show);
+        } else if (id.startsWith(RESET)) {
+            find(id.substring(RESET.length())).ifPresent(this::reset);
+        }
+    }
+
+    @Override
+    public void onChange(@NotNull String id, @NotNull String value) {
+        if (id.equals(SEARCH)) {
+            search = value.strip();
+            view.replace("pages", pageList());
+            view.replace("options", options());
+            return;
+        }
+        find(id).ifPresent(setting -> {
+            settings.set(Layer.USER, setting, value);
+            // The control itself stays untouched, otherwise a slider would be lost while it is dragged
+            view.replace(STATUS + id, status(setting));
+            changed();
+        });
+    }
+
+    @Override
+    public void onClose() {
+        onClose.run();
+    }
+
+    private void show(SettingsPage selected) {
+        page = selected;
+        search = "";
+        view.replace("search", searchInput());
+        view.replace("pages", pageList());
+        view.replace("options", options());
+    }
+
+    private void reset(Setting<?> setting) {
+        settings.reset(Layer.USER, setting);
+        view.replace(ROW + setting.key(), row(setting));
+        changed();
+    }
+
+    private void undo() {
+        String key = settings.undo();
+        if (key == null) return;
+
+        find(key).filter(visible()::contains).ifPresent(setting -> view.replace(ROW + key, row(setting)));
+        changed();
+    }
+
+    private void changed() {
+        preview.refresh();
+        view.replace("undo", undoButton());
+    }
+
+    private UiNode content() {
+        return new UiNode.Group(Direction.COLUMN, false, List.of(
+                new UiNode.Group(Direction.ROW, false, List.of(
+                        new UiNode.Slot("search", searchInput()),
+                        new UiNode.Slot("undo", undoButton())
+                )),
+                new UiNode.Group(Direction.ROW, false, List.of(
+                        new UiNode.Sized(PAGES_WIDTH, new UiNode.Slot("pages", pageList())),
+                        new UiNode.Slot("options", options())
+                )),
+                new UiNode.Drawing(ChatPreview.LINES * ChatPreview.LINE_HEIGHT, preview)
+        ));
+    }
+
+    private UiNode searchInput() {
+        return new UiNode.TextInput(SEARCH, search, MAX_SEARCH_LENGTH, text("settings.search"));
+    }
+
+    private UiNode undoButton() {
+        TextStyle style = settings.canUndo() ? TextStyle.EMPTY : DESCRIPTION;
+        return new UiNode.Button(UNDO, ChatText.of(text("settings.undo"), style));
+    }
+
+    private UiNode pageList() {
+        List<UiNode> buttons = pages.stream().<UiNode>map(candidate -> {
+            TextStyle style = search.isEmpty() && candidate == page ? SELECTED : TextStyle.EMPTY;
+            return new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id()), style));
+        }).toList();
+        return new UiNode.Group(Direction.COLUMN, true, buttons);
+    }
+
+    private UiNode options() {
+        List<UiNode> rows = new ArrayList<>();
+        visible().forEach(setting -> rows.add(new UiNode.Slot(ROW + setting.key(), row(setting))));
+        if (rows.isEmpty()) rows.add(new UiNode.Label(ChatText.of(text("settings.nothing_found"), DESCRIPTION)));
+        return new UiNode.Group(Direction.COLUMN, true, rows);
+    }
+
+    private UiNode row(Setting<?> setting) {
+        ChatText label = ChatText.of(name(setting) + "\n").append(ChatText.of(description(setting), DESCRIPTION));
+        return new UiNode.Group(Direction.ROW, false, List.of(
+                new UiNode.Label(label),
+                control(setting),
+                new UiNode.Sized(STATUS_WIDTH, new UiNode.Slot(STATUS + setting.key(), status(setting)))
+        ));
+    }
+
+    private UiNode control(Setting<?> setting) {
+        String key = setting.key();
+        String value = settings.getText(setting);
+        return switch (setting.type()) {
+            case SettingType.Toggle ignored -> new UiNode.Toggle(key, ChatText.EMPTY, Boolean.parseBoolean(value));
+            case SettingType.Number number ->
+                    new UiNode.Slider(key, number.min(), number.max(), number.step(), number.parse(value));
+            case SettingType.Color color -> new UiNode.ColorPicker(key, color.parse(value));
+            case SettingType.Choice choice -> new UiNode.Choice(key, choice.options(), value);
+        };
+    }
+
+    /** Shows where the value comes from, or offers to give up the own one. */
+    private UiNode status(Setting<?> setting) {
+        Layer origin = settings.origin(setting);
+        if (origin == Layer.USER) {
+            return new UiNode.Button(RESET + setting.key(), ChatText.of(text("settings.reset")));
+        }
+        String name = origin.name().toLowerCase(Locale.ROOT);
+        return new UiNode.Label(ChatText.of(text("settings.origin." + name), DESCRIPTION));
+    }
+
+    private List<Setting<?>> visible() {
+        if (search.isEmpty()) return page.settings();
+
+        String wanted = search.toLowerCase(Locale.ROOT);
+        return all().stream()
+                .filter(setting -> (name(setting) + " " + description(setting)).toLowerCase(Locale.ROOT).contains(wanted))
+                .toList();
+    }
+
+    private Optional<Setting<?>> find(String key) {
+        return all().stream().filter(setting -> setting.key().equals(key)).findFirst();
+    }
+
+    private List<Setting<?>> all() {
+        List<Setting<?>> all = new ArrayList<>();
+        pages.forEach(candidate -> all.addAll(candidate.settings()));
+        return all;
+    }
+
+    private String name(Setting<?> setting) {
+        return text("setting." + setting.key());
+    }
+
+    private String description(Setting<?> setting) {
+        return text("setting." + setting.key() + ".description");
+    }
+
+    private String text(String key) {
+        return translator.translate("advancedchat." + key);
+    }
+
+}

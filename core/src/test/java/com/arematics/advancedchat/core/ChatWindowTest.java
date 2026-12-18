@@ -21,7 +21,7 @@ class ChatWindowTest {
 
     private final MessageHistory history = new MessageHistory(100, 5);
     private Instant now = Instant.EPOCH;
-    private final ChatWindow window = new ChatWindow(history, new FixedWidth(), () -> now);
+    private final ChatWindow window = new ChatWindow(history, new FixedWidth(), () -> now, ChatStyle.DEFAULT);
 
     @BeforeEach
     void setUp() {
