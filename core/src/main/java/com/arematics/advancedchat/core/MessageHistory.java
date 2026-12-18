@@ -1,0 +1,93 @@
+package com.arematics.advancedchat.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.platform.NativeHandle;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * The only store of messages. Windows, tabs and the log are views on it, so deleting or stacking a message takes effect
+ * everywhere. Not thread-safe: use it from one thread only.
+ */
+public class MessageHistory {
+
+    private final int capacity;
+    private final int stackRange;
+    private final List<ChatMessage> messages = new ArrayList<>();
+    private final List<HistoryListener> listeners = new CopyOnWriteArrayList<>();
+
+    /** @param stackRange how many of the newest messages are checked for an equal one; 0 turns stacking off */
+    public MessageHistory(int capacity, int stackRange) {
+        if (capacity < 1) throw new IllegalArgumentException("Capacity must be positive");
+        this.capacity = capacity;
+        this.stackRange = stackRange;
+    }
+
+    public void addListener(@NotNull HistoryListener listener) {
+        listeners.add(listener);
+    }
+
+    /** @return all messages, oldest first */
+    public @NotNull List<ChatMessage> messages() {
+        return List.copyOf(messages);
+    }
+
+    public void add(@NotNull ChatMessage message) {
+        if (stack(message)) return;
+
+        messages.add(message);
+        listeners.forEach(listener -> listener.onAdded(message));
+        if (messages.size() > capacity) removeAt(0);
+    }
+
+    /** @return whether a message with this signature existed */
+    public boolean removeBySignature(@NotNull NativeHandle signature) {
+        for (int index = messages.size() - 1; index >= 0; index--) {
+            if (!signature.equals(messages.get(index).signature())) continue;
+
+            removeAt(index);
+            return true;
+        }
+        return false;
+    }
+
+    public void clear() {
+        while (!messages.isEmpty()) {
+            removeAt(messages.size() - 1);
+        }
+    }
+
+    private boolean stack(ChatMessage message) {
+        // Signed messages stay separate, otherwise the server could no longer delete a single one of them
+        if (message.signature() != null) return false;
+
+        int oldest = Math.max(0, messages.size() - stackRange);
+        for (int index = messages.size() - 1; index >= oldest; index--) {
+            ChatMessage existing = messages.get(index);
+            if (!isEqual(existing, message)) continue;
+
+            ChatMessage stacked = existing.withCount(existing.count() + message.count());
+            messages.set(index, stacked);
+            listeners.forEach(listener -> listener.onChanged(stacked));
+            return true;
+        }
+        return false;
+    }
+
+    private boolean isEqual(ChatMessage first, ChatMessage second) {
+        return first.signature() == null
+               && first.source() == second.source()
+               && first.original().equals(second.original())
+               && Objects.equals(first.sender(), second.sender())
+               && Objects.equals(first.channel(), second.channel());
+    }
+
+    private void removeAt(int index) {
+        ChatMessage removed = messages.remove(index);
+        listeners.forEach(listener -> listener.onRemoved(removed));
+    }
+
+}
