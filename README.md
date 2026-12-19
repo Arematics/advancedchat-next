@@ -17,7 +17,8 @@ While the chat is open, every window has a tab bar:
 - Drag a tab out to give it an own window, or onto another tab bar to move it there.
 - Drag the free part of the bar to move a window, its right end to resize it.
 
-Players are recognized even on servers with an own chat format, so replying and filtering by player work there too.
+Players are recognized even on servers with an own chat format, so their heads, replying and filtering by player work
+there too.
 
 Filters change new messages and tell you about them. They are opened from the settings screen:
 

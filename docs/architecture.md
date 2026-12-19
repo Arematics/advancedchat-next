@@ -77,6 +77,12 @@ and the option to turn suggestions off work as usual. Commands are left to the g
 - `Calculation` has its own small parser. Results that are not exact or too large are not offered.
 - Color codes keep all letters and their width, otherwise the cursor would be drawn at the wrong place.
 
+## Heads belong to the first line
+
+`ChatWindow` leaves room for a head if the id of the sender is known, also in the following lines of the message.
+`PlayerHeads` remembers the players, since their messages stay after they have left. Nothing is looked up on the internet
+for players known only by name.
+
 ## Filters work on the shown text
 
 `Filters` is an ordinary step of the `MessagePipeline`. The filters are plain data in

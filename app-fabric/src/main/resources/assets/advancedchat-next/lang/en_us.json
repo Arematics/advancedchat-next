@@ -177,5 +177,7 @@
   "advancedchat.shortcode.invalid": "Only a-z, 0-9 and _",
   "advancedchat.shortcode.taken": "Name already used",
   "advancedchat.settings.open": "Open",
-  "advancedchat.page.shortcodes.description": "Change them and add own ones"
+  "advancedchat.page.shortcodes.description": "Change them and add own ones",
+  "advancedchat.setting.look.heads": "Player heads",
+  "advancedchat.setting.look.heads.description": "In front of messages from known players"
 }

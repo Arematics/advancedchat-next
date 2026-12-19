@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.api.platform;
 
+import java.util.UUID;
 import java.util.function.Consumer;
 import com.arematics.advancedchat.api.text.ChatText;
 import org.jetbrains.annotations.NotNull;
@@ -14,6 +15,9 @@ public interface Canvas {
 
     /** Draws the trust marker of a message and explains it to a player who points at it. */
     void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity);
+
+    /** Draws the head of a player. It may look like a default skin, for example until the right one is loaded. */
+    void head(@NotNull UUID player, int x, int y, int size, float opacity);
 
     /**
      * Draws with an own origin and scale.

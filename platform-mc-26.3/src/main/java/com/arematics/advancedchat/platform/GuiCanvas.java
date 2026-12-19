@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.platform;
 
+import java.util.UUID;
 import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.NativeHandle;
@@ -25,6 +26,7 @@ public class GuiCanvas implements Canvas {
     private final GuiGraphicsExtractor graphics;
     private final Font font;
     private final TextConverter converter;
+    private final PlayerHeads heads;
     private final Pointer pointer;
     private final ActiveTextCollector texts;
     private ActiveTextCollector.Parameters parameters;
@@ -33,11 +35,13 @@ public class GuiCanvas implements Canvas {
             @NotNull GuiGraphicsExtractor graphics,
             @NotNull Font font,
             @NotNull TextConverter converter,
+            @NotNull PlayerHeads heads,
             @NotNull Pointer pointer
     ) {
         this.graphics = graphics;
         this.font = font;
         this.converter = converter;
+        this.heads = heads;
         this.pointer = pointer;
         this.texts = pointer.active
                 ? graphics.textRenderer(HoveredTextEffects.TOOLTIP_AND_CURSOR, insertionCursor())
@@ -67,11 +71,16 @@ public class GuiCanvas implements Canvas {
     }
 
     @Override
+    public void head(@NotNull UUID player, int x, int y, int size, float opacity) {
+        heads.draw(graphics, player, x, y, size, opacity);
+    }
+
+    @Override
     public void layer(double x, double y, double scale, boolean pointed, @NotNull Consumer<Canvas> drawing) {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate((float) x, (float) y).scale((float) scale, (float) scale);
-            drawing.accept(new GuiCanvas(graphics, font, converter, pointed ? pointer : Pointer.NONE));
+            drawing.accept(new GuiCanvas(graphics, font, converter, heads, pointed ? pointer : Pointer.NONE));
         } finally {
             graphics.pose().popMatrix();
         }

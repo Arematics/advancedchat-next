@@ -19,13 +19,15 @@ import org.jetbrains.annotations.Nullable;
  * @param visibleTime how long messages stay while the chat is closed
  * @param background  RGB, its opacity is a game option
  * @param indicators  whether the trust marker of a message is shown
+ * @param heads       whether messages start with the head of their player
  */
 public record ChatStyle(
         @Nullable String timePattern,
         int timeColor,
         @NotNull Duration visibleTime,
         int background,
-        boolean indicators
+        boolean indicators,
+        boolean heads
 ) {
 
     public static final ChatStyle DEFAULT = of(new Settings());
@@ -36,7 +38,8 @@ public record ChatStyle(
                 settings.get(ChatSettings.TIME_COLOR),
                 Duration.ofSeconds(settings.get(ChatSettings.VISIBLE_SECONDS)),
                 settings.get(ChatSettings.BACKGROUND),
-                settings.get(ChatSettings.INDICATORS)
+                settings.get(ChatSettings.INDICATORS),
+                settings.get(ChatSettings.HEADS)
         );
     }
 

@@ -1,8 +1,10 @@
 package com.arematics.advancedchat.core.config;
 
 import java.time.Instant;
+import java.util.UUID;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
+import com.arematics.advancedchat.api.message.Sender;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.ChatArea;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
@@ -26,6 +28,9 @@ class ChatPreview implements CanvasPainter {
     private static final int MARGINS = 12;
     private static final int TEXT_OFFSET = 8;
 
+    /** Nobody has this id, so the head is the default skin Alex. */
+    private static final Sender ALEX = new Sender(new UUID(0, 0), "Alex");
+
     private final Settings settings;
     private final TextMeasurer measurer;
     private final Translator translator;
@@ -45,7 +50,7 @@ class ChatPreview implements CanvasPainter {
 
         ChatText restart = ChatText.of(translator.translate("advancedchat.preview.server"), color(0xFFFF55));
         history.add(message(ChatText.of("Alex", color(0x55FFFF))
-                .append(ChatText.of(": " + translator.translate("advancedchat.preview.player")))));
+                .append(ChatText.of(": " + translator.translate("advancedchat.preview.player")))).withSender(ALEX));
         history.add(message(restart));
         history.add(message(restart));
     }

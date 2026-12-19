@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.platform;
 
+import java.util.UUID;
 import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.NativeHandle;
@@ -30,6 +31,10 @@ class ClickCanvas implements Canvas {
 
     @Override
     public void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity) {
+    }
+
+    @Override
+    public void head(@NotNull UUID player, int x, int y, int size, float opacity) {
     }
 
     @Override

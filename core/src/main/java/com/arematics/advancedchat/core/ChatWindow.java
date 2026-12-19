@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.Canvas;
@@ -24,6 +25,8 @@ public class ChatWindow implements HistoryListener {
     private static final int MARGIN_RIGHT = 8;
     private static final int INDICATOR_WIDTH = 2;
     private static final int SCROLLBAR_WIDTH = 2;
+    private static final int HEAD_SIZE = 8;
+    private static final int HEAD_GAP = 2;
 
     private static final int WHITE = 0xFFFFFF;
     private static final int SCROLLBAR_COLOR = 0xB0FFFFFF;
@@ -165,7 +168,19 @@ public class ChatWindow implements HistoryListener {
 
         ChatText text = style.time(message.receivedAt()).append(message.display());
         if (message.count() > 1) text = text.append(ChatText.of(" (" + message.count() + ")", COUNT_STYLE));
-        return wrapper.wrap(text, width).stream().map(line -> new Line(message, line)).toList();
+
+        UUID head = headOf(message);
+        int indent = head == null ? 0 : HEAD_SIZE + HEAD_GAP;
+        List<Line> wrapped = new ArrayList<>();
+        for (ChatText line : wrapper.wrap(text, Math.max(1, width - indent))) {
+            wrapped.add(new Line(message, line, indent, wrapped.isEmpty() ? head : null));
+        }
+        return wrapped;
+    }
+
+    /** Players known only by their name have none, since nobody can tell their skin. */
+    private @Nullable UUID headOf(ChatMessage message) {
+        return style.heads() && message.sender() != null ? message.sender().id() : null;
     }
 
     private float opacity(ChatMessage message, Instant now) {
@@ -188,7 +203,9 @@ public class ChatWindow implements HistoryListener {
         if (style.indicators() && message.indicator() != null) {
             canvas.indicator(message.indicator(), -MARGIN_LEFT, top, INDICATOR_WIDTH, area.lineHeight(), textOpacity);
         }
-        canvas.text(line.text, 0, bottom - area.textOffset(), argb(WHITE, textOpacity));
+        int textTop = bottom - area.textOffset();
+        if (line.head != null) canvas.head(line.head, 0, textTop, HEAD_SIZE, textOpacity);
+        canvas.text(line.text, line.indent, textTop, argb(WHITE, textOpacity));
     }
 
     private void drawScrollbar(Canvas canvas, ChatArea area) {
@@ -218,7 +235,8 @@ public class ChatWindow implements HistoryListener {
         return Math.round(opacity * 255) << 24 | rgb;
     }
 
-    private record Line(ChatMessage message, ChatText text) {
+    /** @param head only in the first line of a message */
+    private record Line(ChatMessage message, ChatText text, int indent, @Nullable UUID head) {
 
         private boolean belongsTo(ChatMessage other) {
             return message.id().equals(other.id());

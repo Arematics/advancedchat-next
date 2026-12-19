@@ -13,6 +13,7 @@ import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.app.AdvancedChatClient;
 import com.arematics.advancedchat.platform.GuiCanvas;
+import com.arematics.advancedchat.platform.PlayerHeads;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
@@ -48,7 +49,7 @@ public class AdapterTest implements FabricClientGameTest {
 
         checkText(context, chat);
         new UiCheck(context, chat).run("title");
-        registerCanvasCheck(chat.converter());
+        registerCanvasCheck(chat.converter(), chat.heads());
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
@@ -57,6 +58,7 @@ public class AdapterTest implements FabricClientGameTest {
             context.takeScreenshot("canvas");
             run("ui", () -> new UiCheck(context, chat).run("world"));
             run("chat", () -> new ChatCheck(context, chat).run());
+            run("heads", () -> new HeadCheck(context, chat).run());
             run("layout", () -> new LayoutCheck(context, chat).run());
             run("filters", () -> new FilterCheck(context, chat).run());
             run("menu", () -> new MenuCheck(context, chat).run());
@@ -196,9 +198,9 @@ public class AdapterTest implements FabricClientGameTest {
     }
 
     /** Drawing cannot be asserted reliably, so it ends up in the screenshot "canvas". */
-    private void registerCanvasCheck(TextConverter converter) {
+    private void registerCanvasCheck(TextConverter converter, PlayerHeads heads) {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("advancedchat-gametest", "canvas"), (graphics, delta) -> {
-            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, GuiCanvas.Pointer.NONE);
+            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, heads, GuiCanvas.Pointer.NONE);
             ChatText text = ChatText.of("Canvas ", TextStyle.EMPTY.withColor(0xFFAA00)).append(ChatText.of("clipped text äöü"));
             canvas.fill(10, 10, 80, 14, 0xC0000000);
             canvas.clipped(10, 10, 80, 14, () -> canvas.text(text, 13, 13, 0xFFFFFFFF));
