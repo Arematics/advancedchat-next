@@ -21,7 +21,7 @@
 > **This project is AI-managed.** Code, tests, texts and the logo are made and maintained by AI (Claude) under human
 > direction. Please keep that in mind when you use it, review it or contribute.
 >
-> **Status:** an early version. Files and the API can still change.
+> **Status:** beta, not final yet. Files and the API can still change.
 >
 > The mod currently bundles [owo-lib](https://github.com/wisp-forest/owo-lib) (MIT), you do not have to install it.
 
@@ -108,6 +108,9 @@ scripts/install-owo.sh
 `./gradlew build` creates the files of a release in `app-fabric/build/libs`, `paper/build/libs` and `velocity/build/libs`.
 
 ## Supported Minecraft versions
+
+> [!IMPORTANT]
+> AdvancedChat Next is in **beta** and not final yet. Expect bugs, and that files and the API still change.
 
 Every Minecraft version is supported until **six months after its release**, the newest one we have at least until the next
 one is ready. Minecraft has four larger versions a year, so there are two or three at the same time.
