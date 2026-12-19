@@ -93,6 +93,9 @@ class SettingsCheck {
         expect("typed color", ChatSettings.TIME_COLOR, 0xFFAA00);
         context.takeScreenshot("settings-time");
         // Near the upper left corner of the picker, below the text box, every hue is almost white
+        pointer.click("time.color.swatch");
+        context.waitFor(mc -> pointer.find("time.color").height() > 40);
+        context.takeScreenshot("settings-color");
         pointer.clickAt("time.color", 0.01, 0.42);
         int picked = get(ChatSettings.TIME_COLOR);
         Checks.check("picked color " + Integer.toHexString(picked), picked != 0xFFAA00 && (picked & 0xFF) > 0xD0);
@@ -271,8 +274,9 @@ class SettingsCheck {
 
     private void typeColor(String color) {
         context.runOnClient(mc -> {
-            UIComponent input = ((ParentUIComponent) pointer.find("time.color")).children().getFirst();
-            input.id("time.color.text");
+            ParentUIComponent row = (ParentUIComponent) ((ParentUIComponent) pointer.find("time.color")).children().getFirst();
+            row.children().getFirst().id("time.color.swatch");
+            row.children().getLast().id("time.color.text");
         });
         pointer.click("time.color.text");
         context.getInput().pressKey(InputConstants.KEY_END);

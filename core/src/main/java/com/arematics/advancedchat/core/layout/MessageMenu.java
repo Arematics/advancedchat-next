@@ -7,13 +7,14 @@ import com.arematics.advancedchat.api.platform.ChatFrame;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
 
 /** Menu next to the mouse for one message. Part of the chat and not a screen, so the typed text stays. */
 class MessageMenu {
 
-    static final int ENTRY_HEIGHT = 13;
+    static final int ENTRY_HEIGHT = 14;
 
     private static final int PADDING = 5;
     private static final int TEXT_OFFSET = 3;
@@ -21,10 +22,8 @@ class MessageMenu {
     /** The input and the hint above it are drawn in front of the chat. */
     private static final int INPUT_HEIGHT = 28;
 
-    private static final int BORDER = 0xFF606068;
-    private static final int BACKGROUND = 0xF0202026;
-    private static final int POINTED = 0xFF45454F;
-    private static final int TEXT = 0xFFFFFFFF;
+    private static final int MARGIN = 3;
+    private static final int RADIUS = 4;
 
     private final ChatMessage message;
     private final List<MenuEntry> entries;
@@ -43,7 +42,7 @@ class MessageMenu {
         this.entries = List.copyOf(entries);
         this.x = x;
         this.y = y;
-        this.width = 2 * PADDING + entries.stream()
+        this.width = 2 * (MARGIN + PADDING) + entries.stream()
                 .mapToInt(entry -> measurer.width(entry.text(), TextStyle.EMPTY))
                 .max().orElse(0);
     }
@@ -54,14 +53,19 @@ class MessageMenu {
 
     void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame) {
         Bounds bounds = bounds(frame);
-        canvas.fill(bounds.x() - 1, bounds.y() - 1, bounds.width() + 2, bounds.height() + 2, BORDER);
-        canvas.fill(bounds.x(), bounds.y(), bounds.width(), bounds.height(), BACKGROUND);
+        canvas.box(bounds.x(), bounds.y(), bounds.width(), bounds.height(), RADIUS, Palette.CONTROL_POINTED);
+        canvas.box(
+                bounds.x() + 1, bounds.y() + 1, bounds.width() - 2, bounds.height() - 2, RADIUS - 1, Palette.CARD
+        );
         for (int index = 0; index < entries.size(); index++) {
-            Bounds row = new Bounds(bounds.x(), bounds.y() + index * ENTRY_HEIGHT, width, ENTRY_HEIGHT);
+            Bounds row = new Bounds(
+                    bounds.x() + MARGIN, bounds.y() + MARGIN + index * ENTRY_HEIGHT, width - 2 * MARGIN, ENTRY_HEIGHT
+            );
             if (row.contains(frame.pointerX(), frame.pointerY())) {
-                canvas.fill(row.x(), row.y(), row.width(), row.height(), POINTED);
+                canvas.box(row.x(), row.y(), row.width(), row.height(), RADIUS - 1, Palette.CONTROL_POINTED);
             }
-            canvas.text(ChatText.of(entries.get(index).text()), row.x() + PADDING, row.y() + TEXT_OFFSET, TEXT);
+            ChatText text = ChatText.of(entries.get(index).text());
+            canvas.text(text, row.x() + PADDING, row.y() + TEXT_OFFSET, Palette.TEXT);
         }
     }
 
@@ -69,14 +73,15 @@ class MessageMenu {
         return bounds(frame).contains(pointX, pointY);
     }
 
-    /** Runs the entry at a point inside of the menu. */
+    /** Runs the entry at a point inside of the menu. The margin belongs to the nearest entry. */
     void choose(int pointY, @NotNull ChatFrame frame) {
-        entries.get((pointY - bounds(frame).y()) / ENTRY_HEIGHT).action().run();
+        int index = (pointY - bounds(frame).y() - MARGIN) / ENTRY_HEIGHT;
+        entries.get(Math.clamp(index, 0, entries.size() - 1)).action().run();
     }
 
     /** Opens below the mouse, or above it if the input is in the way. Never leaves the screen. */
     private Bounds bounds(ChatFrame frame) {
-        int height = entries.size() * ENTRY_HEIGHT;
+        int height = entries.size() * ENTRY_HEIGHT + 2 * MARGIN;
         boolean below = y + height <= frame.screenHeight() - INPUT_HEIGHT;
         return new Bounds(
                 Math.max(1, Math.min(x, frame.screenWidth() - width - 1)),

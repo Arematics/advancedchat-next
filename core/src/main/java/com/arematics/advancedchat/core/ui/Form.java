@@ -6,6 +6,7 @@ import java.util.Locale;
 import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import org.jetbrains.annotations.NotNull;
@@ -13,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 /** Rows with a name, an explanation and a control. All texts come from the language files below one prefix. */
 public class Form {
 
-    public static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(0xAAAAAA);
-    public static final TextStyle WARNING = TextStyle.EMPTY.withColor(0xFF5555);
+    public static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(Palette.MUTED_TEXT & 0xFFFFFF);
+    public static final TextStyle WARNING = TextStyle.EMPTY.withColor(Palette.DANGER & 0xFFFFFF);
     public static final UiNode NOTHING = new UiNode.Group(Direction.COLUMN, false, List.of());
 
     private final String prefix;
@@ -33,7 +34,7 @@ public class Form {
     /** Needs the texts {@code key} and {@code key.description}. */
     public @NotNull UiNode row(@NotNull String key, @NotNull UiNode control) {
         ChatText label = ChatText.of(text(key) + "\n").append(ChatText.of(text(key + ".description"), DESCRIPTION));
-        return new UiNode.Group(Direction.ROW, false, List.of(new UiNode.Label(label), control));
+        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(new UiNode.Label(label), control)));
     }
 
     public @NotNull UiNode toggle(@NotNull String id, boolean value) {

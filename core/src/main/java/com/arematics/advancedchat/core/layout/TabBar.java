@@ -6,6 +6,7 @@ import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.api.ui.Palette;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,11 +24,9 @@ class TabBar {
     private static final int HANDLE_WIDTH = 12;
 
     private static final int BACKGROUND = 0x80000000;
-    private static final int TAB_COLOR = 0x60000000;
-    private static final int ACTIVE_COLOR = 0xB0303038;
-    private static final int ACCENT = 0xFFFFAA00;
-    private static final int TEXT = 0xFFB0B0B0;
-    private static final int ACTIVE_TEXT = 0xFFFFFFFF;
+    private static final int ACTIVE_COLOR = 0x30FFFFFF;
+    private static final int RADIUS = 3;
+    private static final int MARK_HEIGHT = 2;
 
     private final Bounds bounds;
     private final boolean locked;
@@ -55,13 +54,16 @@ class TabBar {
         canvas.fill(bounds.x(), y, bounds.width(), HEIGHT, BACKGROUND);
         for (Item item : items) {
             Label label = item.label;
-            canvas.fill(item.x, y, item.width, HEIGHT, label.active ? ACTIVE_COLOR : TAB_COLOR);
-            if (label.active) canvas.fill(item.x, y, item.width, 1, current ? ACCENT : TEXT);
+            if (label.active) {
+                int mark = current ? Palette.ACCENT : Palette.MUTED_TEXT;
+                canvas.box(item.x, y, item.width, HEIGHT, RADIUS, ACTIVE_COLOR);
+                canvas.box(item.x + PADDING, y + HEIGHT - MARK_HEIGHT, item.width - 2 * PADDING, MARK_HEIGHT, 1, mark);
+            }
             canvas.clipped(item.x, y, item.width, HEIGHT, () -> canvas.text(
-                    text(label), item.x + PADDING, y + 2, label.active ? ACTIVE_TEXT : TEXT
+                    text(label), item.x + PADDING, y + 1, label.active ? Palette.TEXT : Palette.MUTED_TEXT
             ));
         }
-        canvas.text(ChatText.of("+"), addX + 3, y + 2, TEXT);
+        canvas.text(ChatText.of("+"), addX + 3, y + 2, Palette.MUTED_TEXT);
         if (!locked) drawGrip(canvas);
     }
 
@@ -96,8 +98,8 @@ class TabBar {
     private void drawGrip(Canvas canvas) {
         int right = bounds.right() - 2;
         int top = bounds.y() + 2;
-        canvas.fill(right - 5, top, 5, 1, TEXT);
-        canvas.fill(right - 1, top, 1, 5, TEXT);
+        canvas.fill(right - 5, top, 5, 1, Palette.MUTED_TEXT);
+        canvas.fill(right - 1, top, 1, 5, Palette.MUTED_TEXT);
     }
 
     private static int width(Label label, TextMeasurer measurer) {
@@ -111,7 +113,7 @@ class TabBar {
         if (label.unread == 0) return name;
 
         String count = label.unread > 99 ? " 99+" : " " + label.unread;
-        return name.append(ChatText.of(count, TextStyle.EMPTY.withColor(ACCENT & 0xFFFFFF)));
+        return name.append(ChatText.of(count, TextStyle.EMPTY.withColor(Palette.ACCENT & 0xFFFFFF)));
     }
 
     record Label(@NotNull String tab, @NotNull String name, int unread, boolean active) {

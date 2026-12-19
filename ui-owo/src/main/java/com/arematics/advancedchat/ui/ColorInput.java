@@ -1,42 +1,58 @@
 package com.arematics.advancedchat.ui;
 
 import java.util.function.IntConsumer;
+import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.ColorPickerComponent;
 import io.wispforest.owo.ui.component.TextBoxComponent;
-import io.wispforest.owo.ui.component.UIComponents;
 import io.wispforest.owo.ui.container.FlowLayout;
+import io.wispforest.owo.ui.container.UIContainers;
 import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.Sizing;
 import org.jetbrains.annotations.NotNull;
 
-/** Color area and hue bar with a text box for exact values. Both always show the same color. */
+/** Shows the color and a text box for exact values. A click on the color opens the color area and the hue bar. */
 class ColorInput extends FlowLayout {
 
     private static final int WIDTH = 80;
-    /** Its border is drawn outside of its width. */
-    private static final int BOX_WIDTH = WIDTH - 2;
     private static final int PICKER_HEIGHT = 40;
     private static final int HUE_WIDTH = 10;
-    private static final int GAP = 2;
+    private static final int GAP = 4;
+    /** Left and right together, given by owo. */
+    private static final int BOX_MARGINS = 2;
 
     private final ColorPickerComponent picker = new ColorPickerComponent();
-    private final TextBoxComponent box = UIComponents.textBox(Sizing.fixed(BOX_WIDTH));
+    private final TextBoxComponent box;
     private final IntConsumer onChange;
     private int rgb;
 
-    ColorInput(int rgb, @NotNull IntConsumer onChange) {
+    ColorInput(@NotNull Theme theme, int rgb, @NotNull IntConsumer onChange) {
         super(Sizing.fixed(WIDTH), Sizing.content(), Algorithm.VERTICAL);
         this.rgb = rgb;
         this.onChange = onChange;
+        this.box = new TextField(theme, Sizing.fixed(WIDTH - Theme.CONTROL_HEIGHT - GAP - BOX_MARGINS));
 
         picker.selectorWidth(HUE_WIDTH).selectorPadding(GAP).selectedColor(Color.ofRgb(rgb));
         picker.sizing(Sizing.fixed(WIDTH), Sizing.fixed(PICKER_HEIGHT));
         box.setMaxLength(7);
         box.text(toText(rgb));
-        child(box).child(picker).gap(GAP);
+
+        ButtonComponent swatch = new Swatch(theme, () -> this.rgb, this::togglePicker);
+        FlowLayout row = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
+        child(row.child(swatch).child(box).gap(GAP)).gap(GAP);
 
         picker.onChanged().subscribe(color -> picked(color.rgb() & 0xFFFFFF));
         box.onChanged().subscribe(this::typed);
+    }
+
+    /** The click is still being handled, so the content may only change afterwards. */
+    private void togglePicker() {
+        queue(() -> {
+            if (picker.hasParent()) {
+                removeChild(picker);
+            } else {
+                child(picker);
+            }
+        });
     }
 
     private void picked(int color) {

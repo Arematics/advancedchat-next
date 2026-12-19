@@ -77,6 +77,12 @@ and the option to turn suggestions off work as usual. Commands are left to the g
 - `Calculation` has its own small parser. Results that are not exact or too large are not offered.
 - Color codes keep all letters and their width, otherwise the cursor would be drawn at the wrong place.
 
+## One look for everything
+
+Screens describe what a button means (`UiNode.Look`), not how it looks. The colors are in `Palette`, the shapes in `Theme`
+of the owo adapter. `RoundCorners` cuts round corners out of circles made for the real pixels, so they are smooth on every
+GUI scale. The components still extend those of owo, so keyboard and narrator work like everywhere in the game.
+
 ## Heads belong to the first line
 
 `ChatWindow` leaves room for a head if the id of the sender is known, also in the following lines of the message.

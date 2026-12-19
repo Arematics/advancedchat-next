@@ -8,6 +8,7 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
@@ -279,7 +280,7 @@ class FilterEditor implements UiHandler {
                         new UiNode.Slot(CHILDREN_SLOT, childrenButton()),
                         new UiNode.Group(Direction.ROW, false, List.of(
                                 new UiNode.Button(SHARE, ChatText.of(form.text(SHARE))),
-                                new UiNode.Button(DELETE, ChatText.of(form.text(DELETE), Form.WARNING))
+                                new UiNode.Button(DELETE, ChatText.of(form.text(DELETE)), Look.DANGER)
                         ))
                 )),
                 new UiNode.Slot(RESULT_SLOT, result()),

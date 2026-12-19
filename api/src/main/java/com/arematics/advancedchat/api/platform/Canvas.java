@@ -16,6 +16,9 @@ public interface Canvas {
     /** Draws the trust marker of a message and explains it to a player who points at it. */
     void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity);
 
+    /** Fills a rectangle with round corners. Half of the height as radius makes a pill or a circle. */
+    void box(int x, int y, int width, int height, int radius, int argb);
+
     /** Draws the head of a player. It may look like a default skin, for example until the right one is loaded. */
     void head(@NotNull UUID player, int x, int y, int size, float opacity);
 

@@ -35,6 +35,11 @@ public class Recorder implements Canvas {
     }
 
     @Override
+    public void box(int x, int y, int width, int height, int radius, int argb) {
+        fills.add(argb);
+    }
+
+    @Override
     public void head(UUID player, int x, int y, int size, float opacity) {
         heads.add(player);
     }

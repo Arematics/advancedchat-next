@@ -14,7 +14,11 @@ public sealed interface UiNode {
 
     }
 
-    record Button(@NotNull String id, @NotNull ChatText text) implements UiNode {
+    record Button(@NotNull String id, @NotNull ChatText text, @NotNull Look look) implements UiNode {
+
+        public Button(@NotNull String id, @NotNull ChatText text) {
+            this(id, text, Look.NORMAL);
+        }
 
     }
 
@@ -49,6 +53,11 @@ public sealed interface UiNode {
 
     }
 
+    /** Sets one entry of a list apart from the others. */
+    record Card(@NotNull UiNode content) implements UiNode {
+
+    }
+
     /** Gives a node a fixed width, for example a side bar. */
     record Sized(int width, @NotNull UiNode content) implements UiNode {
 
@@ -64,6 +73,22 @@ public sealed interface UiNode {
         public Group {
             children = List.copyOf(children);
         }
+
+    }
+
+    enum Look {
+
+        NORMAL,
+        /** For what most players want to do on this screen. */
+        MAIN,
+        /** For what cannot be taken back. */
+        DANGER,
+        /** Hardly visible, for what is rarely needed. */
+        QUIET,
+        /** Entry of a side bar. Takes the full width. */
+        PAGE,
+        /** The entry of the side bar that is shown right now. */
+        OPEN_PAGE
 
     }
 

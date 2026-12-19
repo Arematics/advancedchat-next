@@ -76,7 +76,7 @@ class SettingsScreenTest {
         screens.handler().onChange("players.pattern", "(a)(");
 
         assertEquals("(a)", settings.get(ChatSettings.SENDER_PATTERN));
-        assertTrue(screens.replaced().get("status:players.pattern") instanceof UiNode.Label);
+        assertTrue(screens.replaced().get("status:players.pattern") instanceof UiNode.Sized);
     }
 
     @Test

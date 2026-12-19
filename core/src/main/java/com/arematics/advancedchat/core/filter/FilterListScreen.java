@@ -8,6 +8,7 @@ import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
@@ -143,7 +144,7 @@ class FilterListScreen implements UiHandler {
     private UiNode content() {
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 new UiNode.Group(Direction.ROW, false, List.of(
-                        new UiNode.Button(NEW, ChatText.of(form.text(NEW))),
+                        new UiNode.Button(NEW, ChatText.of(form.text(NEW)), Look.MAIN),
                         new UiNode.Button(PASTE, ChatText.of(form.text(PASTE))),
                         new UiNode.Slot(STATUS, explanation())
                 )),
@@ -169,13 +170,13 @@ class FilterListScreen implements UiHandler {
         String id = filter.id();
         TextStyle nameStyle = filter.enabled() ? TextStyle.EMPTY : Form.DESCRIPTION;
         ChatText label = ChatText.of(filter.name() + "\n", nameStyle).append(summary(filter));
-        return new UiNode.Group(Direction.ROW, false, List.of(
+        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
                 new UiNode.Toggle(ENABLED + id, ChatText.EMPTY, filter.enabled()),
                 new UiNode.Label(label),
-                new UiNode.Button(UP + id, ChatText.of("↑")),
-                new UiNode.Button(DOWN + id, ChatText.of("↓")),
+                new UiNode.Button(UP + id, ChatText.of("↑"), Look.QUIET),
+                new UiNode.Button(DOWN + id, ChatText.of("↓"), Look.QUIET),
                 new UiNode.Button(EDIT + id, ChatText.of(form.text("edit")))
-        ));
+        )));
     }
 
     private ChatText summary(ChatFilter filter) {

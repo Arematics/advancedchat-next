@@ -13,9 +13,11 @@ import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.api.ui.UiView;
+import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
 /** Pages on the left, settings of the page or search results on the right, a preview below. Changes apply on closing. */
@@ -33,9 +35,8 @@ public class SettingsScreen implements UiHandler {
     private static final int STATUS_WIDTH = 60;
     private static final int MAX_SEARCH_LENGTH = 50;
 
-    private static final TextStyle SELECTED = TextStyle.EMPTY.withColor(0xFFAA00);
     private static final TextStyle MISTAKE = TextStyle.EMPTY.withColor(0xFF5555);
-    private static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(0xAAAAAA);
+    private static final TextStyle DESCRIPTION = Form.DESCRIPTION;
 
     private final List<SettingsPage> pages;
     private final List<SettingsLink> links;
@@ -106,7 +107,7 @@ public class SettingsScreen implements UiHandler {
                 settings.set(Layer.USER, setting, value);
             } catch (IllegalArgumentException exception) {
                 // Half typed patterns are normal, the last correct one stays
-                view.replace(STATUS + id, new UiNode.Label(ChatText.of(text("settings.mistake"), MISTAKE)));
+                view.replace(STATUS + id, statusText(ChatText.of(text("settings.mistake"), MISTAKE)));
                 return;
             }
             // The control itself stays untouched, otherwise a slider would be lost while it is dragged
@@ -168,20 +169,20 @@ public class SettingsScreen implements UiHandler {
     }
 
     private UiNode undoButton() {
-        TextStyle style = settings.canUndo() ? TextStyle.EMPTY : DESCRIPTION;
-        return new UiNode.Button(UNDO, ChatText.of(text("settings.undo"), style));
+        Look look = settings.canUndo() ? Look.NORMAL : Look.QUIET;
+        return new UiNode.Button(UNDO, ChatText.of(text("settings.undo")), look);
     }
 
     private UiNode pageList() {
         List<UiNode> buttons = new ArrayList<>();
         pages.forEach(candidate -> {
-            TextStyle style = search.isEmpty() && candidate == page ? SELECTED : TextStyle.EMPTY;
-            buttons.add(new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id()), style)));
+            Look look = search.isEmpty() && candidate == page ? Look.OPEN_PAGE : Look.PAGE;
+            buttons.add(new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id())), look));
         });
         links.stream()
                 .filter(link -> link.page() == null)
                 .forEach(link -> buttons.add(
-                        new UiNode.Button(LINK + link.id(), ChatText.of(text("page." + link.id())))
+                        new UiNode.Button(LINK + link.id(), ChatText.of(text("page." + link.id())), Look.PAGE)
                 ));
         return new UiNode.Group(Direction.COLUMN, true, buttons);
     }
@@ -196,20 +197,20 @@ public class SettingsScreen implements UiHandler {
 
     private UiNode row(Setting<?> setting) {
         ChatText label = ChatText.of(name(setting) + "\n").append(ChatText.of(description(setting), DESCRIPTION));
-        return new UiNode.Group(Direction.ROW, false, List.of(
+        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
                 new UiNode.Label(label),
-                control(setting),
-                new UiNode.Sized(STATUS_WIDTH, new UiNode.Slot(STATUS + setting.key(), status(setting)))
-        ));
+                new UiNode.Slot(STATUS + setting.key(), status(setting)),
+                control(setting)
+        )));
     }
 
     private UiNode row(SettingsLink link) {
         ChatText label = ChatText.of(text("page." + link.id()) + "\n")
                 .append(ChatText.of(text("page." + link.id() + ".description"), DESCRIPTION));
-        return new UiNode.Group(Direction.ROW, false, List.of(
+        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
                 new UiNode.Label(label),
                 new UiNode.Button(LINK + link.id(), ChatText.of(text("settings.open")))
-        ));
+        )));
     }
 
     private boolean isVisible(SettingsLink link) {
@@ -237,10 +238,17 @@ public class SettingsScreen implements UiHandler {
     private UiNode status(Setting<?> setting) {
         Layer origin = settings.origin(setting);
         if (origin == Layer.USER) {
-            return new UiNode.Button(RESET + setting.key(), ChatText.of(text("settings.reset")));
+            return new UiNode.Button(RESET + setting.key(), ChatText.of(text("settings.reset")), Look.QUIET);
         }
+        if (origin == Layer.DEFAULT) return Form.NOTHING;
+
         String name = origin.name().toLowerCase(Locale.ROOT);
-        return new UiNode.Label(ChatText.of(text("settings.origin." + name), DESCRIPTION));
+        return statusText(ChatText.of(text("settings.origin." + name), DESCRIPTION));
+    }
+
+    /** A fixed width, so it does not take the room of the description. */
+    private UiNode statusText(ChatText text) {
+        return new UiNode.Sized(STATUS_WIDTH, new UiNode.Label(text));
     }
 
     private List<Setting<?>> visible() {

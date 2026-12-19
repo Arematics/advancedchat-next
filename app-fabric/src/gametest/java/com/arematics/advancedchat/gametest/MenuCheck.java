@@ -18,7 +18,8 @@ class MenuCheck {
 
     private static final int BOTTOM_MARGIN = 40;
     private static final int LINE_HEIGHT = 9;
-    private static final int ENTRY_HEIGHT = 13;
+    private static final int ENTRY_HEIGHT = 14;
+    private static final int MARGIN = 3;
     private static final int INPUT_HEIGHT = 28;
     private static final int LATER_MESSAGES = 8;
 
@@ -98,7 +99,7 @@ class MenuCheck {
         open.rightClickAt(20, y);
         context.takeScreenshot("menu-recognized");
         // Opens upwards: copy, reply, filter, remove
-        open.clickAt(28, y - 2 * ENTRY_HEIGHT - ENTRY_HEIGHT / 2);
+        open.clickAt(28, y - MARGIN - 2 * ENTRY_HEIGHT - ENTRY_HEIGHT / 2);
         Checks.equal("reply to a recognized player", "/msg " + name + " ", open.input());
     }
 
@@ -142,9 +143,9 @@ class MenuCheck {
             List<String> keys = player
                     ? List.of("copy", "reply", "filter", "remove")
                     : List.of("copy", "filter", "remove");
-            int height = keys.size() * ENTRY_HEIGHT;
+            int height = keys.size() * ENTRY_HEIGHT + 2 * MARGIN;
             int top = y + height <= mc.getWindow().getGuiScaledHeight() - INPUT_HEIGHT ? y : y - height;
-            return new int[] {x + 8, top + keys.indexOf(entry) * ENTRY_HEIGHT + ENTRY_HEIGHT / 2};
+            return new int[] {x + 8, top + MARGIN + keys.indexOf(entry) * ENTRY_HEIGHT + ENTRY_HEIGHT / 2};
         });
         open.clickAt(position[0], position[1]);
     }

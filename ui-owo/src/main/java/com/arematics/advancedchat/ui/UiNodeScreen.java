@@ -3,19 +3,23 @@ package com.arematics.advancedchat.ui;
 import java.util.function.Function;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiView;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.UIComponents;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.container.UIContainers;
+import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.HorizontalAlignment;
 import io.wispforest.owo.ui.core.Insets;
 import io.wispforest.owo.ui.core.OwoUIAdapter;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.Surface;
 import io.wispforest.owo.ui.core.VerticalAlignment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -24,7 +28,9 @@ import org.jetbrains.annotations.Nullable;
 
 class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
 
-    private static final int PANEL_PERCENT = 90;
+    private static final int MAX_WIDTH = 480;
+    private static final int MAX_HEIGHT = 320;
+    private static final int MARGIN = 10;
 
     private final @Nullable Screen parent;
     private final UiNode node;
@@ -32,6 +38,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
     private @Nullable UiNodeComponents components;
+    private @Nullable FlowLayout panel;
 
     /** @param parent shown again after closing */
     UiNodeScreen(
@@ -71,6 +78,13 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         handler.onClose();
     }
 
+    /** Also runs when the size of the game window changes. */
+    @Override
+    protected void init() {
+        super.init();
+        if (panel != null) panel.sizing(panelWidth(), panelHeight());
+    }
+
     @Override
     protected @NotNull OwoUIAdapter<FlowLayout> createAdapter() {
         return OwoUIAdapter.create(this, UIContainers::verticalFlow);
@@ -80,17 +94,36 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     protected void build(FlowLayout root) {
         components = new UiNodeComponents(this, root, handler, textConverter, canvases);
 
-        FlowLayout panel = UIContainers.verticalFlow(Sizing.fill(PANEL_PERCENT), Sizing.fill(PANEL_PERCENT));
-        panel.child(UIComponents.label(title).shadow(true))
+        Theme theme = new Theme(canvases);
+        panel = UIContainers.verticalFlow(panelWidth(), panelHeight());
+        panel.child(header(theme))
                 .child(components.createRoot(node))
                 .gap(UiNodeComponents.GAP)
                 .padding(Insets.of(8))
-                .surface(Surface.DARK_PANEL);
+                .surface(theme.panel());
 
         root.child(panel)
                 .horizontalAlignment(HorizontalAlignment.CENTER)
                 .verticalAlignment(VerticalAlignment.CENTER)
-                .surface(Surface.blur(4, 8));
+                .surface(Surface.blur(4, 8).and(Surface.flat(Palette.BACKDROP)));
+    }
+
+    private FlowLayout header(Theme theme) {
+        Component name = title.copy().withStyle(ChatFormatting.BOLD);
+        FlowLayout header = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content());
+        header.child(UIComponents.label(name).color(Color.ofArgb(Palette.TEXT)).horizontalSizing(Sizing.expand()))
+                .child(new FlatButton(theme, Look.QUIET, Component.literal("×"), ignored -> onClose()))
+                .verticalAlignment(VerticalAlignment.CENTER)
+                .padding(Insets.left(2));
+        return header;
+    }
+
+    private Sizing panelWidth() {
+        return Sizing.fixed(Math.min(MAX_WIDTH, width - 2 * MARGIN));
+    }
+
+    private Sizing panelHeight() {
+        return Sizing.fixed(Math.min(MAX_HEIGHT, height - 2 * MARGIN));
     }
 
 }

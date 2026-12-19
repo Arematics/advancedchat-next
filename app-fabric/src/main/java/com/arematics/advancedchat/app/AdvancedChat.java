@@ -51,6 +51,7 @@ import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftNotifier;
 import com.arematics.advancedchat.platform.MinecraftPlayers;
 import com.arematics.advancedchat.platform.PlayerHeads;
+import com.arematics.advancedchat.platform.RoundCorners;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.ui.OwoUiScreens;
 import net.minecraft.client.Minecraft;
@@ -82,6 +83,7 @@ public class AdvancedChat {
     private final FilterScreens filterScreens;
     private final MessageActions messageActions;
     private final PlayerHeads heads;
+    private final RoundCorners corners;
     private final ChatOverlay overlay;
     private final MessagePipeline pipeline;
     private final ClientActions actions;
@@ -100,8 +102,9 @@ public class AdvancedChat {
         this.actions = new MinecraftActions(minecraft);
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.heads = new PlayerHeads(minecraft);
+        this.corners = new RoundCorners(minecraft);
         this.screens = new OwoUiScreens(minecraft, converter::toComponent, graphics ->
-                new GuiCanvas(graphics, minecraft.font, converter, heads, GuiCanvas.Pointer.NONE));
+                new GuiCanvas(graphics, minecraft.font, converter, heads, corners, GuiCanvas.Pointer.NONE));
 
         this.history = new MessageHistory(
                 settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE)
@@ -117,7 +120,7 @@ public class AdvancedChat {
         this.messageActions = new MessageActions(actions, history, I18n::get, filterScreens::openNew);
         pipeline.register("filters", FILTER_ORDER, filters);
 
-        this.overlay = new ChatOverlay(minecraft, layout, converter, heads, logger);
+        this.overlay = new ChatOverlay(minecraft, layout, converter, heads, corners, logger);
         history.addListener(layout);
 
         pipeline.register("sender", SENDER_ORDER, senderFinder);
@@ -257,6 +260,10 @@ public class AdvancedChat {
 
     public @NotNull PlayerHeads heads() {
         return heads;
+    }
+
+    public @NotNull RoundCorners corners() {
+        return corners;
     }
 
     public @NotNull TextConverter converter() {

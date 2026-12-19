@@ -5,9 +5,11 @@ import java.util.Map;
 import java.util.function.Function;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.CheckboxComponent;
 import io.wispforest.owo.ui.component.DropdownComponent;
@@ -16,6 +18,9 @@ import io.wispforest.owo.ui.component.UIComponents;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.container.ScrollContainer;
 import io.wispforest.owo.ui.container.UIContainers;
+import io.wispforest.owo.ui.core.Color;
+import io.wispforest.owo.ui.core.Insets;
+import io.wispforest.owo.ui.core.ParentUIComponent;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.UIComponent;
 import io.wispforest.owo.ui.core.VerticalAlignment;
@@ -31,10 +36,17 @@ class UiNodeComponents {
 
     static final int GAP = 4;
 
+    private static final int ROW_GAP = 6;
+
     /** Size of elements that would fill their parent, but sit in a scrolling one without a limit. */
     private static final int UNBOUNDED_SIZE = 150;
 
     private static final int SLIDER_WIDTH = 80;
+
+    private static final int PAGE_GAP = 2;
+    private static final int SCROLLBAR_GAP = 3;
+    private static final Insets CARD_PADDING = Insets.of(5, 5, 8, 8);
+    private static final Insets OPTION_MARGINS = Insets.of(4, 4, 7, 7);
 
     private final Map<String, Slot> slots = new HashMap<>();
     private final Screen screen;
@@ -42,6 +54,7 @@ class UiNodeComponents {
     private final UiHandler handler;
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
+    private final Theme theme;
 
     UiNodeComponents(
             @NotNull Screen screen,
@@ -51,6 +64,7 @@ class UiNodeComponents {
             @NotNull Function<GuiGraphicsExtractor, Canvas> canvases
     ) {
         this.canvases = canvases;
+        this.theme = new Theme(canvases);
         this.screen = screen;
         this.root = root;
         this.handler = handler;
@@ -85,19 +99,24 @@ class UiNodeComponents {
     private UIComponent create(UiNode node, Space space) {
         return switch (node) {
             case UiNode.Label label -> UIComponents.label(textConverter.apply(label.text()))
+                    .color(Color.ofArgb(Palette.TEXT))
                     .horizontalSizing(space.wide);
-            case UiNode.Button button -> UIComponents.button(
-                    textConverter.apply(button.text()),
+            case UiNode.Button button -> new FlatButton(
+                    theme, button.look(), textConverter.apply(button.text()),
                     ignored -> handler.onClick(button.id())
             ).id(button.id());
             case UiNode.TextInput input -> createInput(input, space);
             case UiNode.Toggle toggle -> createToggle(toggle);
             case UiNode.Choice choice -> createChoice(choice);
             case UiNode.Slider slider -> createSlider(slider);
-            case UiNode.ColorPicker picker -> new ColorInput(picker.rgb(), rgb ->
+            case UiNode.ColorPicker picker -> new ColorInput(theme, picker.rgb(), rgb ->
                     handler.onChange(picker.id(), String.format("#%06X", rgb))).id(picker.id());
             case UiNode.Drawing drawing -> new DrawingComponent(drawing.painter(), canvases)
                     .sizing(space.wide, Sizing.fixed(drawing.height()));
+            case UiNode.Card card -> UIContainers.verticalFlow(space.wide, Sizing.content())
+                    .child(create(card.content(), Space.COLUMN))
+                    .padding(CARD_PADDING)
+                    .surface(theme.card());
             case UiNode.Sized sized -> createSized(sized, space);
             case UiNode.Slot slot -> createSlot(slot, space);
             case UiNode.Group group -> createGroup(group, space);
@@ -105,24 +124,28 @@ class UiNodeComponents {
     }
 
     private UIComponent createInput(UiNode.TextInput input, Space space) {
-        TextBoxComponent box = UIComponents.textBox(space.wide);
+        TextBoxComponent box = new TextField(theme, Sizing.fill(100));
         // The limit has to be known first, otherwise a longer value is cut to the default length
         box.setMaxLength(input.maxLength());
         box.text(input.value());
         box.setHint(Component.literal(input.hint()).withStyle(ChatFormatting.DARK_GRAY));
         box.onChanged().subscribe(value -> handler.onChange(input.id(), value));
-        return box.id(input.id());
+        box.id(input.id());
+
+        // A text box has margins, with them it would stick out of a row it shares with others
+        return UIContainers.verticalFlow(space.wide, Sizing.content()).child(box);
     }
 
     private UIComponent createToggle(UiNode.Toggle toggle) {
-        CheckboxComponent checkbox = UIComponents.checkbox(textConverter.apply(toggle.text()));
-        checkbox.checked(toggle.value());
+        CheckboxComponent checkbox = new Switch(theme, textConverter.apply(toggle.text()), toggle.value());
         checkbox.onChanged(value -> handler.onChange(toggle.id(), value.toString()));
         return checkbox.id(toggle.id());
     }
 
     private UIComponent createSlider(UiNode.Slider slider) {
-        StepSlider component = new StepSlider(SLIDER_WIDTH, slider.min(), slider.max(), slider.step(), slider.value());
+        StepSlider component = new StepSlider(
+                theme, SLIDER_WIDTH, slider.min(), slider.max(), slider.step(), slider.value()
+        );
         component.onChanged().subscribe(ignored ->
                 handler.onChange(slider.id(), Integer.toString(component.steppedValue())));
         return component.id(slider.id());
@@ -135,29 +158,45 @@ class UiNodeComponents {
     }
 
     private UIComponent createSlot(UiNode.Slot slot, Space space) {
-        Sizing width = isFlexible(slot) ? space.wide : Sizing.content();
+        boolean flexible = isFlexible(slot);
+        Sizing width = flexible ? space.wide : Sizing.content();
+        // Something that fills its parent cannot sit in one that is as wide as its content
+        Space inner = flexible ? Space.COLUMN : Space.CONTENT;
         Sizing height = fillsHeight(slot) ? space.tall : Sizing.content();
         FlowLayout container = UIContainers.verticalFlow(width, height);
-        container.child(create(slot.content(), Space.COLUMN));
-        slots.put(slot.id(), new Slot(container, Space.COLUMN));
+        container.child(create(slot.content(), inner));
+        slots.put(slot.id(), new Slot(container, inner));
         return container;
     }
 
     private UIComponent createChoice(UiNode.Choice choice) {
-        return UIComponents.button(Component.literal(choice.selected()), button -> openOptions(choice, button))
-                .id(choice.id());
+        return new ChoiceButton(
+                theme, choice.options(), choice.selected(), button -> openOptions(choice, button)
+        ).id(choice.id());
     }
 
     private void openOptions(UiNode.Choice choice, ButtonComponent button) {
+        String selected = button.getMessage().getString();
         DropdownComponent.openContextMenu(
-                screen, root, FlowLayout::child, button.x(), button.y() + button.height(),
-                menu -> choice.options().forEach(option -> menu.button(Component.literal(option), opened -> {
-                    button.setMessage(Component.literal(option));
-                    // The menu is still handling this click, so it may only disappear afterwards
-                    root.queue(() -> root.removeChild(opened));
-                    handler.onChange(choice.id(), option);
-                }))
+                screen, root, FlowLayout::child, button.x(), button.y() + button.height() + 1,
+                menu -> {
+                    menu.surface(theme.menu());
+                    choice.options().forEach(option -> menu.button(optionText(option, selected), opened -> {
+                        button.setMessage(Component.literal(option));
+                        // The menu is still handling this click, so it may only disappear afterwards
+                        root.queue(() -> root.removeChild(opened));
+                        handler.onChange(choice.id(), option);
+                    }));
+                    ParentUIComponent options = (ParentUIComponent) menu.children().getFirst();
+                    options.padding(Insets.of(2));
+                    options.children().forEach(option -> option.margins(OPTION_MARGINS));
+                }
         );
+    }
+
+    private Component optionText(String option, String selected) {
+        int color = option.equals(selected) ? Palette.ACCENT : Palette.TEXT;
+        return Component.literal(option).withColor(color & 0xFFFFFF);
     }
 
     private UIComponent createGroup(UiNode.Group group, Space space) {
@@ -173,7 +212,8 @@ class UiNodeComponents {
         Space inner = new Space(Sizing.fill(100), Sizing.fixed(UNBOUNDED_SIZE));
         FlowLayout content = createFlow(group, Sizing.fill(100), Sizing.content(), inner);
         ScrollContainer<FlowLayout> scroll = UIContainers.verticalScroll(space.wide, height, content);
-        return scroll.scrollbarThiccness(3);
+        content.padding(Insets.right(theme.scrollbarWidth() + SCROLLBAR_GAP));
+        return scroll.scrollbar(theme.scrollbar()).scrollbarThiccness(theme.scrollbarWidth());
     }
 
     private FlowLayout createFlow(UiNode.Group group, Sizing width, Sizing height, Space childSpace) {
@@ -181,7 +221,7 @@ class UiNodeComponents {
         FlowLayout flow = row ? UIContainers.horizontalFlow(width, height) : UIContainers.verticalFlow(width, height);
         group.children().forEach(child -> flow.child(create(child, childSpace)));
         if (row) flow.verticalAlignment(VerticalAlignment.CENTER);
-        flow.gap(GAP);
+        flow.gap(group.children().stream().anyMatch(this::isPage) ? PAGE_GAP : row ? ROW_GAP : GAP);
         return flow;
     }
 
@@ -191,9 +231,16 @@ class UiNodeComponents {
         return new Space(Sizing.expand((int) (100 / Math.max(1, flexible))), Sizing.fill(100));
     }
 
+    private boolean isPage(UiNode node) {
+        return node instanceof UiNode.Button button
+                && (button.look() == Look.PAGE || button.look() == Look.OPEN_PAGE);
+    }
+
     private boolean isFlexible(UiNode node) {
         if (node instanceof UiNode.Slot slot) return isFlexible(slot.content());
-        return node instanceof UiNode.Label || node instanceof UiNode.TextInput || node instanceof UiNode.Group;
+        if (node instanceof UiNode.Card) return true;
+        return node instanceof UiNode.Label || node instanceof UiNode.TextInput
+                || node instanceof UiNode.Group group && !group.children().isEmpty();
     }
 
     private boolean fillsHeight(UiNode node) {
@@ -212,6 +259,7 @@ class UiNodeComponents {
     private record Space(Sizing wide, Sizing tall) {
 
         private static final Space COLUMN = new Space(Sizing.fill(100), Sizing.expand());
+        private static final Space CONTENT = new Space(Sizing.content(), Sizing.content());
         private static final Space UNBOUNDED = new Space(Sizing.fixed(UNBOUNDED_SIZE), Sizing.fixed(UNBOUNDED_SIZE));
 
     }

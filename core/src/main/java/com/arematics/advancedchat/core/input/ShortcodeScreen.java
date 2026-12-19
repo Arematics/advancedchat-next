@@ -11,6 +11,7 @@ import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.api.ui.UiView;
@@ -113,7 +114,7 @@ public class ShortcodeScreen implements UiHandler {
     private UiNode content() {
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 new UiNode.Group(Direction.ROW, false, List.of(
-                        new UiNode.Button(NEW, ChatText.of(form.text(NEW))),
+                        new UiNode.Button(NEW, ChatText.of(form.text(NEW)), Look.MAIN),
                         new UiNode.Button(DEFAULTS, ChatText.of(form.text(DEFAULTS))),
                         new UiNode.Label(ChatText.of(form.text("explanation"), Form.DESCRIPTION))
                 )),
@@ -124,12 +125,12 @@ public class ShortcodeScreen implements UiHandler {
     private UiNode list() {
         Set<String> names = new HashSet<>();
         List<UiNode> nodes = new ArrayList<>();
-        rows.forEach((number, row) -> nodes.add(new UiNode.Group(Direction.ROW, false, List.of(
+        rows.forEach((number, row) -> nodes.add(new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
                 new UiNode.Slot(STATUS + number, status(row, names)),
                 new UiNode.TextInput(NAME + number, row.name, Shortcode.MAX_NAME_LENGTH, form.text("name")),
                 new UiNode.TextInput(TEXT + number, row.text, Shortcode.MAX_TEXT_LENGTH, form.text("text")),
-                new UiNode.Button(DELETE + number, ChatText.of("✘"))
-        ))));
+                new UiNode.Button(DELETE + number, ChatText.of("×"), Look.DANGER)
+        )))));
         return new UiNode.Group(Direction.COLUMN, true, nodes);
     }
 

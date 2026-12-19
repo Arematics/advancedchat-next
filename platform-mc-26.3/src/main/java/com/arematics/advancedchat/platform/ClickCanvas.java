@@ -34,6 +34,10 @@ class ClickCanvas implements Canvas {
     }
 
     @Override
+    public void box(int x, int y, int width, int height, int radius, int argb) {
+    }
+
+    @Override
     public void head(@NotNull UUID player, int x, int y, int size, float opacity) {
     }
 

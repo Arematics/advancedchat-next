@@ -177,6 +177,8 @@ class LayoutCheck {
         context.getInput().resizeWindow(1600, 900);
         context.waitTick();
         context.takeScreenshot("tabs-editor-large");
+        pointer.scrollTo("delete");
+        context.takeScreenshot("tabs-editor-end");
         pointer.click("delete");
         context.waitForScreen(ChatScreen.class);
         context.getInput().resizeWindow(854, 480);

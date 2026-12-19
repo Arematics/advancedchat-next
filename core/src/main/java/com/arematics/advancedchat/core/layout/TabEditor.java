@@ -8,6 +8,7 @@ import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.api.ui.UiView;
@@ -147,7 +148,7 @@ public class TabEditor implements UiHandler {
     private UiNode content() {
         boolean canDelete = chat.layout().tabs().size() > 1;
         UiNode reset = new UiNode.Button(RESET_PLACE, ChatText.of(form.text(RESET_PLACE)));
-        UiNode delete = new UiNode.Button(DELETE, ChatText.of(form.text(DELETE), Form.WARNING));
+        UiNode delete = new UiNode.Button(DELETE, ChatText.of(form.text(DELETE)), Look.DANGER);
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 new UiNode.Group(Direction.COLUMN, true, List.of(
                         form.row(NAME, new UiNode.TextInput(NAME, tab.name(), MAX_NAME, form.text(NAME))),

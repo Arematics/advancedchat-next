@@ -27,6 +27,7 @@ public class GuiCanvas implements Canvas {
     private final Font font;
     private final TextConverter converter;
     private final PlayerHeads heads;
+    private final RoundCorners corners;
     private final Pointer pointer;
     private final ActiveTextCollector texts;
     private ActiveTextCollector.Parameters parameters;
@@ -36,12 +37,14 @@ public class GuiCanvas implements Canvas {
             @NotNull Font font,
             @NotNull TextConverter converter,
             @NotNull PlayerHeads heads,
+            @NotNull RoundCorners corners,
             @NotNull Pointer pointer
     ) {
         this.graphics = graphics;
         this.font = font;
         this.converter = converter;
         this.heads = heads;
+        this.corners = corners;
         this.pointer = pointer;
         this.texts = pointer.active
                 ? graphics.textRenderer(HoveredTextEffects.TOOLTIP_AND_CURSOR, insertionCursor())
@@ -71,6 +74,11 @@ public class GuiCanvas implements Canvas {
     }
 
     @Override
+    public void box(int x, int y, int width, int height, int radius, int argb) {
+        corners.draw(graphics, x, y, width, height, radius, argb);
+    }
+
+    @Override
     public void head(@NotNull UUID player, int x, int y, int size, float opacity) {
         heads.draw(graphics, player, x, y, size, opacity);
     }
@@ -80,7 +88,7 @@ public class GuiCanvas implements Canvas {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate((float) x, (float) y).scale((float) scale, (float) scale);
-            drawing.accept(new GuiCanvas(graphics, font, converter, heads, pointed ? pointer : Pointer.NONE));
+            drawing.accept(new GuiCanvas(graphics, font, converter, heads, corners, pointed ? pointer : Pointer.NONE));
         } finally {
             graphics.pose().popMatrix();
         }
