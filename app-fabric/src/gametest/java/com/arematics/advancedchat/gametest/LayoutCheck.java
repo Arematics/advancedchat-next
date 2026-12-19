@@ -20,7 +20,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -36,11 +35,13 @@ class LayoutCheck {
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
     private final OwoPointer pointer;
+    private final OpenChat open;
 
     LayoutCheck(ClientGameTestContext context, AdvancedChat chat) {
         this.context = context;
         this.chat = chat;
         this.pointer = new OwoPointer(context);
+        this.open = new OpenChat(context);
     }
 
     void run() {
@@ -58,8 +59,8 @@ class LayoutCheck {
     }
 
     private void checkCreating() {
-        openChat();
-        clickAt(tabX(1) + 5, vanillaBar());
+        open.open();
+        open.clickAt(tabX(1) + 5, vanillaBar());
         pointer.waitFor("name");
         pointer.click("name");
         context.getInput().pressKey(InputConstants.KEY_END);
@@ -91,7 +92,7 @@ class LayoutCheck {
     }
 
     private void checkFiltering() {
-        clickAt(tabX(0) + 3, vanillaBar());
+        open.clickAt(tabX(0) + 3, vanillaBar());
         context.runOnClient(mc -> {
             component(mc).clearMessages(false);
             for (int index = 1; index <= 12; index++) {
@@ -101,7 +102,7 @@ class LayoutCheck {
         });
         context.waitTick();
         context.takeScreenshot("tabs-unread");
-        clickAt(tabX(1) + 3, vanillaBar());
+        open.clickAt(tabX(1) + 3, vanillaBar());
         context.takeScreenshot("tabs-trade");
         Checks.equal("click shows the tab", trade(), layout().windows().getFirst().active());
     }
@@ -124,7 +125,7 @@ class LayoutCheck {
         context.takeScreenshot("windows-open");
         Checks.equal("windows are stored", layout(), stored());
 
-        closeChat();
+        open.close();
         context.takeScreenshot("windows-closed");
         context.getInput().resizeWindow(1600, 900);
         context.waitTick();
@@ -134,43 +135,43 @@ class LayoutCheck {
     }
 
     private void checkClicks() {
-        openChat();
+        open.open();
         context.runOnClient(mc -> component(mc).addServerSystemMessage(Component.literal("Trade: [Accept]")
                 .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand("/list")))));
         int before = chat.history().messages().size();
         int[] bar = detachedBar();
-        clickAt(bar[0] + 10, bar[1] - BAR_HEIGHT / 2 + BAR_HEIGHT + window().placement().height() - 4);
+        open.clickAt(bar[0] + 10, bar[1] - BAR_HEIGHT / 2 + BAR_HEIGHT + window().placement().height() - 4);
         context.waitFor(mc -> chat.history().messages().size() > before);
         Checks.passed("click on text in an own window");
 
         bar = detachedBar();
-        moveTo(bar[0] + 10, bar[1] + 20);
+        open.moveTo(bar[0] + 10, bar[1] + 20);
         context.getInput().scroll(1);
         context.waitTick();
         context.takeScreenshot("windows-scrolled");
-        closeChat();
+        open.close();
     }
 
     private void checkStartInput() {
-        openChat();
-        Checks.equal("start text of the current tab", "/me trades ", input());
-        clickAt(tabX(0) + 3, vanillaBar());
-        Checks.equal("start text leaves with its tab", "", input());
+        open.open();
+        Checks.equal("start text of the current tab", "/me trades ", open.input());
+        open.clickAt(tabX(0) + 3, vanillaBar());
+        Checks.equal("start text leaves with its tab", "", open.input());
         context.getInput().typeChars("typed");
         int[] bar = detachedBar();
-        clickAt(bar[0] + 5, bar[1]);
+        open.clickAt(bar[0] + 5, bar[1]);
         context.takeScreenshot("windows-current");
-        Checks.equal("typed text stays", "typed", input());
-        closeChat();
-        openChat();
-        Checks.equal("small window in front of the big one gets the click", "/me trades ", input());
-        closeChat();
+        Checks.equal("typed text stays", "typed", open.input());
+        open.close();
+        open.open();
+        Checks.equal("small window in front of the big one gets the click", "/me trades ", open.input());
+        open.close();
     }
 
     private void checkDeleting() {
-        openChat();
+        open.open();
         int[] bar = detachedBar();
-        moveTo(bar[0] + 5, bar[1]);
+        open.moveTo(bar[0] + 5, bar[1]);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         pointer.waitFor("delete");
         context.getInput().resizeWindow(1600, 900);
@@ -180,7 +181,7 @@ class LayoutCheck {
         context.waitForScreen(ChatScreen.class);
         context.getInput().resizeWindow(854, 480);
         Checks.equal("tab and its window are deleted", 1, layout().windows().size());
-        closeChat();
+        open.close();
     }
 
     private void checkLoad() {
@@ -210,9 +211,9 @@ class LayoutCheck {
         Checks.equal("long history", 10000, chat.history().messages().size());
         Checks.check(String.format("8 windows: %.3f ms per message, %.3f ms per frame", adding / 10000, drawing),
                      adding / 10000 < 1 && drawing < 2);
-        openChat();
+        open.open();
         context.takeScreenshot("windows-many");
-        closeChat();
+        open.close();
         context.runOnClient(mc -> {
             chat.history().configure(5000, 0);
             component(mc).clearMessages(false);
@@ -291,46 +292,13 @@ class LayoutCheck {
     }
 
     private void drag(int fromX, int fromY, int toX, int toY) {
-        moveTo(fromX, fromY);
+        open.moveTo(fromX, fromY);
         context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTick();
-        moveTo((fromX + toX) / 2, (fromY + toY) / 2);
+        open.moveTo((fromX + toX) / 2, (fromY + toY) / 2);
         context.takeScreenshot("dragging");
-        moveTo(toX, toY);
+        open.moveTo(toX, toY);
         context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTick();
-    }
-
-    private void clickAt(int x, int y) {
-        moveTo(x, y);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTick();
-    }
-
-    private void moveTo(int x, int y) {
-        double scale = context.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
-        context.getInput().setCursorPos(x * scale, y * scale);
-        context.waitTick();
-    }
-
-    private String input() {
-        return context.computeOnClient(mc -> mc.gui.screen().children().stream()
-                .filter(EditBox.class::isInstance)
-                .map(child -> ((EditBox) child).getValue())
-                .findFirst().orElseThrow());
-    }
-
-    private void openChat() {
-        context.getInput().pressKey(options -> options.keyChat);
-        context.waitForScreen(ChatScreen.class);
-        context.waitTick();
-    }
-
-    private void closeChat() {
-        context.runOnClient(mc -> {
-            mc.gui.setScreen(null);
-            component(mc).discardDraft();
-        });
         context.waitTick();
     }
 

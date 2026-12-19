@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.List;
+import java.util.function.Consumer;
+import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.Notifier;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
@@ -28,6 +30,8 @@ import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.LayoutActions;
 import com.arematics.advancedchat.core.layout.LayoutFile;
 import com.arematics.advancedchat.core.layout.TabEditor;
+import com.arematics.advancedchat.core.menu.MenuEntry;
+import com.arematics.advancedchat.core.menu.MessageActions;
 import com.arematics.advancedchat.platform.ChatHook;
 import com.arematics.advancedchat.platform.ChatOverlay;
 import com.arematics.advancedchat.platform.FontMeasurer;
@@ -58,6 +62,7 @@ public class AdvancedChat {
     private final FilterFile filterFile;
     private final Filters filters;
     private final FilterScreens filterScreens;
+    private final MessageActions messageActions;
     private final ChatOverlay overlay;
     private final MessagePipeline pipeline;
     private final ClientActions actions;
@@ -85,7 +90,8 @@ public class AdvancedChat {
         );
         Notifier notifier = new MinecraftNotifier(minecraft, converter);
         this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
-        this.filterScreens = new FilterScreens(screens, filters, history, I18n::get, measurer, actions, notifier);
+        this.filterScreens = new FilterScreens(screens, filters, history, I18n::get, measurer, actions, notifier, this::saveFilters);
+        this.messageActions = new MessageActions(actions, history, I18n::get, filterScreens::openNew);
         pipeline.register("filters", FILTER_ORDER, filters);
 
         this.overlay = new ChatOverlay(minecraft, layout, converter, logger);
@@ -109,13 +115,7 @@ public class AdvancedChat {
     }
 
     public void openFilters() {
-        filterScreens.open(changed -> {
-            try {
-                filterFile.write(changed);
-            } catch (IOException exception) {
-                logger.error("Could not save the filters", exception);
-            }
-        });
+        filterScreens.open();
     }
 
     private void loadSettings() {
@@ -123,6 +123,14 @@ public class AdvancedChat {
             settings.load(Layer.USER, settingsFile.read());
         } catch (IOException exception) {
             logger.error("Could not read the settings, using the defaults", exception);
+        }
+    }
+
+    private void saveFilters(List<ChatFilter> changed) {
+        try {
+            filterFile.write(changed);
+        } catch (IOException exception) {
+            logger.error("Could not save the filters", exception);
         }
     }
 
@@ -225,6 +233,11 @@ public class AdvancedChat {
         @Override
         public @NotNull String nameOf(@NotNull ChatTab tab) {
             return TabEditor.nameOf(tab, I18n::get);
+        }
+
+        @Override
+        public @NotNull List<MenuEntry> menuOf(@NotNull ChatMessage message, @NotNull Consumer<String> writeCommand) {
+            return messageActions.of(message, writeCommand);
         }
 
     }

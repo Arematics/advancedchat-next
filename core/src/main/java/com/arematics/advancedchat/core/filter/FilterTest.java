@@ -23,10 +23,11 @@ class FilterTest {
     private final Form form;
     private ChatMessage message;
 
-    FilterTest(@NotNull FilterScreens context) {
+    /** @param sample shown until the player types something else */
+    FilterTest(@NotNull FilterScreens context, @NotNull ChatMessage sample) {
         this.form = context.form();
         this.preview = new MessagePreview(context.measurer(), LINES);
-        this.sample = context.sample();
+        this.sample = sample;
         this.message = sample;
 
         String text = sample.original().plain().replace('\n', ' ');

@@ -144,5 +144,10 @@
   "advancedchat.filter.delete": "Filter löschen",
   "advancedchat.filter.result": "Findet %s von %s Nachrichten",
   "advancedchat.filter.problem.invalid": "Das Muster enthält einen Fehler",
-  "advancedchat.filter.problem.too_slow": "Das Muster braucht zu lange und wurde gestoppt"
+  "advancedchat.filter.problem.too_slow": "Das Muster braucht zu lange und wurde gestoppt",
+  "advancedchat.menu.copy": "Kopieren",
+  "advancedchat.menu.copy_original": "Original kopieren",
+  "advancedchat.menu.reply": "%s antworten",
+  "advancedchat.menu.filter": "Filter erstellen",
+  "advancedchat.menu.remove": "Bei mir entfernen"
 }

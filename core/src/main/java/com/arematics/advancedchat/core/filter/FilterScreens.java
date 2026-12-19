@@ -1,6 +1,7 @@
 package com.arematics.advancedchat.core.filter;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import com.arematics.advancedchat.api.message.ChatMessage;
@@ -15,7 +16,11 @@ import com.arematics.advancedchat.core.MessageHistory;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/** Opens the screens for filters and gives them what they need. */
+/**
+ * Opens the screens for filters and gives them what they need.
+ *
+ * @param store saves the filters, they already apply
+ */
 public record FilterScreens(
         @NotNull UiScreens screens,
         @NotNull Filters filters,
@@ -23,15 +28,35 @@ public record FilterScreens(
         @NotNull Translator translator,
         @NotNull TextMeasurer measurer,
         @NotNull ClientActions actions,
-        @NotNull Notifier notifier
+        @NotNull Notifier notifier,
+        @NotNull Consumer<List<ChatFilter>> store
 ) {
 
-    /** @param onChange stores the filters, they already apply */
-    public void open(@NotNull Consumer<List<ChatFilter>> onChange) {
-        FilterListScreen.open(this, form().text("list.title"), filters.list(), changed -> {
-            filters.set(changed);
-            onChange.accept(changed);
-        });
+    public void open() {
+        FilterListScreen.open(this, form().text("list.title"), filters.list(), this::apply);
+    }
+
+    /** Edits a new filter that finds this message. It is only kept if the player gives it something to do. */
+    public void openNew(@NotNull ChatMessage message) {
+        // New filters come last, so they get the text as it is shown now
+        ChatFilter created = ChatFilter.create(form().text("new.name"), message.display().plain());
+        FilterEditor.open(this, created, message, saved -> {
+            List<ChatFilter> changed = new ArrayList<>(filters.list());
+            int index = changed.stream().map(ChatFilter::id).toList().indexOf(saved.id());
+            if (index >= 0) {
+                changed.set(index, saved);
+            } else if (!saved.equals(created)) {
+                changed.add(saved);
+            }
+            apply(changed);
+        }, () -> apply(filters.list().stream().filter(filter -> !filter.id().equals(created.id())).toList()));
+    }
+
+    private void apply(List<ChatFilter> changed) {
+        if (changed.equals(filters.list())) return;
+
+        filters.set(changed);
+        store.accept(filters.list());
     }
 
     @NotNull Form form() {

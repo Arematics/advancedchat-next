@@ -90,12 +90,13 @@ class FilterEditor implements UiHandler {
     private FilterEditor(
             FilterScreens context,
             ChatFilter filter,
+            ChatMessage sample,
             Consumer<ChatFilter> onSave,
             Runnable onDelete
     ) {
         this.context = context;
         this.form = context.form();
-        this.test = new FilterTest(context);
+        this.test = new FilterTest(context, sample);
         this.onSave = onSave;
         this.onDelete = onDelete;
         this.id = filter.id();
@@ -104,14 +105,18 @@ class FilterEditor implements UiHandler {
         test.run(tested());
     }
 
-    /** @param onSave may be called several times, since opening the sub-filters saves as well */
+    /**
+     * @param sample message to try the filter on
+     * @param onSave may be called several times, since opening the sub-filters saves as well
+     */
     static void open(
             @NotNull FilterScreens context,
             @NotNull ChatFilter filter,
+            @NotNull ChatMessage sample,
             @NotNull Consumer<ChatFilter> onSave,
             @NotNull Runnable onDelete
     ) {
-        FilterEditor editor = new FilterEditor(context, filter, onSave, onDelete);
+        FilterEditor editor = new FilterEditor(context, filter, sample, onSave, onDelete);
         editor.view = context.screens().open(ChatText.of(editor.form.text("title")), editor.content(), editor);
     }
 

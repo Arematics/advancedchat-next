@@ -13,6 +13,7 @@ import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /** A view on the history. Wrapped lines are cached and only the visible ones are drawn. */
 public class ChatWindow implements HistoryListener {
@@ -27,6 +28,7 @@ public class ChatWindow implements HistoryListener {
     private static final int WHITE = 0xFFFFFF;
     private static final int SCROLLBAR_COLOR = 0xB0FFFFFF;
     private static final int UNREAD_COLOR = 0xFFFFAA00;
+    private static final int MARK_COLOR = 0x40FFFFFF;
     private static final TextStyle COUNT_STYLE = TextStyle.EMPTY.withColor(0xAAAAAA);
 
     private final MessageHistory history;
@@ -40,6 +42,7 @@ public class ChatWindow implements HistoryListener {
     private int page = 1;
     private int scrolled;
     private int unread;
+    private @Nullable ChatMessage marked;
 
     public ChatWindow(
             @NotNull MessageHistory history,
@@ -81,6 +84,18 @@ public class ChatWindow implements HistoryListener {
         if (!area.focused()) return;
         drawScrollbar(canvas, area);
         drawUnread(canvas, area);
+    }
+
+    /** @return the message at a height on the canvas, or null */
+    public @Nullable ChatMessage messageAt(@NotNull ChatArea area, double y) {
+        int row = (int) Math.floor((area.bottom() - y) / area.lineHeight());
+        int index = lines.size() - 1 - scrolled - row;
+        return row < 0 || row >= page || index < 0 ? null : lines.get(index).message;
+    }
+
+    /** Highlights one message, or none. */
+    public void mark(@Nullable ChatMessage message) {
+        marked = message;
     }
 
     /** @param amount positive to see older messages */
@@ -165,6 +180,9 @@ public class ChatWindow implements HistoryListener {
         Integer background = message.background();
         int color = background == null ? argb(style.background(), area.backgroundOpacity() * opacity) : faded(background, opacity);
         canvas.fill(-MARGIN_LEFT, top, MARGIN_LEFT + width + MARGIN_RIGHT, area.lineHeight(), color);
+        if (marked != null && line.belongsTo(marked)) {
+            canvas.fill(-MARGIN_LEFT, top, MARGIN_LEFT + width + MARGIN_RIGHT, area.lineHeight(), MARK_COLOR);
+        }
 
         float textOpacity = area.textOpacity() * opacity;
         if (style.indicators() && message.indicator() != null) {

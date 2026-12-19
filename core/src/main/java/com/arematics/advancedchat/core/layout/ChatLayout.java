@@ -46,6 +46,8 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     private String current;
     private @Nullable ChatFrame frame;
     private @Nullable LayoutDrag drag;
+    private @Nullable MessageMenu menu;
+    private @Nullable String command;
 
     public ChatLayout(
             @NotNull MessageHistory history,
@@ -91,9 +93,12 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     public void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame) {
         this.frame = frame;
         boolean focused = frame.area().focused();
-        if (!focused) drag = null;
+        if (!focused) {
+            drag = null;
+            closeMenu();
+        }
 
-        int pointed = focused && drag == null ? windowAt(frame.pointerX(), frame.pointerY()) : -1;
+        int pointed = focused && drag == null && menu == null ? windowAt(frame.pointerX(), frame.pointerY()) : -1;
         for (int index : backToFront()) {
             WindowState window = layout.windows().get(index);
             WindowView view = WindowView.of(window, frame);
@@ -104,6 +109,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
             if (focused) bar(window, view).draw(canvas, window.active().equals(current));
         }
         if (drag != null) drag.draw(canvas, frame);
+        if (menu != null) menu.draw(canvas, frame);
     }
 
     /** A window with few messages would otherwise look smaller than it is. */
@@ -113,6 +119,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     @Override
     public void scroll(int lines) {
+        closeMenu();
         int pointed = frame == null ? -1 : windowAt(frame.pointerX(), frame.pointerY());
         String tab = pointed < 0 ? current : layout.windows().get(pointed).active();
         views.get(tab).content().scroll(lines);
@@ -134,13 +141,17 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     @Override
     public boolean press(int x, int y, boolean primary) {
         if (frame == null) return false;
+        if (menu != null && pressMenu(x, y, primary)) return true;
+
         int index = windowAt(x, y);
         if (index < 0) return false;
 
         WindowState window = layout.windows().get(index);
-        TabBar bar = bar(window, WindowView.of(window, frame));
+        WindowView view = WindowView.of(window, frame);
+        TabBar bar = bar(window, view);
         if (!bar.contains(x, y)) {
-            if (primary) select(window.active());
+            if (!primary) return openMenu(window, view, x, y);
+            select(window.active());
             return false;
         }
         String tab = bar.tabAt(x, y);
@@ -178,6 +189,12 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     @Override
     public @NotNull String startInput(@NotNull String input) {
+        if (command != null) {
+            // Ordinary text becomes the message, another command would make no sense in it
+            String written = input.startsWith("/") ? command : command + input;
+            command = null;
+            return written;
+        }
         boolean untouched = input.isBlank()
                             || layout.tabs().stream().anyMatch(tab -> tab.startInput().equals(input));
         return untouched ? Objects.requireNonNull(layout.tab(current)).startInput() : input;
@@ -196,6 +213,35 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     @Override
     public void onRemoved(@NotNull ChatMessage message) {
         forEachView(view -> view.onRemoved(message));
+        if (menu != null && menu.belongsTo(message)) closeMenu();
+    }
+
+    private boolean openMenu(WindowState window, WindowView view, int x, int y) {
+        ChatWindow content = views.get(window.active()).content();
+        ChatMessage message = content.messageAt(view.area(), (y + 0.5 - view.bottom()) / view.scale());
+        if (message == null) return false;
+
+        menu = new MessageMenu(message, actions.menuOf(message, text -> command = text), x, y, measurer);
+        content.mark(message);
+        return true;
+    }
+
+    /** @return false if the click belongs to what is below, so a right click opens the next menu at once */
+    private boolean pressMenu(int x, int y, boolean primary) {
+        MessageMenu pressed = menu;
+        boolean inside = pressed.contains(x, y, frame);
+        if (inside && !primary) return true;
+
+        closeMenu();
+        if (inside) pressed.choose(y, frame);
+        return primary;
+    }
+
+    private void closeMenu() {
+        if (menu == null) return;
+
+        menu = null;
+        views.values().forEach(view -> view.content().mark(null));
     }
 
     private void pressBar(TabBar bar, WindowState window, @Nullable String tab, int x, int y) {

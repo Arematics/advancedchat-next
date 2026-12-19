@@ -30,7 +30,7 @@ class FilterFileTest {
     void everythingIsStored() throws IOException {
         assertEquals(List.of(), file.read());
 
-        List<ChatFilter> filters = List.of(full(), ChatFilter.create("two"));
+        List<ChatFilter> filters = List.of(full(), ChatFilter.create("two", ""));
         file.write(filters);
 
         assertEquals(filters, file.read());
@@ -86,7 +86,7 @@ class FilterFileTest {
                 "full", "Name", false,
                 new FilterCondition(FilterMatch.REGEX, "^a\\\\b", true, FilterSource.PLAYERS, "Alex", "example.com"),
                 new FilterAction(Replacement.FOUND_TEXT, "&c$0", 0xFF0000, true, 0x112233, Notice.TOAST, "a.b", true),
-                List.of(ChatFilter.create("child"))
+                List.of(ChatFilter.create("child", ""))
         );
     }
 

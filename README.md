@@ -24,6 +24,8 @@ Filters change new messages and tell you about them. They are opened from the se
 - Sub-filters work only on the found text. A filter can be copied to the clipboard and pasted by others.
 - Every screen has an input to try filters out.
 
+A right click on a message opens a menu: copy it, reply to its player, create a filter from it or remove it for yourself.
+
 There are no macros, chat log or themes yet.
 
 ## Modules

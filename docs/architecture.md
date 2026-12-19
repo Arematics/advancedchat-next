@@ -45,6 +45,15 @@ hand is repaired the same way. It is stored in `config/advancedchat-next/layout.
 - Only the window under the mouse reacts, so covered text cannot be clicked.
 - Hidden tabs do not wrap lines. They only count unread messages until they are shown.
 
+## The message menu is part of the chat
+
+A right click on a message opens `MessageMenu`. It is drawn by `ChatLayout` and is not a screen, so the typed text stays.
+`MessageActions` decides what it offers. While it is open nothing below it reacts to the mouse.
+
+- It writes into the input through `ChatDisplay.startInput`, because the input belongs to vanilla.
+- Removing a message only affects the own history, the server does not notice it.
+- Replying needs a known sender. Many servers send player messages as their own, then the entry is missing.
+
 ## Filters work on the shown text
 
 `Filters` is an ordinary step of the `MessagePipeline`. The filters are plain data in

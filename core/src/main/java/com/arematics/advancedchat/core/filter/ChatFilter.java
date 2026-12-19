@@ -25,10 +25,10 @@ public record ChatFilter(
         children = children == null ? List.of() : List.copyOf(children);
     }
 
-    /** A new filter that does not match anything yet. */
-    public static @NotNull ChatFilter create(@NotNull String name) {
+    /** @param text searched text, an empty one finds nothing yet */
+    public static @NotNull ChatFilter create(@NotNull String name, @NotNull String text) {
         FilterCondition condition = new FilterCondition(
-                FilterMatch.CONTAINS, "", false, FilterSource.ANYONE, "", ""
+                FilterMatch.CONTAINS, text, false, FilterSource.ANYONE, "", ""
         );
         return new ChatFilter(newId(), name, true, condition, FilterAction.NOTHING, List.of());
     }

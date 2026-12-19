@@ -40,7 +40,7 @@ class FilterListScreen implements UiHandler {
     ) {
         this.context = context;
         this.form = context.form();
-        this.test = new FilterTest(context);
+        this.test = new FilterTest(context, context.sample());
         this.onChange = onChange;
         this.filters = new ArrayList<>(filters);
         test.run(filters);
@@ -60,7 +60,7 @@ class FilterListScreen implements UiHandler {
     @Override
     public void onClick(@NotNull String id) {
         if (id.equals(NEW)) {
-            add(ChatFilter.create(form.text("new.name")));
+            add(ChatFilter.create(form.text("new.name"), ""));
         } else if (id.equals(PASTE)) {
             paste();
         } else if (id.startsWith(EDIT)) {
@@ -104,7 +104,7 @@ class FilterListScreen implements UiHandler {
     }
 
     private void edit(ChatFilter filter) {
-        FilterEditor.open(context, filter, this::replace, () -> {
+        FilterEditor.open(context, filter, context.sample(), this::replace, () -> {
             filters.remove(indexOf(filter.id()));
             changed();
             view.replace(LIST, list());

@@ -64,6 +64,16 @@ public class MessageHistory {
         return false;
     }
 
+    public void remove(@NotNull ChatMessage message) {
+        for (int index = messages.size() - 1; index >= 0; index--) {
+            // It may have been stacked since, so only the id is the same
+            if (!messages.get(index).id().equals(message.id())) continue;
+
+            removeAt(index);
+            return;
+        }
+    }
+
     public void clear() {
         while (!messages.isEmpty()) {
             removeAt(messages.size() - 1);

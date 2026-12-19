@@ -2,6 +2,7 @@ package com.arematics.advancedchat.core.filter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
@@ -25,12 +26,16 @@ class FilterScreensTest {
     private final Filters filters = new Filters(List.of(), () -> "", client, () -> Instant.EPOCH);
     private final MessageHistory history = new MessageHistory(10, 0);
     private List<ChatFilter> stored = List.of();
+    private FilterScreens context;
 
     @BeforeEach
     void setUp() {
         history.add(FilterScreens.message("hello world"));
-        new FilterScreens(screens, filters, history, (key, arguments) -> key, new FixedWidth(), client, client)
-                .open(changed -> stored = changed);
+        context = new FilterScreens(
+                screens, filters, history, (key, arguments) -> key, new FixedWidth(), client, client,
+                changed -> stored = changed
+        );
+        context.open();
     }
 
     @Test
@@ -112,6 +117,31 @@ class FilterScreensTest {
 
         change("sound", "advancedchat.filter.sound.block.note_block.bell");
         assertEquals(List.of("block.note_block.bell"), client.sounds);
+    }
+
+    @Test
+    void filterFromAMessageIsOnlyKeptIfItDoesSomething() {
+        context.openNew(FilterScreens.message("buy now"));
+        screens.close();
+        assertTrue(filters.list().isEmpty());
+
+        context.openNew(FilterScreens.message("buy now"));
+        change("replacement", "advancedchat.filter.replacement.hide");
+        screens.close();
+        assertEquals("buy now", stored.getFirst().condition().text());
+        assertNull(filters.process(FilterScreens.message("Buy now!")));
+    }
+
+    @Test
+    void filterFromAMessageWithSubFiltersCanBeDeleted() {
+        context.openNew(FilterScreens.message("buy now"));
+        screens.handler().onClick("children");
+        create("child");
+        screens.close();
+        assertEquals(1, stored.size());
+
+        screens.handler().onClick("delete");
+        assertTrue(stored.isEmpty());
     }
 
     private void create(String name) {

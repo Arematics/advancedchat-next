@@ -144,5 +144,10 @@
   "advancedchat.filter.delete": "Delete filter",
   "advancedchat.filter.result": "Finds %s of %s messages",
   "advancedchat.filter.problem.invalid": "The pattern has a mistake",
-  "advancedchat.filter.problem.too_slow": "The pattern takes too long and was stopped"
+  "advancedchat.filter.problem.too_slow": "The pattern takes too long and was stopped",
+  "advancedchat.menu.copy": "Copy",
+  "advancedchat.menu.copy_original": "Copy original",
+  "advancedchat.menu.reply": "Reply to %s",
+  "advancedchat.menu.filter": "Create filter",
+  "advancedchat.menu.remove": "Remove for me"
 }

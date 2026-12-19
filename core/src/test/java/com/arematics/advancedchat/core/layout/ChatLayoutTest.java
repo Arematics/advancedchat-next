@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.ChatArea;
@@ -18,6 +19,7 @@ import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.FixedWidth;
 import com.arematics.advancedchat.core.MessageHistory;
 import com.arematics.advancedchat.core.Recorder;
+import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -193,6 +195,62 @@ class ChatLayoutTest {
         assertFalse(filter.test(message("([")));
     }
 
+    /** The newest line reaches from 141 to 150. */
+    @Test
+    void rightClickOpensAMenuForTheMessage() {
+        add("first", "second");
+        assertFalse(chat.press(20, 100, false));
+
+        assertTrue(chat.press(20, 135, false));
+        assertEquals("first", actions.menuMessage);
+        assertTrue(draw(0, 0).contains("action"));
+
+        click(22, 137);
+        assertEquals("first", actions.chosen);
+        assertFalse(draw(0, 0).contains("action"));
+    }
+
+    @Test
+    void menuClosesWithoutAnAction() {
+        add("first", "second");
+        chat.press(20, 145, false);
+        assertTrue(chat.press(90, 100, true));
+        assertFalse(draw(0, 0).contains("action"));
+
+        chat.press(20, 145, false);
+        chat.press(20, 132, false);
+        assertEquals("first", actions.menuMessage);
+        history.remove(history.messages().getFirst());
+        assertFalse(draw(0, 0).contains("action"));
+
+        chat.press(20, 145, false);
+        chat.scroll(1);
+        assertFalse(draw(0, 0).contains("action"));
+        assertNull(actions.chosen);
+    }
+
+    @Test
+    void menuStaysOnTheScreen() {
+        chat.setLayout(chat.layout().update(0, window(0).withPlacement(new Placement(1, 1, 112, 102))));
+        add("first");
+        Bounds bounds = bounds(0);
+        chat.press(bounds.right() - 1, bounds.bottom() - 1, false);
+
+        click(398, bounds.bottom() - 2);
+        assertEquals("first", actions.chosen);
+    }
+
+    @Test
+    void replyKeepsTypedText() {
+        add("first");
+        for (String typed : List.of("", "hello", "/home")) {
+            chat.press(20, 145, false);
+            click(22, 147);
+            assertEquals(typed.equals("hello") ? "/msg Alex hello" : "/msg Alex ", chat.startInput(typed));
+        }
+        assertEquals("typed", chat.startInput("typed"));
+    }
+
     private void click(int x, int y) {
         chat.press(x, y, true);
         chat.release(x, y);
@@ -236,6 +294,8 @@ class ChatLayoutTest {
 
         private Layout saved;
         private String edited;
+        private String menuMessage;
+        private String chosen;
 
         @Override
         public void save(Layout layout) {
@@ -255,6 +315,15 @@ class ChatLayoutTest {
         @Override
         public String nameOf(ChatTab tab) {
             return tab.name();
+        }
+
+        @Override
+        public List<MenuEntry> menuOf(ChatMessage message, Consumer<String> writeCommand) {
+            menuMessage = message.original().plain();
+            return List.of(new MenuEntry("action", () -> {
+                chosen = message.original().plain();
+                writeCommand.accept("/msg Alex ");
+            }));
         }
 
     }
