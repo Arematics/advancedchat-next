@@ -73,17 +73,37 @@ val gametestJar = tasks.register<Jar>("gametestJar") {
     from(sourceSets["gametest"].output)
 }
 
+// Stands in for the old AdvancedChat, which does not exist for every version of the game
+val oldModJar = tasks.register<Jar>("oldModJar") {
+    archiveClassifier = "old-mod"
+    destinationDirectory = layout.buildDirectory.dir("gametest")
+    from("src/gametest/old-mod")
+}
+
+// Other mods that should run along: -Pmods=<folder with jars>, or -Pmods=old for the old AdvancedChat
+val otherMods = providers.gradleProperty("mods").orElse("").get()
+
 // The same tests against the jar players install, which also proves that all nested modules load
 tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
     mods.from(gametestJar)
+    if (otherMods == "old") {
+        mods.from(oldModJar)
+    } else if (otherMods.isNotEmpty()) {
+        mods.from(fileTree(otherMods) { include("*.jar") })
+    }
     jvmArgs.add("-Dfabric.client.gametest")
     jvmArgs.add("-Dadvancedchat.test.server=$testServer")
     jvmArgs.add("-Dadvancedchat.test.backend=$backend")
+    jvmArgs.add("-Dadvancedchat.test.only=$onlyChecks")
     runDir = layout.buildDirectory.dir("run/releaseJarTest-$backend")
 
     // Settings of an aborted run would change the next one
     val settings = runDir.dir("config/advancedchat-next").get().asFile
     doFirst { settings.deleteRecursively() }
+}
+
+tasks.jar {
+    from(rootProject.file("LICENSE")) { into("META-INF") }
 }
 
 tasks.processResources {

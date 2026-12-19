@@ -4,6 +4,10 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+## 0.1.0-beta.1
+
+First beta, for Minecraft 26.3.
+
 ### Added
 
 - Chat windows and tabs, several of them visible at the same time
@@ -12,4 +16,5 @@ Every version has a section here, it becomes the text of the release. Write for 
   The editors show the symbol itself
 - Tab bars show whole names. If there are too many tabs, use the arrows or the mouse wheel
 - Menu for messages, help while typing, player heads, time and stacked repetitions
+- A screen that asks to remove the old AdvancedChat if it is still installed
 - Setups and looks suggested by servers, with a plugin for Paper. A logo is only shown after you allow it

@@ -15,6 +15,7 @@ import com.arematics.advancedchat.core.ChatSettings;
 import com.arematics.advancedchat.core.config.Layer;
 import com.arematics.advancedchat.core.config.Settings;
 import com.arematics.advancedchat.core.config.SettingsFile;
+import com.arematics.advancedchat.core.layout.TabEditor;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -28,6 +29,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.options.ChatOptionsScreen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 /** Changes settings like a player and checks that they are applied and stored. */
@@ -238,6 +240,23 @@ class SettingsCheck {
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         pointer.waitFor("link:filters");
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitFor(mc -> mc.gui.screen() == null);
+        context.runOnClient(mc -> TabEditor.open(
+                chat.screens(), chat.layout(), chat.history(), chat.filters(), chat::openFilters, I18n::get,
+                chat.measurer(), chat.layout().layout().tabs().getFirst().id()
+        ));
+        pointer.waitFor("name");
+        context.takeScreenshot("tab-german");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitFor(mc -> mc.gui.screen() == null);
+        new ServerCheck(context, chat).offer();
+        context.waitTick();
+        context.runOnClient(mc -> {
+            if (mc.gui.screen() == null) chat.openServerConfig();
+        });
+        pointer.waitFor("accept");
+        context.takeScreenshot("server-german");
+        pointer.click("decline");
         context.waitFor(mc -> mc.gui.screen() == null);
         switchLanguage("en_us");
         Checks.passed("settings open in German");

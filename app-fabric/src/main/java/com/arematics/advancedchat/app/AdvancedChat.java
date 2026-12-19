@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.Notifier;
@@ -128,11 +129,7 @@ public class AdvancedChat {
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.textures = Textures.create(minecraft);
         Symbols symbols = new MinecraftSymbols(minecraft);
-        this.screens = new OwoUiScreens(
-                minecraft, converter::toComponent,
-                graphics -> new GuiCanvas(graphics, minecraft.font, converter, textures, GuiCanvas.Pointer.NONE),
-                symbols, () -> theme
-        );
+        this.screens = createScreens(minecraft, converter, textures, symbols, () -> theme);
 
         this.history = new MessageHistory(
                 settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE)
@@ -182,6 +179,20 @@ public class AdvancedChat {
                 new MessageReader(minecraft, intake, converter),
                 overlay,
                 new InputAdapter(input, converter)
+        );
+    }
+
+    static @NotNull UiScreens createScreens(
+            @NotNull Minecraft minecraft,
+            @NotNull TextConverter converter,
+            @NotNull Textures textures,
+            @NotNull Symbols symbols,
+            @NotNull Supplier<UiTheme> theme
+    ) {
+        return new OwoUiScreens(
+                minecraft, converter::toComponent,
+                graphics -> new GuiCanvas(graphics, minecraft.font, converter, textures, GuiCanvas.Pointer.NONE),
+                symbols, theme
         );
     }
 

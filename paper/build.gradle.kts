@@ -19,6 +19,7 @@ dependencies {
 }
 
 tasks.jar {
+    from(rootProject.file("LICENSE")) { into("META-INF") }
     from(bundled.elements.map { files -> files.map { zipTree(it) } })
 }
 

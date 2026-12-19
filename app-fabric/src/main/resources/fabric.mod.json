@@ -5,6 +5,11 @@
   "name": "AdvancedChat Next",
   "description": "Chat mod with windows, tabs and filters. This project is AI-managed.",
   "authors": ["Arematics"],
+  "contact": {
+    "homepage": "https://github.com/Arematics/advancedchat-next",
+    "sources": "https://github.com/Arematics/advancedchat-next",
+    "issues": "https://github.com/Arematics/advancedchat-next/issues"
+  },
   "license": "MIT",
   "icon": "assets/advancedchat-next/icon.png",
   "environment": "client",

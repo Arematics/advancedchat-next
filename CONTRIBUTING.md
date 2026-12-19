@@ -29,6 +29,11 @@ scripts/install-owo.sh
 `build` runs all tests that do not need the game. Changes to what players see also need the
 [tests in the real game](app-fabric/README.md#tests-in-the-real-game).
 
+## Minecraft versions
+
+Every change has to work for all [supported versions](README.md#supported-minecraft-versions), not only for the newest. Say
+in the pull request which ones you have checked.
+
 ## Pull requests
 
 - Explain what players notice and how you have checked it. Add a picture if something looks different.

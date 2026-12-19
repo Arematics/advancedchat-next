@@ -226,5 +226,12 @@
   "advancedchat.setting.look.server_theme": "Aussehen vom Server",
   "advancedchat.setting.look.server_theme.description": "Seine Farben und das Logo, das du erlaubt hast",
   "advancedchat.server.here": "Dieser Server",
-  "advancedchat.server.theme": "Farben des Servers"
+  "advancedchat.server.theme": "Farben des Servers",
+  "advancedchat.old.title": "Bitte entferne das alte AdvancedChat",
+  "advancedchat.old.explanation": "AdvancedChat Next ersetzt es. Beide ändern den Chat und vertragen sich nicht, deshalb bleibt AdvancedChat Next aus, bis das alte weg ist.",
+  "advancedchat.old.found": "Lösche diese Mods aus deinem Mods-Ordner:",
+  "advancedchat.old.hint": "Starte das Spiel danach neu. MaLiLib kann auch weg, wenn keine andere Mod es braucht.",
+  "advancedchat.old.folder": "Mods-Ordner öffnen",
+  "advancedchat.old.quit": "Spiel beenden",
+  "advancedchat.old.continue": "Trotzdem spielen"
 }

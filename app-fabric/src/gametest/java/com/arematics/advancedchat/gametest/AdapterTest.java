@@ -27,6 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -40,6 +41,12 @@ public class AdapterTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         String backend = context.computeOnClient(mc -> RenderSystem.getDevice().getDeviceInfo().backendName());
         Checks.check("backend " + backend, backend.equalsIgnoreCase(System.getProperty("advancedchat.test.backend")));
+
+        if (FabricLoader.getInstance().isModLoaded("advancedchatcore")) {
+            checkOldVersion(context);
+            Checks.finished();
+            return;
+        }
 
         AdvancedChat chat = FabricLoader.getInstance()
                 .getEntrypoints("client", ClientModInitializer.class).stream()
@@ -81,6 +88,22 @@ public class AdapterTest implements FabricClientGameTest {
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
         Checks.finished();
+    }
+
+    private void checkOldVersion(ClientGameTestContext context) {
+        OwoPointer pointer = new OwoPointer(context);
+        pointer.waitFor("continue");
+        Checks.passed("asks to remove the old AdvancedChat");
+        context.takeScreenshot("old-version");
+        pointer.click("continue");
+        context.waitForScreen(TitleScreen.class);
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            context.runOnClient(mc -> vanilla(mc).addServerSystemMessage(Component.literal("chat of the game")));
+            context.waitTick();
+            context.takeScreenshot("old-version-chat");
+        }
+        Checks.passed("the chat of the game still works");
     }
 
     /** Everything runs unless some parts were chosen. */

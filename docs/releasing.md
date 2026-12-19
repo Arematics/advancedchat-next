@@ -2,11 +2,13 @@
 
 A release is a git tag. GitHub Actions builds it and publishes the mod and the plugin with the text of the changelog.
 
-1. Run the tests in the real game, they do not run on GitHub: `runReleaseJarTest` with OpenGL and Vulkan, and
-   `scripts/paper-test.sh`. See [app-fabric](../app-fabric/README.md#tests-in-the-real-game).
-2. Set `mod_version` in `gradle.properties`.
-3. Rename `## Unreleased` in `CHANGELOG.md` to `## <version>` and add a new empty one above.
-4. Commit and push, then:
+1. Look at the [supported versions](../README.md#supported-minecraft-versions) and remove those that are over.
+2. For **each** of them, run the tests in the real game, they do not run on GitHub: `runReleaseJarTest` with OpenGL and
+   Vulkan, with `-Pmods=old`, with a folder of common mods (`-Pmods=<folder>`), and `scripts/paper-test.sh`. See
+   [app-fabric](../app-fabric/README.md#tests-in-the-real-game).
+3. Set `mod_version` in `gradle.properties`.
+4. Rename `## Unreleased` in `CHANGELOG.md` to `## <version>` and add a new empty one above.
+5. Commit and push, then:
 
 ```bash
 git tag v0.1.0
@@ -44,6 +46,6 @@ and do not add an automatic upload until they have agreed. Screenshots of the ga
 
 - [ ] Choose the final name and ids, changing them later breaks settings and servers
 - [ ] Read the bundled owo-lib port completely and check its license notice in the jar
-- [ ] Tell the author of the community continuation of AdvancedChat about the project
+- [x] Tell the author of the community continuation of AdvancedChat about the project
 - [ ] Try it on Windows and Linux, with other common mods and on public servers
 - [ ] Turn on private vulnerability reports in the settings of the repository

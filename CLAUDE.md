@@ -24,6 +24,20 @@ Look at the screenshots in `app-fabric/build/run/clientGameTest-*/screenshots` a
 5. Update both language files, the docs and `CHANGELOG.md` if players notice the change.
 6. Say what you have checked and what not. Never claim a test you did not run.
 
+## Supported Minecraft versions
+
+The table in `README.md` is the only list. It decides for which versions something is built, tested and released.
+
+- A change is done when it works for **every** version in the table, not only for the newest. Run `build` and the touched
+  parts in the game for each one, and say which versions you have checked.
+- Fix a bug in `core` if you can, then all versions get it at once. A fix in one `platform-mc-*` has to be checked in all
+  others, they often have the same mistake.
+- `api`, `core` and `paper` never ask for the Minecraft version. A difference belongs behind an interface in `api`.
+- Never drop a feature for an older version silently. If the game cannot do it there, write it into `README.md`.
+- Six months after the release of a version, if a newer one is supported by then, remove its module, its row and
+  everything only it needs, in one change.
+- `platform-mc-*/README.md` explains how a new version is added. Never start one without being asked.
+
 ## Where things belong
 
 - Decisions into `core`, Minecraft into `platform-mc-*`, owo-lib into `ui-owo`. Never import those two anywhere else.

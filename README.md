@@ -108,6 +108,20 @@ for your server is `paper/build/libs/advancedchat-next-paper-<version>.jar`.
 scripts/install-owo.sh && ./gradlew build
 ```
 
+## Supported Minecraft versions
+
+Every Minecraft version is supported until **six months after its release**, the newest one we have at least until the next
+one is ready. Minecraft has four larger versions a year, so there are two or three at the same time.
+
+| Minecraft | Released | Supported until | Java |
+|---|---|---|---|
+| 26.3 | September 2026 | March 2027 | 25 |
+
+- Supported means: every release contains a file for each of these versions, with the same features and fixes.
+- Small updates such as 26.3.1 belong to their version. Only the latest one is tested.
+- A new Minecraft version follows as soon as Fabric API and owo-lib exist for it.
+- Afterwards the version gets no updates any more. Its last file stays available.
+
 ## Modules
 
 Minecraft and its libraries change with every version. Only the adapters know them, everything else is plain Java.

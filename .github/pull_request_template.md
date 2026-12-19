@@ -8,6 +8,7 @@
 
 ## Checked
 
+- [ ] For every [supported Minecraft version](../README.md#supported-minecraft-versions), these ones:
 - [ ] `./gradlew build`
 - [ ] In the real game, parts:
 - [ ] Pictures of visible changes

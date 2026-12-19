@@ -67,6 +67,24 @@ Colors are adjusted if text would not be readable on them. Players can turn the 
 
 ## For other plugins
 
+Add the plugin from the releases on GitHub. Do not put it into your own jar, it runs as a plugin on the server.
+
+```kotlin
+repositories {
+    ivy("https://github.com/Arematics/advancedchat-next/releases/download/") {
+        patternLayout { artifact("v[revision]/[artifact]-[revision].jar") }
+        metadataSources { artifact() }
+        content { includeGroup("com.arematics.advancedchat") }
+    }
+}
+
+dependencies {
+    compileOnly("com.arematics.advancedchat:advancedchat-next-paper:<version>")
+}
+```
+
+Write `softdepend: [AdvancedChatNext]` into your `plugin.yml`, so the service exists when your plugin starts.
+
 ```java
 AdvancedChatService chat = getServer().getServicesManager().load(AdvancedChatService.class);
 

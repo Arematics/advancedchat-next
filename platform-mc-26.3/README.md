@@ -13,6 +13,13 @@ If the display fails, `ChatOverlay` hands over to the chat of the game, so the c
 
 ## A new Minecraft version
 
+Which versions are supported is decided in the [main README](../README.md#supported-minecraft-versions).
+
 1. Copy this module, name it after the version and change `gradle.properties`.
 2. Fix what does not compile. Compare the mixins with the new source of the game.
 3. Run the tests of [`app-fabric`](../app-fabric) with OpenGL and Vulkan. They describe what an adapter has to do.
+4. Add the version to the table in the main README, with the date six months after its release.
+5. Remove modules of versions that are not supported any more.
+
+The build can only make one Minecraft version at the moment. The second one needs `ui-owo` and `app-fabric` to be built once
+per version, without copying their code.

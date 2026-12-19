@@ -4,6 +4,7 @@ main: com.arematics.advancedchat.paper.AdvancedChatPlugin
 api-version: '26.3'
 description: Suggests chat setups with the look of the server to players with the mod
 authors: [Arematics]
+website: https://github.com/Arematics/advancedchat-next
 commands:
   advancedchatserver:
     aliases: [acs]
