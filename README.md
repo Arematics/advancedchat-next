@@ -47,6 +47,10 @@ You find them in the chat below <kbd>⋮</kbd> → *Filters*.
 
 ### Everything else
 
+| | |
+|---|---|
+| ![The menu of a message](docs/images/message-menu.webp) | ![Suggestions while typing](docs/images/typing.webp) |
+
 - 5000 messages of history, a view that stays where you read, time, player heads and stacked repetitions.
 - While typing: `:heart:` becomes ❤, `3*64=` offers the result, `@` offers players.
 - Right click a message to copy it, reply to its player or remove it for yourself.

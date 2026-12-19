@@ -87,7 +87,7 @@
   "advancedchat.filter.tab.hidden": "Not for hidden messages. Use \"Only here\" in the tab for that",
   "advancedchat.filter.saved": "Filter saved",
   "advancedchat.filter.saved.where": "In the chat below ⋮ and Filters",
-  "advancedchat.filter.hits": "%s (found %s times)",
+  "advancedchat.filter.hits": "%s (found: %s)",
   "advancedchat.filter.test": "Try out",
   "advancedchat.filter.test.hint": "Write a message to try out",
   "advancedchat.filter.test.hidden": "This message is hidden",

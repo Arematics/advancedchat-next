@@ -18,7 +18,7 @@ page() {
 }
 
 trap 'rm -f page.html' EXIT
-render banner.html "$PWD/banner.png" 1280,400 2
+render banner.html "$PWD/banner.png" 1280,400 1.4
 page mark.svg
 render page.html "$PWD/mark.png" 1024,1024 1
 page logo.svg
