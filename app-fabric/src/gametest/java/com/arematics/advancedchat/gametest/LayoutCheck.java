@@ -247,10 +247,26 @@ class LayoutCheck {
         open.open();
         context.takeScreenshot("windows-many");
         open.close();
+        checkManyTabs(tabs);
         context.runOnClient(mc -> {
             chat.history().configure(5000, 0);
             component(mc).clearMessages(false);
         });
+    }
+
+    private void checkManyTabs(List<ChatTab> tabs) {
+        List<String> ids = tabs.stream().map(ChatTab::id).toList();
+        context.runOnClient(mc -> {
+            WindowState window = new WindowState(ids, ids.getFirst(), new Placement(0, 1, 260, 120), 100, false);
+            chat.layout().setLayout(new Layout(tabs, List.of(window)));
+            component(mc).addServerSystemMessage(Component.literal("Unread in all other tabs"));
+        });
+        open.open();
+        context.takeScreenshot("tabs-many");
+        context.runOnClient(mc -> chat.layout().add(ChatTab.create("The newest tab")));
+        context.waitTick();
+        context.takeScreenshot("tabs-many-end");
+        open.close();
     }
 
     private void draw(Minecraft minecraft) {

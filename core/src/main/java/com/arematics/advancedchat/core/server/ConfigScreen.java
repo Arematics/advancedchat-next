@@ -128,7 +128,7 @@ public class ConfigScreen implements UiHandler {
         List<UiNode> cards = new ArrayList<>();
         if (!config.description().isEmpty()) cards.add(new UiNode.Label(ChatText.of(config.description())));
         if (config.theme().hasColors()) cards.add(new UiNode.Card(new UiNode.Label(ChatText.of(form.text("theme")))));
-        addCard(cards, "tabs", config.tabs().stream().map(ChatTab::name).toList());
+        addCard(cards, "tabs", config.tabs().stream().map(this::nameOf).toList());
         addCard(cards, "filters", config.filters().stream().map(this::nameOf).toList());
         addCard(cards, "settings", config.settings().entrySet().stream()
                 .map(entry -> translator.translate("advancedchat.setting." + entry.getKey()) + ": " + value(entry.getValue()))
@@ -143,6 +143,11 @@ public class ConfigScreen implements UiHandler {
         ChatText text = ChatText.of(form.text(key, lines.size()))
                 .append(ChatText.of("\n" + String.join("\n", lines), Form.DESCRIPTION));
         cards.add(new UiNode.Card(new UiNode.Label(text)));
+    }
+
+    /** The player should know what a tab writes into the input. */
+    private String nameOf(ChatTab tab) {
+        return tab.startInput().isBlank() ? tab.name() : tab.name() + " → " + tab.startInput();
     }
 
     private String nameOf(ChatFilter filter) {

@@ -8,6 +8,7 @@ import java.util.regex.PatternSyntaxException;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.core.PatternSearch;
+import com.arematics.advancedchat.core.SearchText;
 import org.jetbrains.annotations.NotNull;
 
 /** Decides which messages belong to a tab. Always looks at the original text, so decorations do not matter. */
@@ -54,14 +55,14 @@ public class TabFilter implements Predicate<ChatMessage> {
     private Predicate<ChatMessage> contains(String wanted) {
         // An unfinished tab would otherwise catch every message
         if (wanted.isEmpty()) return message -> false;
-        return message -> message.original().plain().toLowerCase(Locale.ROOT).contains(wanted);
+        return message -> SearchText.of(message.original()).text().toLowerCase(Locale.ROOT).contains(wanted);
     }
 
     private Predicate<ChatMessage> regex(Pattern pattern) {
         if (pattern.pattern().isEmpty()) return message -> false;
 
         PatternSearch search = new PatternSearch(pattern);
-        return message -> search.matches(message.original().plain());
+        return message -> search.matches(message.original());
     }
 
 }

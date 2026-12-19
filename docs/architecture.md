@@ -102,6 +102,7 @@ for players known only by name.
   and therefore no tab; a tab that is exclusive does what is meant there.
 - New text takes over the click action of the text it replaces. Color codes are read only from the filter, never from the
   message.
+- A filter that would make a text longer than 32768 characters does nothing, so filters of strangers cannot fill the memory.
 - `PatternSearch` limits the effort of every pattern, also in tabs. It counts steps instead of time, so the result does
   not depend on the computer. After three failures a pattern is not used any more.
 - Trying out uses `FilterRun`, which changes text only. Sounds and notices exist only in `Filters`.

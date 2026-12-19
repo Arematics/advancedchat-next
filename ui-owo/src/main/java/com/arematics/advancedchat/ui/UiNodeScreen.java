@@ -3,6 +3,7 @@ package com.arematics.advancedchat.ui;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.api.ui.Picture;
@@ -43,6 +44,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private final Theme theme;
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
+    private final Symbols symbols;
     private @Nullable UiNodeComponents components;
     private @Nullable FlowLayout panel;
     private @Nullable FlowLayout header;
@@ -55,11 +57,13 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
             @NotNull UiHandler handler,
             @NotNull Supplier<UiTheme> colors,
             @NotNull Function<ChatText, Component> textConverter,
-            @NotNull Function<GuiGraphicsExtractor, Canvas> canvases
+            @NotNull Function<GuiGraphicsExtractor, Canvas> canvases,
+            @NotNull Symbols symbols
     ) {
         super(title);
         this.parent = parent;
         this.canvases = canvases;
+        this.symbols = symbols;
         this.node = node;
         this.handler = handler;
         this.theme = new Theme(canvases, colors);
@@ -107,7 +111,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
 
     @Override
     protected void build(FlowLayout root) {
-        components = new UiNodeComponents(this, root, handler, textConverter, canvases, theme);
+        components = new UiNodeComponents(this, root, handler, textConverter, canvases, symbols, theme);
 
         panel = UIContainers.verticalFlow(panelWidth(), panelHeight());
         header = header();

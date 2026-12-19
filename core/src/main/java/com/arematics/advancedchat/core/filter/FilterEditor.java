@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import com.arematics.advancedchat.api.config.SettingType;
 import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
@@ -306,7 +307,9 @@ class FilterEditor implements UiHandler {
     private UiNode condition() {
         if (!match.needsText()) return Form.NOTHING;
         return new UiNode.Group(Direction.COLUMN, false, List.of(
-                input(TEXT, text, MAX_TEXT),
+                form.row(TEXT, new UiNode.TextInput(
+                        TEXT, text, Math.max(MAX_TEXT, text.length()), form.text(TEXT + ".hint"), true
+                )),
                 form.toggle(EXACT_CASE, exactCase)
         ));
     }
@@ -325,7 +328,8 @@ class FilterEditor implements UiHandler {
     private String tabName() {
         boolean unnamed = name.isBlank() || name.equals(form.text("new.name"));
         if (!unnamed || text.isBlank()) return name;
-        return text.substring(0, Math.min(MAX_NAME, text.length()));
+        String searched = Symbols.shorten(text);
+        return searched.substring(0, Math.min(MAX_NAME, searched.length()));
     }
 
     private UiNode tabHint(String hint) {

@@ -22,6 +22,14 @@ class TextField extends TextBoxComponent {
         setTextColor(Palette.TEXT);
     }
 
+    /**
+     * @param value of this text box
+     * @return what the player means with it
+     */
+    @NotNull String written(@NotNull String value) {
+        return value;
+    }
+
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         int border = isFocused() ? theme.look().accent() : isHovered() ? theme.look().controlPointed() : theme.look().outline();

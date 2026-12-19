@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,6 +60,8 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     private @Nullable LayoutDrag drag;
     private @Nullable ChatMenu menu;
     private @Nullable String command;
+    /** The first visible tab of every window the player has moved on in. */
+    private final Set<String> barStarts = new HashSet<>();
 
     public ChatLayout(
             @NotNull MessageHistory history,
@@ -233,6 +236,8 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     @Override
     public void scroll(int lines) {
         closeMenu();
+        if (scrollBar(lines)) return;
+
         int pointed = frame == null ? -1 : windowAt(frame.pointerX(), frame.pointerY());
         String tab = pointed < 0 ? current : layout.windows().get(pointed).active();
         views.get(tab).content().scroll(lines);
@@ -275,6 +280,11 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         String tab = bar.tabAt(x, y);
         if (!primary || bar.isMenu(x, y)) {
             openMenu(tabMenu.ofTab(tab == null ? window.active() : tab), x, y);
+            return true;
+        }
+        int arrow = bar.arrowAt(x, y);
+        if (arrow != 0) {
+            setBarStart(window, bar.startAfter(arrow));
             return true;
         }
         if (bar.isAdd(x, y)) {
@@ -392,6 +402,30 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     private void select(String tab) {
         current = tab;
         setLayout(layout.activate(tab));
+        if (frame == null) return;
+
+        WindowState window = currentWindow();
+        TabBar bar = bar(window, WindowView.of(window, frame));
+        if (bar.isScrollable()) {
+            setBarStart(window, bar.startShowing(tab));
+        } else {
+            window.tabs().forEach(barStarts::remove);
+        }
+    }
+
+    /** @return false if the mouse is not on a tab bar with hidden tabs */
+    private boolean scrollBar(int lines) {
+        TabBar bar = frame == null ? null : barAt(frame.pointerX(), frame.pointerY());
+        if (bar == null || !bar.isScrollable()) return false;
+
+        WindowState window = layout.windows().get(windowAt(frame.pointerX(), frame.pointerY()));
+        setBarStart(window, bar.startAfter(-Integer.signum(lines)));
+        return true;
+    }
+
+    private void setBarStart(WindowState window, String tab) {
+        window.tabs().forEach(barStarts::remove);
+        barStarts.add(tab);
     }
 
     /** On a tab bar the tab joins that window, everywhere else it gets its own one. */
@@ -468,7 +502,10 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         List<TabBar.Label> labels = window.tabs().stream().map(id -> new TabBar.Label(
                 id, nameOf(id), views.get(id).unread(), id.equals(window.active())
         )).toList();
-        return new TabBar(view.bounds(), window.locked(), labels, measurer, theme);
+        int start = IntStream.range(0, window.tabs().size())
+                .filter(index -> barStarts.contains(window.tabs().get(index)))
+                .findFirst().orElse(-1);
+        return new TabBar(view.bounds(), window.locked(), labels, start, measurer, theme);
     }
 
     private void updateFilters() {

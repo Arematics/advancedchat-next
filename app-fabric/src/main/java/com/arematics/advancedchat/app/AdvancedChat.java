@@ -11,6 +11,7 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.Notifier;
 import com.arematics.advancedchat.api.platform.Players;
+import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiScreens;
@@ -62,6 +63,7 @@ import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftNotifier;
 import com.arematics.advancedchat.platform.MinecraftPlayers;
+import com.arematics.advancedchat.platform.MinecraftSymbols;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.platform.Textures;
 import com.arematics.advancedchat.ui.OwoUiScreens;
@@ -125,10 +127,11 @@ public class AdvancedChat {
         this.actions = new MinecraftActions(minecraft);
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.textures = Textures.create(minecraft);
+        Symbols symbols = new MinecraftSymbols(minecraft);
         this.screens = new OwoUiScreens(
                 minecraft, converter::toComponent,
                 graphics -> new GuiCanvas(graphics, minecraft.font, converter, textures, GuiCanvas.Pointer.NONE),
-                () -> theme
+                symbols, () -> theme
         );
 
         this.history = new MessageHistory(
@@ -144,7 +147,7 @@ public class AdvancedChat {
         this.senderFinder = new SenderFinder(players);
         this.filterScreens = new FilterScreens(
                 screens, filters, history, I18n::get, measurer, actions, notifier,
-                new LayoutFilterTabs(layout, I18n::get), this::saveFilters
+                new LayoutFilterTabs(layout, I18n::get), symbols, this::saveFilters
         );
         this.messageActions = new MessageActions(actions, history, I18n::get, filterScreens::openNew);
         pipeline.register("filters", FILTER_ORDER, filters);

@@ -30,6 +30,7 @@ public final class ConfigReader {
     private static final int MAX_FILTERS = 100;
     private static final int MAX_DESCRIPTION = 500;
     private static final int MAX_TEXT = 256;
+    private static final int MAX_FILTER_TEXT = 1000;
     private static final int MAX_LOGO = Picture.MAX_BYTES * 4 / 3 + 4;
 
     private static final SettingType.Color COLOR = new SettingType.Color();
@@ -136,11 +137,16 @@ public final class ConfigReader {
         filter.addProperty("enabled", true);
 
         JsonObject condition = fields.object("condition");
+        limit(condition, "text", MAX_FILTER_TEXT);
+        limit(condition, "sender", MAX_TEXT);
+        limit(condition, "server", MAX_TEXT);
         upperCase(condition, "match", FilterMatch.class);
         upperCase(condition, "source", FilterSource.class);
         filter.add("condition", condition);
 
         JsonObject action = fields.object("action");
+        limit(action, "text", MAX_FILTER_TEXT);
+        limit(action, "sound", MAX_TEXT);
         upperCase(action, "replacement", Replacement.class);
         upperCase(action, "notice", Notice.class);
         color(action, "color");
@@ -154,6 +160,10 @@ public final class ConfigReader {
         }
         filter.add("children", children);
         return filter;
+    }
+
+    private void limit(JsonObject json, String key, int maxLength) {
+        if (json.has(key)) json.addProperty(key, new Fields(json).text(key, "", maxLength));
     }
 
     private <E extends Enum<E>> void upperCase(JsonObject json, String key, Class<E> type) {

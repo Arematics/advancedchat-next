@@ -16,12 +16,16 @@ import org.jetbrains.annotations.NotNull;
  */
 class ReplacementText {
 
+    /** Filters of strangers could otherwise repeat a text until the game has no memory left. */
+    static final int MAX_LENGTH = 32_768;
+
     private final ChatText source;
     private final MatchResult match;
     private final TextStyle original;
     private final List<TextSpan> result = new ArrayList<>();
     private final StringBuilder literal = new StringBuilder();
     private TextStyle codes = TextStyle.EMPTY;
+    private int length;
 
     private ReplacementText(ChatText source, MatchResult match) {
         this.source = source;
@@ -36,7 +40,7 @@ class ReplacementText {
 
     private ChatText write(String template) {
         int position = 0;
-        while (position < template.length()) {
+        while (position < template.length() && length <= MAX_LENGTH) {
             int used = switch (template.charAt(position)) {
                 case '&' -> readCode(template, position);
                 case '$' -> readGroup(template, position);
@@ -98,6 +102,7 @@ class ReplacementText {
         finishLiteral();
         // A group that is not part of this match has no position
         if (match.start(group) >= 0) {
+            length += match.end(group) - match.start(group);
             source.slice(match.start(group), match.end(group)).spans()
                     .forEach(span -> result.add(new TextSpan(span.content(), styled(span.style()))));
         }
@@ -107,6 +112,7 @@ class ReplacementText {
     private void finishLiteral() {
         if (literal.isEmpty()) return;
 
+        length += literal.length();
         result.add(new TextSpan(literal.toString(), styled(original)));
         literal.setLength(0);
     }

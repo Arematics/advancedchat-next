@@ -8,11 +8,14 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.Notifier;
+import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.core.MessageHistory;
+import com.arematics.advancedchat.core.SearchText;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,6 +33,7 @@ public record FilterScreens(
         @NotNull ClientActions actions,
         @NotNull Notifier notifier,
         @NotNull FilterTabs tabs,
+        @NotNull Symbols symbols,
         @NotNull Consumer<List<ChatFilter>> store
 ) {
 
@@ -42,8 +46,9 @@ public record FilterScreens(
     /** Edits a new filter that finds this message. It is kept even if it changes nothing, a tab can still use it. */
     public void openNew(@NotNull ChatMessage message) {
         // New filters come last, so they get the text as it is shown now
-        String text = message.display().plain();
-        ChatFilter created = ChatFilter.create(text.substring(0, Math.min(MAX_NAME, text.length())), text);
+        String text = SearchText.of(message.display()).text();
+        String name = Symbols.shorten(text);
+        ChatFilter created = ChatFilter.create(name.substring(0, Math.min(MAX_NAME, name.length())), text);
         FilterEditor.open(this, created, message, true, saved -> {
             List<ChatFilter> changed = new ArrayList<>(filters.list());
             int index = changed.stream().map(ChatFilter::id).toList().indexOf(saved.id());
@@ -75,8 +80,9 @@ public record FilterScreens(
         return message(translator.translate("advancedchat.preview.player"));
     }
 
-    static @NotNull ChatMessage message(@NotNull String text) {
-        return ChatMessage.received(ChatText.of(text), MessageSource.SERVER, Instant.now(), null, null, null);
+    @NotNull ChatMessage message(@NotNull String text) {
+        ChatText shown = symbols.show(text, TextStyle.EMPTY);
+        return ChatMessage.received(shown, MessageSource.SERVER, Instant.now(), null, null, null);
     }
 
 }

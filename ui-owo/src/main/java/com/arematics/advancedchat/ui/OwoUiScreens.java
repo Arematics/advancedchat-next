@@ -3,6 +3,7 @@ package com.arematics.advancedchat.ui;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
@@ -20,6 +21,7 @@ public class OwoUiScreens implements UiScreens {
     private final Minecraft minecraft;
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
+    private final Symbols symbols;
     private final Supplier<UiTheme> colors;
 
     /** The converters are passed in, so this module does not depend on one platform version. */
@@ -27,11 +29,13 @@ public class OwoUiScreens implements UiScreens {
             @NotNull Minecraft minecraft,
             @NotNull Function<ChatText, Component> textConverter,
             @NotNull Function<GuiGraphicsExtractor, Canvas> canvases,
+            @NotNull Symbols symbols,
             @NotNull Supplier<UiTheme> colors
     ) {
         this.minecraft = minecraft;
         this.textConverter = textConverter;
         this.canvases = canvases;
+        this.symbols = symbols;
         this.colors = colors;
     }
 
@@ -44,7 +48,7 @@ public class OwoUiScreens implements UiScreens {
     ) {
         UiNodeScreen screen = new UiNodeScreen(
                 textConverter.apply(title), minecraft.gui.screen(), root, handler, theme == null ? colors : () -> theme,
-                textConverter, canvases
+                textConverter, canvases, symbols
         );
         minecraft.gui.setScreen(screen);
         return screen;

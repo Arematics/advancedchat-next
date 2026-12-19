@@ -32,6 +32,8 @@ class ChatLayoutTest {
     private static final int BAR = 50;
     private static final int PLUS = 38;
     private static final int MENU = 92;
+    private static final int LEFT = 5;
+    private static final int RIGHT = 60;
 
     private final MessageHistory history = new MessageHistory(100, 0);
     private final Actions actions = new Actions();
@@ -378,6 +380,75 @@ class ChatLayoutTest {
             assertEquals(typed.equals("hello") ? "/msg Alex hello" : "/msg Alex ", chat.startInput(typed));
         }
         assertEquals("typed", chat.startInput("typed"));
+    }
+
+    /** The bar has 46 for tabs between the arrows, so three of them fit. */
+    @Test
+    void arrowsLeadToTabsWithoutRoom() {
+        addTabs(6);
+        assertEquals(List.of("all", "t-1", "t-2"), shownTabs());
+
+        click(LEFT, BAR);
+        assertEquals(List.of("all", "t-1", "t-2"), shownTabs());
+        click(RIGHT, BAR);
+        assertEquals(List.of("t-1", "t-2", "t-3"), shownTabs());
+        assertEquals("all", window(0).active());
+
+        chat.scroll(-1);
+        assertEquals(List.of("t-1", "t-2", "t-3"), shownTabs());
+        draw(30, BAR);
+        for (int count = 0; count < 9; count++) chat.scroll(-1);
+        assertEquals(List.of("t-4", "t-5", "t-6"), shownTabs());
+        draw(30, BAR);
+        chat.scroll(1);
+        assertEquals(List.of("t-3", "t-4", "t-5"), shownTabs());
+    }
+
+    @Test
+    void theActiveTabIsVisible() {
+        addTabs(6);
+        chat.add(new ChatTab("t-7", "t-7", TabMatch.ALL, "", "", false, List.of()));
+        assertEquals(List.of("t-5", "t-6", "t-7"), shownTabs());
+
+        click(LEFT, BAR);
+        assertEquals(List.of("t-4", "t-5", "t-6"), shownTabs());
+        assertEquals("t-7", window(0).active());
+    }
+
+    @Test
+    void tabsCanBeDroppedBetweenHiddenOnes() {
+        addTabs(6);
+        click(RIGHT, BAR);
+        click(RIGHT, BAR);
+        chat.press(15, BAR, true);
+        chat.drag(34, BAR);
+        chat.release(34, BAR);
+        assertEquals(List.of("all", "t-1", "t-3", "t-2", "t-4", "t-5", "t-6"), window(0).tabs());
+    }
+
+    @Test
+    void arrowsTellAboutUnreadMessages() {
+        addTabs(6);
+        int accent = UiTheme.DEFAULT.accent();
+        long before = record(0, 0).fills().stream().filter(color -> color == accent).count();
+        ChatTab last = chat.layout().tab("t-6");
+        chat.setLayout(chat.layout().update(new ChatTab("t-6", "t-6", TabMatch.CONTAINS, "x", "", false, List.of())));
+        add("x");
+        assertFalse(shownTabs().contains(last.name()));
+        assertTrue(record(0, 0).fills().stream().filter(color -> color == accent).count() > before);
+    }
+
+    private void addTabs(int count) {
+        Layout layout = Layout.of(LayoutTest.tab("all"));
+        for (int number = 1; number <= count; number++) {
+            String name = "t-" + number;
+            layout = layout.add(new ChatTab(name, name, TabMatch.CONTAINS, "nothing", "", false, List.of()), 0);
+        }
+        chat.setLayout(layout.activate("all"));
+    }
+
+    private List<String> shownTabs() {
+        return draw(0, 0).stream().filter(text -> text.equals("all") || text.startsWith("t-")).toList();
     }
 
     private void click(int x, int y) {

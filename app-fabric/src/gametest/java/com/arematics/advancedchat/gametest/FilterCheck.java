@@ -23,7 +23,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.objects.AtlasSprite;
+import net.minecraft.resources.Identifier;
 
 /** Builds filters with the real mouse and sends messages through them. */
 class FilterCheck {
@@ -61,6 +64,7 @@ class FilterCheck {
         checkMessage();
         checkTabContent();
         checkHiding();
+        checkSymbols();
         checkLoad();
         context.runOnClient(mc -> {
             chat.filters().set(List.of());
@@ -234,6 +238,57 @@ class FilterCheck {
         Checks.equal("message is hidden", before, chat.history().messages().size());
         context.waitTick();
         context.takeScreenshot("filter-action-bar");
+    }
+
+    /** Servers mark friends or ranks with symbols of their resource pack. */
+    private void checkSymbols() {
+        ChatFilter filter = ChatFilter.create("Diamond", ":item/diamond:");
+        context.runOnClient(mc -> {
+            chat.filters().set(List.of(filter));
+            vanilla(mc).clearMessages(false);
+            for (String symbol : List.of("item/emerald", "item/diamond")) {
+                Component sprite = Component.object(new AtlasSprite(
+                        Identifier.withDefaultNamespace("items"), Identifier.withDefaultNamespace(symbol)
+                ));
+                vanilla(mc).addServerSystemMessage(Component.empty().append(sprite).append(" Alex: " + symbol));
+            }
+        });
+        long hits = context.computeOnClient(mc -> chat.filters().hits(filter.id()));
+        Checks.equal("a filter tells symbols apart", 1L, hits);
+        context.waitTick();
+        context.takeScreenshot("filter-symbols");
+        checkSymbolsInEditor();
+    }
+
+    /** The text box shows the symbols while the filter keeps their names. */
+    private void checkSymbolsInEditor() {
+        context.runOnClient(mc -> chat.openFilters());
+        pointer.waitFor("new");
+        context.takeScreenshot("filter-symbols-list");
+        pointer.click("new");
+        pointer.waitFor("text");
+        pointer.click("text");
+        context.getInput().typeChars("Hi :item/emerald::item/stone_sword: :item/nothing: ab");
+        context.waitTick();
+        context.takeScreenshot("filter-symbols-editor");
+        String copied = context.computeOnClient(mc -> {
+            EditBox box = (EditBox) pointer.find("text");
+            box.setHighlightPos(0);
+            return box.getHighlighted();
+        });
+        Checks.equal("copies names", "Hi :item/emerald::item/stone_sword: :item/nothing: ab", copied);
+        context.waitTick();
+        context.takeScreenshot("filter-symbols-selected");
+        context.getInput().pressKey(InputConstants.KEY_END);
+        for (int count = 0; count < 19; count++) context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+        context.waitTick();
+        context.takeScreenshot("filter-symbols-deleted");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        pointer.waitFor("new");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitFor(mc -> mc.gui.screen() == null);
+        Checks.equal("names are stored and one press deletes a symbol", "Hi :item/emerald:",
+                     filters().getLast().condition().text());
     }
 
     private void checkLoad() {

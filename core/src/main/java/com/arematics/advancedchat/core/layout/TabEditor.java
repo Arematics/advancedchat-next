@@ -227,7 +227,7 @@ public class TabEditor implements UiHandler {
     private UiNode condition() {
         if (tab.match() == TabMatch.FILTER) return filterChoice();
         if (!tab.match().needsText()) return Form.NOTHING;
-        return form.row(TEXT, new UiNode.TextInput(TEXT, tab.text(), MAX_TEXT, form.text(TEXT)));
+        return form.row(TEXT, new UiNode.TextInput(TEXT, tab.text(), MAX_TEXT, form.text(TEXT), true));
     }
 
     private UiNode filterChoice() {

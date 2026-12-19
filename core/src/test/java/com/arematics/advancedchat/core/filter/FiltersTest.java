@@ -3,6 +3,7 @@ package com.arematics.advancedchat.core.filter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -171,12 +172,50 @@ class FiltersTest {
     }
 
     @Test
+    void symbolsHaveNames() {
+        ChatText text = symbol("item/gui/friend").append(ChatText.of(" Alex » hi"));
+        ChatMessage friend = message(text);
+        ChatMessage newbie = message(symbol("item/gui/newbie").append(ChatText.of(" Ben » hi")));
+
+        ChatFilter filter = replace(":item/gui/friend:", "[F]");
+        assertEquals("[F] Alex » hi", shown(friend, filter));
+        assertSame(newbie, filters(filter).process(newbie));
+        assertEquals("\uFFFC <Alex> » hi", shown(friend, regex("(?<=friend: )(\\w+)", "<$1>")));
+
+        // A find that only covers a part of the name takes the whole symbol
+        assertEquals("F Alex » hi", shown(friend, replace("gui/friend", "F")));
+        ChatText kept = filters(regex("^(:.*:) (\\w+) »", "$2 $1")).process(friend).display();
+        assertEquals("Alex \uFFFC hi", kept.plain());
+        assertEquals(new Symbol("item/gui/friend"), styleOf(kept, "\uFFFC").handle());
+    }
+
+    /** Filters of a server or a stranger must not fill the memory. */
+    @Test
+    void textsCannotGrowWithoutLimit() {
+        ChatFilter grow = replace("a", "a".repeat(1000));
+        assertEquals(1000, shown("a", grow, grow, grow, grow).length());
+
+        ChatFilter repeat = regex("(?s).+", "$0".repeat(500));
+        assertTrue(shown("a".repeat(100), repeat, repeat, repeat, repeat).length() <= 32_768);
+
+        ChatFilter whole = filter(any(), action(Replacement.WHOLE_MESSAGE, "$0".repeat(500)));
+        assertTrue(shown("a".repeat(100), whole, whole, whole, whole).length() <= 32_768);
+
+        String longText = "a".repeat(50_000);
+        assertEquals("b".repeat(50_000), shown(longText, replace("a", "b")));
+    }
+
+    @Test
     void unfinishedAndBrokenFiltersDoNothing() {
         ChatFilter broken = regex("([", "x");
         Filters filters = filters(replace("", "x"), broken);
 
         assertEquals("a", filters.process(message("a")).display().plain());
         assertEquals(FilterProblem.INVALID, filters.problem(broken.id()));
+    }
+
+    private ChatText symbol(String name) {
+        return ChatText.of("\uFFFC", new TextStyle(null, false, false, false, false, false, new Symbol(name)));
     }
 
     private String shown(String text, ChatFilter... filters) {
@@ -240,6 +279,10 @@ class FiltersTest {
 
     private FilterAction color(int color, boolean message) {
         return new FilterAction(Replacement.KEEP, "", color, message, null, Notice.NONE, "", false);
+    }
+
+    private record Symbol(String symbol) implements NativeHandle {
+
     }
 
     private class RecordingNotifier implements Notifier {

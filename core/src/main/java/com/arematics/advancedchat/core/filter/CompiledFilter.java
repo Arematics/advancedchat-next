@@ -49,7 +49,7 @@ class CompiledFilter {
         // A filter may look for what another one has made of the message
         return search != null
                && filter.condition().acceptsOrigin(message, server)
-               && (search.matches(message.original().plain()) || search.matches(message.display().plain()));
+               && (search.matches(message.original()) || search.matches(message.display()));
     }
 
     @NotNull ChatFilter filter() {
@@ -65,7 +65,7 @@ class CompiledFilter {
     ) {
         if (search == null || !filter.enabled() || !filter.condition().acceptsOrigin(message, server)) return text;
 
-        List<MatchResult> matches = search.findAll(text.plain());
+        List<MatchResult> matches = search.findAll(text);
         if (matches.isEmpty()) return text;
 
         applied.add(filter);
@@ -76,19 +76,30 @@ class CompiledFilter {
         FilterAction action = filter.action();
         ChatText colored = action.color() == null ? text : TextEffects.colored(text, action.color());
         if (action.replacement() == Replacement.WHOLE_MESSAGE) {
-            return childChange.apply(ReplacementText.write(action.text(), colored, matches.getFirst()));
+            ChatText written = childChange.apply(ReplacementText.write(action.text(), colored, matches.getFirst()));
+            return isTooLong(written.plain().length(), text) ? text : written;
         }
 
         ChatText rest = action.colorMessage() ? colored : text;
         List<TextSpan> spans = new ArrayList<>();
         int position = 0;
+        int length = 0;
         for (MatchResult match : matches) {
+            ChatText replaced = childChange.apply(replace(colored, match));
+            length += replaced.plain().length();
+            if (isTooLong(length, text)) return text;
+
             spans.addAll(rest.slice(position, match.start()).spans());
-            spans.addAll(childChange.apply(replace(colored, match)).spans());
+            spans.addAll(replaced.spans());
             position = match.end();
         }
         spans.addAll(rest.slice(position, Integer.MAX_VALUE).spans());
         return new ChatText(spans);
+    }
+
+    /** Long messages of the server itself stay usable. */
+    private static boolean isTooLong(int length, ChatText before) {
+        return length > ReplacementText.MAX_LENGTH && length > before.plain().length();
     }
 
     private ChatText replace(ChatText text, MatchResult match) {

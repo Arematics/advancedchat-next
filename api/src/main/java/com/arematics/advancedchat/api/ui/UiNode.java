@@ -22,8 +22,21 @@ public sealed interface UiNode {
 
     }
 
-    /** @param hint shown while the input is empty */
-    record TextInput(@NotNull String id, @NotNull String value, int maxLength, @NotNull String hint) implements UiNode {
+    /**
+     * @param hint    shown while the input is empty
+     * @param symbols whether names like {@code :item/gui/friend:} are shown as symbols, the value keeps the names
+     */
+    record TextInput(
+            @NotNull String id,
+            @NotNull String value,
+            int maxLength,
+            @NotNull String hint,
+            boolean symbols
+    ) implements UiNode {
+
+        public TextInput(@NotNull String id, @NotNull String value, int maxLength, @NotNull String hint) {
+            this(id, value, maxLength, hint, false);
+        }
 
     }
 

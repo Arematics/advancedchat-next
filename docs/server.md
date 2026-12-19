@@ -41,6 +41,12 @@ in the examples. What a version of the mod does not know is left out.
 `match` decides what a tab shows: `all`, `players`, `server`, `contains` and `regex` (with `text`), or `filter` with the
 names of filters of the same setup, for example `filters: ["Reports"]`.
 
+The texts of a filter can have up to 1000 characters.
+
+Symbols of a resource pack (`<sprite:items:item/gui/friend>`) can be found by their names in tabs and filters, as
+`:item/gui/friend:`. Names outside of `minecraft` keep their namespace: `:example:rank/vip:`.
+Players see the symbol itself in the editors, the setup always contains the name.
+
 ## Look
 
 With the setup the chat and its settings take over the look of the server: the tab bars, the message menu and all screens of

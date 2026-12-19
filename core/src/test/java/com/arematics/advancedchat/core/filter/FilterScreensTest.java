@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.platform.Notifier;
@@ -31,10 +33,12 @@ class FilterScreensTest {
 
     @BeforeEach
     void setUp() {
-        history.add(FilterScreens.message("hello world"));
+        history.add(ChatMessage.received(
+                ChatText.of("hello world"), MessageSource.SERVER, Instant.now(), null, null, null
+        ));
         context = new FilterScreens(
                 screens, filters, history, (key, arguments) -> key, new FixedWidth(), client, client, tabs,
-                changed -> stored = changed
+                name -> null, changed -> stored = changed
         );
         context.open();
     }
@@ -122,24 +126,24 @@ class FilterScreensTest {
 
     @Test
     void filterFromAMessageIsAlwaysKept() {
-        context.openNew(FilterScreens.message("sell now"));
+        context.openNew(context.message("sell now"));
         screens.close();
         assertEquals(List.of("sell now"), names());
         assertEquals(1, client.toasts);
-        context.openNew(FilterScreens.message("unwanted"));
+        context.openNew(context.message("unwanted"));
         screens.handler().onClick("delete");
         assertEquals(List.of("sell now"), names());
 
-        context.openNew(FilterScreens.message("buy now"));
+        context.openNew(context.message("buy now"));
         change("replacement", "advancedchat.filter.replacement.hide");
         screens.close();
         assertEquals("buy now", stored.getLast().condition().text());
-        assertNull(filters.process(FilterScreens.message("Buy now!")));
+        assertNull(filters.process(context.message("Buy now!")));
     }
 
     @Test
     void filterFromAMessageWithSubFiltersCanBeDeleted() {
-        context.openNew(FilterScreens.message("buy now"));
+        context.openNew(context.message("buy now"));
         screens.handler().onClick("children");
         create("child");
         screens.close();

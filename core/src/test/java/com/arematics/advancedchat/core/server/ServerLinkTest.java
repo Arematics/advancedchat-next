@@ -61,6 +61,20 @@ class ServerLinkTest implements ServerConfigs.Listener {
     }
 
     @Test
+    void longFilterTextsAreRefused() {
+        configs.join(SERVER);
+        String config = """
+                {"type":"config","id":"team","revision":"1","name":"Team",
+                "filters":[{"name":"f","condition":{"text":"a"},"action":{"text":"%s"}}]}""";
+        link.receive(config.formatted("b".repeat(1001)));
+        assertNull(configs.latest());
+        assertEquals(List.of("text is longer than 1000"), problems);
+
+        link.receive(config.formatted("b".repeat(1000)));
+        assertNotNull(configs.latest());
+    }
+
+    @Test
     void closingTheQuestionAsksAgainNextTimeButDecliningDoesNot() {
         configs.join(SERVER);
         link.receive(config("team", "1", "true"));

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.api.ui.UiHandler;
@@ -13,7 +14,6 @@ import com.arematics.advancedchat.api.ui.UiNode.Look;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.CheckboxComponent;
 import io.wispforest.owo.ui.component.DropdownComponent;
-import io.wispforest.owo.ui.component.TextBoxComponent;
 import io.wispforest.owo.ui.component.UIComponents;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.container.ScrollContainer;
@@ -54,6 +54,7 @@ class UiNodeComponents {
     private final UiHandler handler;
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
+    private final Symbols symbols;
     private final Theme theme;
 
     UiNodeComponents(
@@ -62,9 +63,11 @@ class UiNodeComponents {
             @NotNull UiHandler handler,
             @NotNull Function<ChatText, Component> textConverter,
             @NotNull Function<GuiGraphicsExtractor, Canvas> canvases,
+            @NotNull Symbols symbols,
             @NotNull Theme theme
     ) {
         this.canvases = canvases;
+        this.symbols = symbols;
         this.theme = theme;
         this.screen = screen;
         this.root = root;
@@ -99,7 +102,7 @@ class UiNodeComponents {
 
     private UIComponent create(UiNode node, Space space) {
         return switch (node) {
-            case UiNode.Label label -> UIComponents.label(textConverter.apply(label.text()))
+            case UiNode.Label label -> UIComponents.label(textConverter.apply(withSymbols(label.text())))
                     .color(Color.ofArgb(Palette.TEXT))
                     .horizontalSizing(space.wide);
             case UiNode.Button button -> new FlatButton(
@@ -124,17 +127,26 @@ class UiNodeComponents {
         };
     }
 
+    /** Labels quote what filters search for. */
+    private ChatText withSymbols(ChatText text) {
+        return new ChatText(text.spans().stream()
+                .flatMap(span -> symbols.show(span.content(), span.style()).spans().stream())
+                .toList());
+    }
+
     private UIComponent createInput(UiNode.TextInput input, Space space) {
-        TextBoxComponent box = new TextField(theme, Sizing.fill(100));
+        TextField box = input.symbols()
+                ? new SymbolField(theme, Sizing.fill(100), symbols, textConverter, input.maxLength())
+                : new TextField(theme, Sizing.fill(100));
         // The limit has to be known first, otherwise a longer value is cut to the default length
         box.setMaxLength(input.maxLength());
         box.text(input.value());
         box.setHint(Component.literal(input.hint()).withStyle(ChatFormatting.DARK_GRAY));
-        box.onChanged().subscribe(value -> handler.onChange(input.id(), value));
+        box.onChanged().subscribe(value -> handler.onChange(input.id(), box.written(value)));
         box.id(input.id());
 
         // A text box has margins, with them it would stick out of a row it shares with others
-        return UIContainers.verticalFlow(space.wide, Sizing.content()).child(box);
+        return UIContainers.verticalFlow(space.wide, Sizing.content()).child(box).padding(Insets.right(1));
     }
 
     private UIComponent createToggle(UiNode.Toggle toggle) {

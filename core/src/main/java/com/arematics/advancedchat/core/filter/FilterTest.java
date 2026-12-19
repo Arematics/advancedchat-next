@@ -5,6 +5,7 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
+import com.arematics.advancedchat.core.SearchText;
 import com.arematics.advancedchat.core.ui.Form;
 import com.arematics.advancedchat.core.ui.MessagePreview;
 import org.jetbrains.annotations.NotNull;
@@ -17,6 +18,7 @@ class FilterTest {
     private static final int MAX_TEXT = 256;
     private static final int LINES = 2;
 
+    private final FilterScreens context;
     private final ChatMessage sample;
     private final String sampleText;
     private final MessagePreview preview;
@@ -25,18 +27,19 @@ class FilterTest {
 
     /** @param sample shown until the player types something else */
     FilterTest(@NotNull FilterScreens context, @NotNull ChatMessage sample) {
+        this.context = context;
         this.form = context.form();
         this.preview = new MessagePreview(context.measurer(), LINES);
         this.sample = sample;
         this.message = sample;
 
-        String text = sample.original().plain().replace('\n', ' ');
+        String text = SearchText.of(sample.original()).text().replace('\n', ' ');
         this.sampleText = text.substring(0, Math.min(MAX_TEXT, text.length()));
     }
 
     /** @param text typed by the player; the colors of the sample stay until it is changed */
     void type(@NotNull String text) {
-        message = text.equals(sampleText) ? sample : FilterScreens.message(text);
+        message = text.equals(sampleText) ? sample : context.message(text);
     }
 
     void run(@NotNull List<ChatFilter> filters) {
@@ -53,7 +56,7 @@ class FilterTest {
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 new UiNode.Group(Direction.ROW, false, List.of(
                         new UiNode.Sized(40, new UiNode.Label(ChatText.of(form.text(INPUT), Form.DESCRIPTION))),
-                        new UiNode.TextInput(INPUT, sampleText, MAX_TEXT, form.text("test.hint"))
+                        new UiNode.TextInput(INPUT, sampleText, MAX_TEXT, form.text("test.hint"), true)
                 )),
                 preview.node()
         ));
