@@ -206,6 +206,8 @@
   "advancedchat.server.intro.active": "%s: Du nutzt die Chat-Einrichtung dieses Servers.",
   "advancedchat.server.auto_update": "Automatisch aktualisieren",
   "advancedchat.server.auto_update.description": "Neue Versionen ersetzen deine Änderungen daran",
+  "advancedchat.server.logo": "Logo des Servers anzeigen",
+  "advancedchat.server.logo.description": "Ein Bild, das dieser Server schickt. Ein neues Logo fragt erneut.",
   "advancedchat.server.keep": "Meine Änderungen behalten",
   "advancedchat.server.keep.description": "Einstellungen und Tabs, die du hier geändert hast",
   "advancedchat.server.accept": "Übernehmen",
@@ -218,10 +220,11 @@
   "advancedchat.server.on": "an",
   "advancedchat.server.off": "aus",
   "advancedchat.server.toast.updated": "Die Chat-Einrichtung wurde aktualisiert",
+  "advancedchat.server.toast.new_logo": "Aktualisiert. Neues Logo erlauben: Chat-Einstellungen, Server",
   "advancedchat.server.toast.update": "Neue Version: Chat-Einstellungen, Server",
   "advancedchat.server.toast.new": "Vorschlag: Chat-Einstellungen, Server",
   "advancedchat.setting.look.server_theme": "Aussehen vom Server",
-  "advancedchat.setting.look.server_theme.description": "Seine Farben und sein Logo, wenn du seine Einrichtung nutzt",
+  "advancedchat.setting.look.server_theme.description": "Seine Farben und das Logo, das du erlaubt hast",
   "advancedchat.server.here": "Dieser Server",
-  "advancedchat.server.theme": "Farben und Logo des Servers"
+  "advancedchat.server.theme": "Farben des Servers"
 }

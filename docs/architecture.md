@@ -129,6 +129,7 @@ and setup, in `config/advancedchat-next/servers.json`. See [server.md](server.md
   player can turn off.
 - The accepted setup is stored, so the chat looks right from the first moment after joining.
 - Tabs of a server live in a copy of the layout that belongs to this server. Ids start with `server:`.
+- A logo from a server is only unpacked after the player has allowed exactly this picture. Nothing is loaded from URLs.
 - Nothing from a server is trusted. `ConfigReader` only knows harmless parts and limits their size and number;
   `Picture` checks the size before anything is unpacked. The mod sends nothing to the server.
 - The question always shows the address, which the server cannot choose.

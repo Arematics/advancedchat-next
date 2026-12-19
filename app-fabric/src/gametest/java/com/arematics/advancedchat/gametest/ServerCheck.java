@@ -11,10 +11,12 @@ import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.app.ServerChannel;
 import com.arematics.advancedchat.core.ChatSettings;
 import com.arematics.advancedchat.core.config.Layer;
+import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
@@ -105,13 +107,21 @@ class ServerCheck {
     private void checkTheme() {
         UiTheme theme = context.computeOnClient(mc -> chat.theme());
         Checks.equal("color of the server is used", 0xFF28A0FF, theme.accent());
-        Checks.check("logo of the server is used", theme.logo() != null);
+        Checks.check("accepting does not show the logo", theme.logo() == null);
+        context.runOnClient(mc -> chat.openServerConfig());
+        pointer.waitFor("logo");
+        pointer.click("logo");
+        context.takeScreenshot("server-logo-allowed");
+        close();
+        UiTheme withLogo = context.computeOnClient(mc -> chat.theme());
+        Checks.check("logo is used after the player allows it", withLogo.logo() != null);
 
         context.setScreen(() -> null);
         context.runOnClient(mc -> {
             mc.gui.hud.getChat().clearMessages(false);
-            mc.gui.hud.getChat().addServerSystemMessage(Component.literal("[Team] Anna: Can somebody look at the market?"));
-            mc.gui.hud.getChat().addServerSystemMessage(Component.literal("[Report] Ben: Somebody is spamming"));
+            ChatComponent messages = mc.gui.hud.getChat();
+            messages.addServerSystemMessage(Component.literal("[Team] Anna: Can somebody look at the market?"));
+            messages.addServerSystemMessage(Component.literal("[Report] Ben: Somebody is spamming"));
         });
         context.getInput().pressKey(options -> options.keyChat);
         context.waitForScreen(ChatScreen.class);
@@ -132,7 +142,7 @@ class ServerCheck {
         });
         pointer.waitFor("look.server_theme");
         close();
-        Checks.equal("and on again", theme, context.computeOnClient(mc -> chat.theme()));
+        Checks.equal("and on again", withLogo, context.computeOnClient(mc -> chat.theme()));
     }
 
     private void checkDecline() {
@@ -146,8 +156,9 @@ class ServerCheck {
         pointer.waitFor("time.enabled");
         context.takeScreenshot("server-removed");
         close();
-        Checks.check("everything is as before", !setting() && !hasTab("server:team:chat")
-                                                    && context.computeOnClient(mc -> chat.theme()).equals(UiTheme.DEFAULT));
+        UiTheme theme = context.computeOnClient(mc -> chat.theme());
+        Checks.check("everything is as before",
+                     !setting() && !hasTab("server:team:chat") && theme.equals(UiTheme.DEFAULT));
         send("{\"type\":\"no_config\"}");
         context.waitFor(mc -> chat.serverConfigs().latest() == null);
     }
@@ -197,9 +208,17 @@ class ServerCheck {
                 """.formatted(revision, theme(), format);
     }
 
-    private static String theme() {
-        try (InputStream logo = Objects.requireNonNull(ServerCheck.class.getResourceAsStream("/logo.png"))) {
-            return "{\"accent\":\"#28A0FF\",\"background\":\"#101A2C\",\"border\":\"#28A0FF\",\"logo\":\"" + Base64.getEncoder().encodeToString(logo.readAllBytes()) + "\"}";
+    private static JsonObject theme() {
+        JsonObject theme = new JsonObject();
+        theme.addProperty("accent", "#28A0FF");
+        theme.addProperty("background", "#101A2C");
+        theme.addProperty("logo", Base64.getEncoder().encodeToString(logo()));
+        return theme;
+    }
+
+    private static byte[] logo() {
+        try (InputStream stream = Objects.requireNonNull(ServerCheck.class.getResourceAsStream("/logo.png"))) {
+            return stream.readAllBytes();
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }

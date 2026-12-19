@@ -7,9 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import com.arematics.advancedchat.api.ui.UiTheme;
@@ -48,7 +51,7 @@ class ServerLinkTest implements ServerConfigs.Listener {
         assertTrue(configs.takeQuestion());
         assertFalse(configs.takeQuestion());
 
-        configs.accept(configs.latest(), true, false);
+        configs.accept(configs.latest(), true, false, false);
         assertEquals(Map.of("time.enabled", "true"), used.config().settings());
         assertNotNull(used.layout().tab(TEAM_TAB));
         assertEquals("Mine", used.layout().tab(used.layout().windows().getFirst().active()).name());
@@ -104,7 +107,7 @@ class ServerLinkTest implements ServerConfigs.Listener {
         link.receive(config("team", "2", "true"));
         assertFalse(configs.takeQuestion());
 
-        configs.accept(configs.latest(), false, true);
+        configs.accept(configs.latest(), false, true, false);
         assertEquals("2", used.config().revision());
         assertEquals(Map.of("time.enabled", "false"), used.changes());
         assertFalse(configs.isUpdateAvailable());
@@ -116,12 +119,12 @@ class ServerLinkTest implements ServerConfigs.Listener {
         link.receive(config("team", "1", "true"));
         ServerConfig shown = configs.latest();
         link.receive(config("team", "2", "true"));
-        configs.accept(shown, false, false);
+        configs.accept(shown, false, false, false);
         assertEquals("1", used.config().revision());
         assertTrue(configs.isUpdateAvailable());
 
         link.receive(config("player", "1", "true"));
-        configs.accept(shown, true, false);
+        configs.accept(shown, true, false, false);
         assertNull(used);
     }
 
@@ -211,7 +214,7 @@ class ServerLinkTest implements ServerConfigs.Listener {
         link.receive(config("team", "0", "true"));
         configs.join(SERVER);
         link.receive(config("team", "1", "true").replace("{\"type\"", "{\"theme\":{\"accent\":\"#28A0FF\",\"border\":\"\"},\"type\""));
-        UiTheme theme = configs.latest().theme().toUi();
+        UiTheme theme = configs.latest().theme().toUi(true);
         assertEquals(0xFF28A0FF, theme.accent());
         assertEquals(UiTheme.DEFAULT.background(), theme.background());
         assertNull(theme.border());
@@ -252,9 +255,80 @@ class ServerLinkTest implements ServerConfigs.Listener {
         assertNull(configs.latest());
 
         link.receive(config("team", "1", "true").replace("{\"id\":\"chat\"", tab.formatted("Shop")));
-        configs.accept(configs.latest(), true, false);
+        configs.accept(configs.latest(), true, false, false);
         List<String> filters = used.layout().tab("server:team:shops").filters();
         assertEquals(List.of(used.config().filters().getFirst().id()), filters);
+    }
+
+    @Test
+    void aLogoNeedsItsOwnYes() {
+        configs.join(SERVER);
+        link.receive(withLogo("1", 1));
+        openScreen();
+        assertTrue(screens.root().toString().contains("id=logo"));
+        screens.handler().onClick("accept");
+        assertNull(used.look().logo());
+
+        openScreen();
+        screens.handler().onChange("logo", "true");
+        assertNotNull(used.look().logo());
+        screens.handler().onChange("logo", "false");
+        assertNull(used.look().logo());
+    }
+
+    @Test
+    void anotherLogoAsksAgain() {
+        configs.join(SERVER);
+        link.receive(withLogo("1", 1));
+        openScreen();
+        screens.handler().onChange("logo", "true");
+        assertNull(used);
+        screens.handler().onClick("accept");
+        assertNotNull(used.look().logo());
+
+        link.receive(withLogo("2", 1));
+        assertNotNull(used.look().logo());
+        link.receive(withLogo("3", 2));
+        assertNull(used.look().logo());
+        assertEquals(List.of("updated", "new_logo"), toasts);
+    }
+
+    @Test
+    void theYesOnlyCountsForTheLogoThatWasShown() {
+        configs.join(SERVER);
+        link.receive(withLogo("1", 1));
+        ServerConfig shown = configs.latest();
+        link.receive(withLogo("2", 2));
+        configs.accept(shown, true, false, true);
+        assertEquals("2", used.config().revision());
+        assertNull(used.look().logo());
+
+        configs.setShowLogo(shown, true);
+        assertNull(used.look().logo());
+    }
+
+    @Test
+    void logosOfOlderFilesStayHidden(@TempDir Path folder) throws IOException {
+        configs.join(SERVER);
+        link.receive(withLogo("1", 1));
+        configs.accept(configs.latest(), true, false, true);
+        Path path = folder.resolve("servers.json");
+        ServerProfileFile file = new ServerProfileFile(path);
+        file.write(stored);
+        String text = Files.readString(path);
+        String older = text.replaceAll(",\\s*\"showLogo\":\\s*true", "");
+        assertFalse(older.equals(text));
+
+        Files.writeString(path, older);
+        assertFalse(file.read().get(SERVER).profile("team").showLogo());
+    }
+
+    private static String withLogo(String revision, int picture) {
+        byte[] png = ByteBuffer.allocate(40)
+                .putLong(0x89504E470D0A1A0AL).putInt(13).putInt(0x49484452).putInt(16).putInt(16).putInt(picture)
+                .array();
+        String theme = "{\"theme\":{\"logo\":\"" + Base64.getEncoder().encodeToString(png) + "\"},\"type\"";
+        return config("team", revision, "true").replace("{\"type\"", theme);
     }
 
     private void openScreen() {
@@ -264,7 +338,7 @@ class ServerLinkTest implements ServerConfigs.Listener {
     private void accept(boolean autoUpdate) {
         configs.join(SERVER);
         link.receive(config("team", "1", "true"));
-        configs.accept(configs.latest(), autoUpdate, false);
+        configs.accept(configs.latest(), autoUpdate, false, false);
     }
 
     private void restart() {
@@ -297,8 +371,8 @@ class ServerLinkTest implements ServerConfigs.Listener {
     }
 
     @Override
-    public void updated(@NotNull ServerConfig config) {
-        toasts.add("updated");
+    public void updated(@NotNull ServerConfig config, boolean newLogo) {
+        toasts.add(newLogo ? "new_logo" : "updated");
     }
 
     @Override

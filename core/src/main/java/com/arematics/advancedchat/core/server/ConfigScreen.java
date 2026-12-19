@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 public class ConfigScreen implements UiHandler {
 
     private static final String AUTO_UPDATE = "auto_update";
+    private static final String LOGO = "logo";
     private static final String KEEP = "keep";
     private static final String ACCEPT = "accept";
     private static final String UPDATE = "update";
@@ -34,6 +35,7 @@ public class ConfigScreen implements UiHandler {
     private UiView view;
     private boolean autoUpdate;
     private boolean keepChanges;
+    private boolean showLogo;
 
     private ConfigScreen(ServerConfigs configs, ServerConfig config, Translator translator) {
         this.configs = configs;
@@ -44,6 +46,8 @@ public class ConfigScreen implements UiHandler {
         // On at first: most players want what the server recommends, also later
         this.autoUpdate = profile == null || !profile.accepted() || profile.autoUpdate();
         this.keepChanges = true;
+        // Off at first: a picture from a stranger needs its own yes
+        this.showLogo = configs.isLogoAllowed(config);
     }
 
     /**
@@ -60,16 +64,16 @@ public class ConfigScreen implements UiHandler {
         ServerConfig config = configs.latest();
         if (config == null) return;
 
-        UiTheme theme = themed ? config.theme().toUi() : null;
         ConfigScreen screen = new ConfigScreen(configs, config, translator);
+        UiTheme theme = themed ? config.theme().toUi(screen.showLogo) : null;
         screen.view = screens.open(ChatText.of(config.name()), screen.content(), screen, theme);
     }
 
     @Override
     public void onClick(@NotNull String id) {
         switch (id) {
-            case ACCEPT -> configs.accept(config, autoUpdate, false);
-            case UPDATE -> configs.accept(config, autoUpdate, keepChanges);
+            case ACCEPT -> configs.accept(config, autoUpdate, false, showLogo);
+            case UPDATE -> configs.accept(config, autoUpdate, keepChanges, showLogo);
             case DECLINE, REMOVE -> configs.decline();
             default -> {
                 return;
@@ -82,6 +86,10 @@ public class ConfigScreen implements UiHandler {
     public void onChange(@NotNull String id, @NotNull String value) {
         boolean on = Boolean.parseBoolean(value);
         if (id.equals(KEEP)) keepChanges = on;
+        if (id.equals(LOGO)) {
+            showLogo = on;
+            configs.setShowLogo(config, on);
+        }
         if (!id.equals(AUTO_UPDATE)) return;
 
         autoUpdate = on;
@@ -99,6 +107,7 @@ public class ConfigScreen implements UiHandler {
         String intro = update ? "intro.update" : accepted ? "intro.active" : "intro.new";
         nodes.add(new UiNode.Label(ChatText.of(form.text(intro, address), Form.DESCRIPTION)));
         nodes.add(new UiNode.Group(Direction.COLUMN, true, contents()));
+        if (config.theme().logo() != null) nodes.add(form.toggle(LOGO, showLogo));
         nodes.add(form.toggle(AUTO_UPDATE, autoUpdate));
         if (update && profile.isChanged()) nodes.add(form.toggle(KEEP, keepChanges));
         nodes.add(new UiNode.Group(Direction.ROW, false, buttons(accepted, update)));
@@ -118,7 +127,7 @@ public class ConfigScreen implements UiHandler {
     private List<UiNode> contents() {
         List<UiNode> cards = new ArrayList<>();
         if (!config.description().isEmpty()) cards.add(new UiNode.Label(ChatText.of(config.description())));
-        if (!config.theme().isEmpty()) cards.add(new UiNode.Card(new UiNode.Label(ChatText.of(form.text("theme")))));
+        if (config.theme().hasColors()) cards.add(new UiNode.Card(new UiNode.Label(ChatText.of(form.text("theme")))));
         addCard(cards, "tabs", config.tabs().stream().map(ChatTab::name).toList());
         addCard(cards, "filters", config.filters().stream().map(this::nameOf).toList());
         addCard(cards, "settings", config.settings().entrySet().stream()

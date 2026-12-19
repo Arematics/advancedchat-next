@@ -51,7 +51,11 @@ the mod. `theme` in `config.yml` is for everybody, a setup can change parts of i
 | `accent` | Buttons, switches and the active tab |
 | `background` | Background of screens, all other shades follow from it |
 | `border` | Around screens, menus and open chat windows |
-| `logo` | PNG next to the title of screens and in the tab bars |
+| `logo` | PNG next to the title of screens and in the tab bars, hidden until the player allows it |
+
+The logo is a file next to `config.yml`, the plugin sends it to the players. The mod never loads pictures from the internet,
+so a URL does not work. Accepting a setup does not show the logo: players turn it on themselves, and a new logo needs a new
+yes. Only PNG files with at most 512x512 pixels and 100 KB are accepted.
 
 Colors are adjusted if text would not be readable on them. Players can turn the look off without giving up the setup.
 

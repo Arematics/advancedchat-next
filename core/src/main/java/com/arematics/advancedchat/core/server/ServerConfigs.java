@@ -2,6 +2,7 @@ package com.arematics.advancedchat.core.server;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 import com.arematics.advancedchat.core.layout.Layout;
 import org.jetbrains.annotations.NotNull;
@@ -65,8 +66,10 @@ public class ServerConfigs {
         ServerProfile profile = profile();
         if (profile != null && profile.accepted() && profile.autoUpdate() && isUpdate(profile)) {
             // Also an update the player has seen and left alone, since auto update may have been turned on later
-            use(config, true, false);
-            listener.updated(config);
+            String logo = config.theme().logo();
+            boolean newLogo = logo != null && !logo.equals(profile.config().theme().logo());
+            use(config, true, false, profile.allowedLogo());
+            listener.updated(config, newLogo);
             return;
         }
         activate(profile);
@@ -105,12 +108,13 @@ public class ServerConfigs {
     /**
      * @param shown       what the player has agreed to; there may be a newer version by now
      * @param keepChanges whether changes of the player survive
+     * @param showLogo    whether the player has agreed to the logo of this version
      */
-    public void accept(@NotNull ServerConfig shown, boolean autoUpdate, boolean keepChanges) {
+    public void accept(@NotNull ServerConfig shown, boolean autoUpdate, boolean keepChanges, boolean showLogo) {
         ServerConfig latest = latest();
         if (latest == null || !latest.id().equals(shown.id())) return;
 
-        use(autoUpdate ? latest : shown, autoUpdate, keepChanges);
+        use(autoUpdate ? latest : shown, autoUpdate, keepChanges, showLogo ? shown.theme().logo() : null);
     }
 
     /** Also stops using a configuration that was accepted before. */
@@ -125,6 +129,24 @@ public class ServerConfigs {
     public void setAutoUpdate(boolean autoUpdate) {
         ServerProfile profile = profile();
         if (profile != null && profile.accepted()) replace(profile.withAutoUpdate(autoUpdate));
+    }
+
+    /** Only counts for the logo that was shown to the player. An update may bring another one, it needs a new yes. */
+    public void setShowLogo(@NotNull ServerConfig shown, boolean showLogo) {
+        ServerProfile profile = profile();
+        if (profile == null || !profile.accepted()) return;
+        if (!Objects.equals(shown.theme().logo(), profile.config().theme().logo())) return;
+
+        ServerProfile changed = profile.withLogo(showLogo);
+        store(changed);
+        activate(changed);
+    }
+
+    /** @return whether the player has agreed to exactly this logo */
+    public boolean isLogoAllowed(@NotNull ServerConfig config) {
+        ServerProfile profile = profile();
+        String allowed = profile == null ? null : profile.allowedLogo();
+        return allowed != null && allowed.equals(config.theme().logo());
     }
 
     /** The player has changed settings the server has a say in. */
@@ -166,13 +188,16 @@ public class ServerConfigs {
         return offer != null && !offer.revision().equals(profile.config().revision());
     }
 
-    private void use(ServerConfig config, boolean autoUpdate, boolean keepChanges) {
+    private void use(ServerConfig config, boolean autoUpdate, boolean keepChanges, @Nullable String allowedLogo) {
         ServerProfile before = known().profile(config.id());
         Layout base = before == null || before.layout() == null ? ownLayout.get() : before.layout();
         Layout layout = config.tabs().isEmpty() ? null : ServerTabs.merge(base, config.tabs(), keepChanges);
         Map<String, String> changes = before == null || !keepChanges ? Map.of() : before.changes();
 
-        ServerProfile profile = new ServerProfile(config, true, autoUpdate, config.revision(), changes, layout);
+        boolean showLogo = allowedLogo != null && allowedLogo.equals(config.theme().logo());
+        ServerProfile profile = new ServerProfile(
+                config, true, autoUpdate, config.revision(), changes, layout, showLogo
+        );
         store(profile);
         activate(profile);
     }
@@ -212,8 +237,12 @@ public class ServerConfigs {
 
         void save(@NotNull Map<String, KnownServer> servers);
 
-        /** A new version was used without asking. */
-        void updated(@NotNull ServerConfig config);
+        /**
+         * A new version was used without asking.
+         *
+         * @param newLogo whether it has another logo, which stays hidden until the player agrees
+         */
+        void updated(@NotNull ServerConfig config, boolean newLogo);
 
         /**
          * Something new is there while the player is in the middle of the game.

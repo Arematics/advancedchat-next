@@ -43,7 +43,13 @@ class PaperCheck {
         context.waitFor(mc -> chat.layout().layout().tab(PLAYER_TAB).name().equals("Everybody"));
         Checks.passed("auto update arrives after a reload");
         command("chattest edit config.yml logo:.\"\" logo:.\"logo.png\"");
-        context.waitFor(mc -> chat.theme().logo() != null);
+        context.waitFor(mc -> chat.serverConfigs().latest().theme().logo() != null);
+        Checks.check("a new logo stays hidden", context.computeOnClient(mc -> chat.theme().logo() == null));
+        context.runOnClient(mc -> chat.openServerConfig());
+        pointer.waitFor("logo");
+        pointer.click("logo");
+        context.setScreen(() -> null);
+        Checks.check("until the player allows it", context.computeOnClient(mc -> chat.theme().logo() != null));
         Checks.equal("new look arrives as well", 0xFF28A0FF, context.computeOnClient(mc -> chat.theme().accent()));
 
         command("chattest team");
@@ -52,6 +58,7 @@ class PaperCheck {
         context.runOnClient(mc -> chat.openServerConfig());
         pointer.waitFor("accept");
         pointer.click("auto_update");
+        pointer.click("logo");
         pointer.click("accept");
         waitForScreenToClose();
         Checks.check("team setup is used", context.computeOnClient(mc -> hasTab(TEAM_TAB)));

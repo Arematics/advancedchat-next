@@ -255,6 +255,7 @@ class Showcase {
         ServerCheck server = new ServerCheck(context, chat);
         server.offer();
         pointer.waitFor("accept");
+        pointer.click("logo");
         picture("server-setup");
         pointer.click("accept");
         context.waitFor(mc -> mc.gui.screen() == null);

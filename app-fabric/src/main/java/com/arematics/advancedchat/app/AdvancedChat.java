@@ -107,7 +107,7 @@ public class AdvancedChat {
     private final ServerLink serverLink;
     private Layout ownLayout;
     private UiTheme theme = UiTheme.DEFAULT;
-    private @Nullable ServerConfig usedConfig;
+    private @Nullable ServerProfile usedProfile;
     private Runnable settingsRefresh = () -> { };
     private Runnable tabEditorRefresh = () -> { };
 
@@ -301,8 +301,8 @@ public class AdvancedChat {
     }
 
     private void useSettings() {
-        boolean themed = usedConfig != null && settings.get(ChatSettings.SERVER_THEME);
-        theme = themed ? usedConfig.theme().toUi() : UiTheme.DEFAULT;
+        boolean themed = usedProfile != null && settings.get(ChatSettings.SERVER_THEME);
+        theme = themed ? usedProfile.look() : UiTheme.DEFAULT;
         layout.setTheme(theme);
         history.configure(settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE));
         layout.setStyle(ChatStyle.of(settings));
@@ -373,7 +373,7 @@ public class AdvancedChat {
 
         @Override
         public void use(@Nullable ServerProfile profile) {
-            usedConfig = profile == null ? null : profile.config();
+            usedProfile = profile;
             settings.load(Layer.SERVER, profile == null ? Map.of() : profile.config().settings());
             settings.load(Layer.USER_ON_SERVER, profile == null ? Map.of() : profile.changes());
             filters.setServerFilters(profile == null ? List.of() : profile.config().filters());
@@ -394,8 +394,8 @@ public class AdvancedChat {
         }
 
         @Override
-        public void updated(@NotNull ServerConfig config) {
-            showToast(config, "updated");
+        public void updated(@NotNull ServerConfig config, boolean newLogo) {
+            showToast(config, newLogo ? "new_logo" : "updated");
         }
 
         @Override

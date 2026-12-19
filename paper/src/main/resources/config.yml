@@ -2,7 +2,7 @@
 
 # Look of the chat and its settings for players who use a setup of this server. Everything is optional.
 # accent: buttons, active tabs; background: screens; border: around screens, menus and open chat windows
-# logo: a PNG in this folder with at most 512x512 pixels and 100 KB
+# logo: a PNG in this folder with at most 512x512 pixels and 100 KB, players have to allow it
 # Colors are adjusted if text would not be readable on them.
 theme:
   accent: "#FFAA00"

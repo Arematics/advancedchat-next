@@ -27,12 +27,13 @@ public record ServerTheme(
         create(accent, background, border, logo);
     }
 
-    public boolean isEmpty() {
-        return accent == null && background == null && border == null && logo == null;
+    boolean hasColors() {
+        return accent != null || background != null || border != null;
     }
 
-    public @NotNull UiTheme toUi() {
-        return create(accent, background, border, logo);
+    /** @param showLogo only true if the player has agreed to this logo */
+    public @NotNull UiTheme toUi(boolean showLogo) {
+        return create(accent, background, border, showLogo ? logo : null);
     }
 
     private static UiTheme create(String accent, String background, String border, String logo) {
