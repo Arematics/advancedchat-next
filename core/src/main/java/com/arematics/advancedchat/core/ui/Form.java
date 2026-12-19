@@ -1,0 +1,62 @@
+package com.arematics.advancedchat.core.ui;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import com.arematics.advancedchat.api.platform.Translator;
+import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.api.ui.UiNode;
+import com.arematics.advancedchat.api.ui.UiNode.Direction;
+import org.jetbrains.annotations.NotNull;
+
+/** Rows with a name, an explanation and a control. All texts come from the language files below one prefix. */
+public class Form {
+
+    public static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(0xAAAAAA);
+    public static final TextStyle WARNING = TextStyle.EMPTY.withColor(0xFF5555);
+    public static final UiNode NOTHING = new UiNode.Group(Direction.COLUMN, false, List.of());
+
+    private final String prefix;
+    private final Translator translator;
+
+    /** @param prefix for example "advancedchat.tab" */
+    public Form(@NotNull String prefix, @NotNull Translator translator) {
+        this.prefix = prefix;
+        this.translator = translator;
+    }
+
+    public @NotNull String text(@NotNull String key, @NotNull Object... arguments) {
+        return translator.translate(prefix + "." + key, arguments);
+    }
+
+    /** Needs the texts {@code key} and {@code key.description}. */
+    public @NotNull UiNode row(@NotNull String key, @NotNull UiNode control) {
+        ChatText label = ChatText.of(text(key) + "\n").append(ChatText.of(text(key + ".description"), DESCRIPTION));
+        return new UiNode.Group(Direction.ROW, false, List.of(new UiNode.Label(label), control));
+    }
+
+    public @NotNull UiNode toggle(@NotNull String id, boolean value) {
+        return row(id, new UiNode.Toggle(id, ChatText.EMPTY, value));
+    }
+
+    /** Offers all values of an enum. Their names are the texts {@code id.value}. */
+    public <E extends Enum<E>> @NotNull UiNode choice(@NotNull String id, @NotNull E selected) {
+        List<String> names = Arrays.stream(selected.getDeclaringClass().getEnumConstants())
+                .map(value -> name(id, value))
+                .toList();
+        return row(id, new UiNode.Choice(id, names, name(id, selected)));
+    }
+
+    /** @param name as offered by {@link #choice} */
+    public <E extends Enum<E>> @NotNull E chosen(@NotNull String id, @NotNull Class<E> type, @NotNull String name) {
+        return Arrays.stream(type.getEnumConstants())
+                .filter(value -> name(id, value).equals(name))
+                .findFirst().orElseThrow();
+    }
+
+    public @NotNull String name(@NotNull String id, @NotNull Enum<?> value) {
+        return text(id + "." + value.name().toLowerCase(Locale.ROOT));
+    }
+
+}

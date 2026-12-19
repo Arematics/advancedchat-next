@@ -42,6 +42,11 @@ public class MinecraftActions implements ClientActions {
     }
 
     @Override
+    public @NotNull String clipboard() {
+        return minecraft.keyboardHandler.getClipboard();
+    }
+
+    @Override
     public void performClick(@NotNull NativeHandle handle) {
         if (minecraft.player == null) return;
         if (!(handle instanceof NativeStyle(Style style))) return;

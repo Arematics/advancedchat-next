@@ -199,6 +199,19 @@ class SettingsCheck {
         pointer.waitFor("reset:history.stack_range");
         context.takeScreenshot("settings-german-history");
         pointer.click("reset:history.stack_range");
+
+        pointer.click("link:filters");
+        pointer.waitFor("new");
+        pointer.click("new");
+        pointer.waitFor("text");
+        context.takeScreenshot("filter-german");
+        pointer.scrollTo("notice");
+        context.takeScreenshot("filter-german-middle");
+        pointer.scrollTo("delete");
+        pointer.click("delete");
+        pointer.waitFor("new");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        pointer.waitFor("link:filters");
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitFor(mc -> mc.gui.screen() == null);
         switchLanguage("en_us");

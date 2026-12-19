@@ -19,6 +19,8 @@ public interface ClientActions {
 
     void copyToClipboard(@NotNull String text);
 
+    @NotNull String clipboard();
+
     /** Runs a click exactly like the vanilla chat, including its confirmation screens. */
     void performClick(@NotNull NativeHandle handle);
 

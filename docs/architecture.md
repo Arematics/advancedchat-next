@@ -45,6 +45,20 @@ hand is repaired the same way. It is stored in `config/advancedchat-next/layout.
 - Only the window under the mouse reacts, so covered text cannot be clicked.
 - Hidden tabs do not wrap lines. They only count unread messages until they are shown.
 
+## Filters work on the shown text
+
+`Filters` is an ordinary step of the `MessagePipeline`. The filters are plain data in
+`config/advancedchat-next/filters.json`, each one works on the result of the one before.
+
+- The original text stays, so tabs and stacking do not depend on filters. Tabs search the original text.
+- New text takes over the click action of the text it replaces. Color codes are read only from the filter, never from the
+  message.
+- `PatternSearch` limits the effort of every pattern, also in tabs. It counts steps instead of time, so the result does
+  not depend on the computer. After three failures a pattern is not used any more.
+- Trying out uses `FilterRun`, which changes text only. Sounds and notices exist only in `Filters`.
+- Shared filters come from strangers: they get new ids, have a limited length and anything that is not a filter is refused.
+- `UiHandler.onClose` is also called when another screen opens on top, so saving must be repeatable.
+
 ## Settings have layers
 
 Values come from the default, a server suggestion, the player or a server profile; later ones win. A suggestion therefore

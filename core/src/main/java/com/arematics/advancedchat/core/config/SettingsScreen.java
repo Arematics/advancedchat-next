@@ -24,6 +24,7 @@ public class SettingsScreen implements UiHandler {
     private static final String SEARCH = "search";
     private static final String UNDO = "undo";
     private static final String PAGE = "page:";
+    private static final String LINK = "link:";
     private static final String RESET = "reset:";
     private static final String ROW = "row:";
     private static final String STATUS = "status:";
@@ -36,6 +37,7 @@ public class SettingsScreen implements UiHandler {
     private static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(0xAAAAAA);
 
     private final List<SettingsPage> pages;
+    private final List<SettingsLink> links;
     private final Settings settings;
     private final Translator translator;
     private final Runnable onClose;
@@ -46,12 +48,14 @@ public class SettingsScreen implements UiHandler {
 
     private SettingsScreen(
             List<SettingsPage> pages,
+            List<SettingsLink> links,
             Settings settings,
             Translator translator,
             TextMeasurer measurer,
             Runnable onClose
     ) {
         this.pages = pages;
+        this.links = links;
         this.settings = settings;
         this.translator = translator;
         this.onClose = onClose;
@@ -63,13 +67,14 @@ public class SettingsScreen implements UiHandler {
     public static void open(
             @NotNull UiScreens screens,
             @NotNull List<SettingsPage> pages,
+            @NotNull List<SettingsLink> links,
             @NotNull Settings settings,
             @NotNull Translator translator,
             @NotNull TextMeasurer measurer,
             @NotNull Runnable onClose
     ) {
         settings.forgetChanges();
-        SettingsScreen screen = new SettingsScreen(pages, settings, translator, measurer, onClose);
+        SettingsScreen screen = new SettingsScreen(pages, links, settings, translator, measurer, onClose);
         ChatText title = ChatText.of(translator.translate("advancedchat.settings.title"));
         screen.view = screens.open(title, screen.content(), screen);
     }
@@ -80,6 +85,8 @@ public class SettingsScreen implements UiHandler {
             undo();
         } else if (id.startsWith(PAGE)) {
             pages.stream().filter(candidate -> id.equals(PAGE + candidate.id())).findFirst().ifPresent(this::show);
+        } else if (id.startsWith(LINK)) {
+            links.stream().filter(link -> id.equals(LINK + link.id())).findFirst().ifPresent(link -> link.open().run());
         } else if (id.startsWith(RESET)) {
             find(id.substring(RESET.length())).ifPresent(this::reset);
         }
@@ -157,10 +164,12 @@ public class SettingsScreen implements UiHandler {
     }
 
     private UiNode pageList() {
-        List<UiNode> buttons = pages.stream().<UiNode>map(candidate -> {
+        List<UiNode> buttons = new ArrayList<>();
+        pages.forEach(candidate -> {
             TextStyle style = search.isEmpty() && candidate == page ? SELECTED : TextStyle.EMPTY;
-            return new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id()), style));
-        }).toList();
+            buttons.add(new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id()), style)));
+        });
+        links.forEach(link -> buttons.add(new UiNode.Button(LINK + link.id(), ChatText.of(text("page." + link.id())))));
         return new UiNode.Group(Direction.COLUMN, true, buttons);
     }
 

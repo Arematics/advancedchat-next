@@ -17,14 +17,21 @@ While the chat is open, every window has a tab bar:
 - Drag a tab out to give it an own window, or onto another tab bar to move it there.
 - Drag the free part of the bar to move a window, its right end to resize it.
 
-There are no filters, macros, chat log or themes yet.
+Filters change new messages and tell you about them. They are opened from the settings screen:
+
+- Find text, a pattern or every message, if you like only from one player or on one server.
+- Replace, color, highlight or hide it, show it as a toast or above the hotbar, play a sound or read it aloud.
+- Sub-filters work only on the found text. A filter can be copied to the clipboard and pasted by others.
+- Every screen has an input to try filters out.
+
+There are no macros, chat log or themes yet.
 
 ## Modules
 
 | Module | Content | May use Minecraft or owo-lib |
 |---|---|---|
 | `api` | Text and message model, UI description, ports, extension API | no |
-| `core` | Message processing, history, windows, tabs and settings | no |
+| `core` | Message processing, history, windows, tabs, filters and settings | no |
 | `platform-mc-26.3` | Adapter for Minecraft 26.3: text, messages, actions, drawing | Minecraft |
 | `ui-owo` | Adapter for owo-lib: turns `UiNode` trees into screens | both |
 | `app-fabric` | Entry point that connects everything, adapter tests | both |

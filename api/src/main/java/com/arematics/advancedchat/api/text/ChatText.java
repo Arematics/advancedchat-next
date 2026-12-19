@@ -26,6 +26,20 @@ public record ChatText(@NotNull List<TextSpan> spans) {
         return spans.stream().map(TextSpan::content).collect(Collectors.joining());
     }
 
+    /** The styled part between two positions of {@link #plain()}. */
+    public @NotNull ChatText slice(int start, int end) {
+        List<TextSpan> part = new ArrayList<>();
+        int position = 0;
+        for (TextSpan span : spans) {
+            int length = span.content().length();
+            int from = Math.max(0, start - position);
+            int to = Math.min(length, end - position);
+            if (from < to) part.add(new TextSpan(span.content().substring(from, to), span.style()));
+            position += length;
+        }
+        return new ChatText(part);
+    }
+
     public @NotNull ChatText append(@NotNull ChatText other) {
         List<TextSpan> joined = new ArrayList<>(spans);
         joined.addAll(other.spans);

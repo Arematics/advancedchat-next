@@ -3,7 +3,9 @@ package com.arematics.advancedchat.app;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.List;
 import com.arematics.advancedchat.api.platform.ClientActions;
+import com.arematics.advancedchat.api.platform.Notifier;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.core.ChatSettings;
@@ -14,7 +16,12 @@ import com.arematics.advancedchat.core.MessagePipeline;
 import com.arematics.advancedchat.core.config.Layer;
 import com.arematics.advancedchat.core.config.Settings;
 import com.arematics.advancedchat.core.config.SettingsFile;
+import com.arematics.advancedchat.core.config.SettingsLink;
 import com.arematics.advancedchat.core.config.SettingsScreen;
+import com.arematics.advancedchat.core.filter.ChatFilter;
+import com.arematics.advancedchat.core.filter.FilterFile;
+import com.arematics.advancedchat.core.filter.FilterScreens;
+import com.arematics.advancedchat.core.filter.Filters;
 import com.arematics.advancedchat.core.layout.ChatLayout;
 import com.arematics.advancedchat.core.layout.ChatTab;
 import com.arematics.advancedchat.core.layout.Layout;
@@ -27,15 +34,19 @@ import com.arematics.advancedchat.platform.FontMeasurer;
 import com.arematics.advancedchat.platform.GuiCanvas;
 import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
+import com.arematics.advancedchat.platform.MinecraftNotifier;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.ui.OwoUiScreens;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.language.I18n;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 /** Connects the pure modules with the adapters. */
 public class AdvancedChat {
+
+    private static final int FILTER_ORDER = 100;
 
     private final TextConverter converter = new TextConverter();
     private final Settings settings = new Settings();
@@ -44,6 +55,9 @@ public class AdvancedChat {
     private final MessageHistory history;
     private final LayoutFile layoutFile;
     private final ChatLayout layout;
+    private final FilterFile filterFile;
+    private final Filters filters;
+    private final FilterScreens filterScreens;
     private final ChatOverlay overlay;
     private final MessagePipeline pipeline;
     private final ClientActions actions;
@@ -54,6 +68,7 @@ public class AdvancedChat {
         this.logger = logger;
         this.settingsFile = new SettingsFile(folder.resolve("settings.json"));
         this.layoutFile = new LayoutFile(folder.resolve("layout.json"));
+        this.filterFile = new FilterFile(folder.resolve("filters.json"));
         loadSettings();
 
         this.pipeline = new MessagePipeline((id, exception) -> logger.error("Processor {} failed", id, exception));
@@ -68,6 +83,11 @@ public class AdvancedChat {
         this.layout = new ChatLayout(
                 history, measurer, InstantSource.system(), ChatStyle.of(settings), loadLayout(), new Actions()
         );
+        Notifier notifier = new MinecraftNotifier(minecraft, converter);
+        this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
+        this.filterScreens = new FilterScreens(screens, filters, history, I18n::get, measurer, actions, notifier);
+        pipeline.register("filters", FILTER_ORDER, filters);
+
         this.overlay = new ChatOverlay(minecraft, layout, converter, logger);
         history.addListener(layout);
 
@@ -82,7 +102,20 @@ public class AdvancedChat {
     }
 
     public void openSettings() {
-        SettingsScreen.open(screens, ChatSettings.PAGES, settings, I18n::get, measurer, this::applySettings);
+        SettingsScreen.open(
+                screens, ChatSettings.PAGES, List.of(new SettingsLink("filters", this::openFilters)),
+                settings, I18n::get, measurer, this::applySettings
+        );
+    }
+
+    public void openFilters() {
+        filterScreens.open(changed -> {
+            try {
+                filterFile.write(changed);
+            } catch (IOException exception) {
+                logger.error("Could not save the filters", exception);
+            }
+        });
     }
 
     private void loadSettings() {
@@ -91,6 +124,21 @@ public class AdvancedChat {
         } catch (IOException exception) {
             logger.error("Could not read the settings, using the defaults", exception);
         }
+    }
+
+    private List<ChatFilter> loadFilters() {
+        try {
+            return filterFile.read();
+        } catch (IOException exception) {
+            logger.error("Could not read the filters, starting without any", exception);
+            return List.of();
+        }
+    }
+
+    /** @return an empty text in single player */
+    private static String serverAddress(Minecraft minecraft) {
+        ServerData server = minecraft.getCurrentServer();
+        return server == null ? "" : server.ip;
     }
 
     private Layout loadLayout() {
@@ -111,6 +159,10 @@ public class AdvancedChat {
         } catch (IOException exception) {
             logger.error("Could not save the settings", exception);
         }
+    }
+
+    public @NotNull Filters filters() {
+        return filters;
     }
 
     public @NotNull ChatLayout layout() {

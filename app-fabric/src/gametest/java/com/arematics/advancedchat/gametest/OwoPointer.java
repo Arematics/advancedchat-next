@@ -1,8 +1,10 @@
 package com.arematics.advancedchat.gametest;
 
+import java.util.List;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.DropdownComponent;
+import io.wispforest.owo.ui.container.ScrollContainer;
 import io.wispforest.owo.ui.core.OwoUIAdapter;
 import io.wispforest.owo.ui.core.ParentUIComponent;
 import io.wispforest.owo.ui.core.UIComponent;
@@ -12,6 +14,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 
 /** Finds and uses the elements of an open owo screen with the real mouse. */
 class OwoPointer {
+
+    private static final int MAX_TURNS = 60;
 
     private final ClientGameTestContext context;
 
@@ -43,8 +47,31 @@ class OwoPointer {
         click(id);
         context.waitFor(mc -> dropdown() != null);
         context.takeScreenshot("ui-choice-" + id);
-        clickAt(context.computeOnClient(mc -> point(lastOption(), 0.5, 0.5)));
+        clickAt(context.computeOnClient(mc -> point(options().getLast(), 0.5, 0.5)));
         context.waitFor(mc -> dropdown() == null);
+    }
+
+    /** @param position of the option, starting with 0 */
+    void choose(String id, int position) {
+        click(id);
+        context.waitFor(mc -> dropdown() != null);
+        context.takeScreenshot("ui-choice-" + id);
+        clickAt(context.computeOnClient(mc -> point(options().get(position), 0.5, 0.5)));
+        context.waitFor(mc -> dropdown() == null);
+    }
+
+    /** Turns the mouse wheel until the element is completely visible. */
+    void scrollTo(String id) {
+        for (int turn = 0; turn < MAX_TURNS; turn++) {
+            int direction = context.computeOnClient(mc -> directionTo(id));
+            if (direction == 0) return;
+
+            int[] list = context.computeOnClient(mc -> point(listAround(id), 0.01, 0.5));
+            moveTo(list);
+            context.getInput().scroll(direction);
+            context.waitTick();
+        }
+        throw new AssertionError("Cannot scroll to " + id);
     }
 
     void moveTo(String id) {
@@ -74,6 +101,20 @@ class OwoPointer {
         };
     }
 
+    /** @return where to turn the wheel, or 0 if the element is visible */
+    private int directionTo(String id) {
+        UIComponent element = find(id);
+        ScrollContainer<?> list = listAround(id);
+        if (element.y() < list.y()) return 1;
+        return element.y() + element.height() > list.y() + list.height() ? -1 : 0;
+    }
+
+    private ScrollContainer<?> listAround(String id) {
+        UIComponent ancestor = find(id);
+        while (!(ancestor instanceof ScrollContainer<?>)) ancestor = ancestor.parent();
+        return (ScrollContainer<?>) ancestor;
+    }
+
     private DropdownComponent dropdown() {
         return root().children().stream()
                 .filter(DropdownComponent.class::isInstance)
@@ -81,9 +122,8 @@ class OwoPointer {
                 .findFirst().orElse(null);
     }
 
-    private UIComponent lastOption() {
-        ParentUIComponent entries = (ParentUIComponent) dropdown().children().getFirst();
-        return entries.children().getLast();
+    private List<UIComponent> options() {
+        return ((ParentUIComponent) dropdown().children().getFirst()).children();
     }
 
     private ParentUIComponent root() {
