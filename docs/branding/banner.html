@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+    * { box-sizing: border-box; margin: 0 }
+    body { overflow: hidden; background: transparent; -webkit-font-smoothing: antialiased }
+    main {
+        position: relative; width: 1280px; height: 400px; overflow: hidden; border-radius: 36px;
+        background: radial-gradient(700px 420px at 18% 60%, #431a45, transparent),
+                    radial-gradient(700px 500px at 85% 10%, #2a1660, transparent), #0b0811;
+    }
+    .mark { position: absolute; left: 0; top: 10px; width: 380px }
+    h1 {
+        position: absolute; left: 372px; top: 124px; color: #fff;
+        font: 700 82px/.92 "Helvetica Neue", Arial, sans-serif; letter-spacing: -4.5px;
+    }
+    h1 b { color: transparent; background: linear-gradient(90deg, #ffc81a, #ff6a1a 45%, #ff2479); background-clip: text }
+    .space { position: absolute; zoom: .84; left: 905px; top: 64px; width: 620px; height: 400px; perspective: 1300px }
+    .plane { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-20deg) rotateX(9deg) rotateZ(2deg) }
+    /* Parts of the real screenshot */
+    .plane div {
+        position: absolute; background: url(../images/windows.webp); zoom: var(--size); border-radius: 22px;
+        box-shadow: 0 66px 130px #000b, 0 0 0 2px #ffffff30;
+    }
+</style>
+<main>
+    <div class="space"><div class="plane">
+        <div style="--size: .444; left: 0; top: 266px; width: 990px; height: 558px; background-position: 0 -474px"></div>
+        <div style="--size: .407; left: 614px; top: 128px; width: 810px; height: 263px; background-position: -1110px -400px; transform: translateZ(197px)"></div>
+        <div style="--size: .391; left: 179px; top: 15px; width: 690px; height: 288px; background-position: -1230px 0; transform: translateZ(332px)"></div>
+    </div></div>
+    <img class="mark" src="mark.svg" alt="">
+    <h1>Advanced<br>Chat <b>Next</b></h1>
+</main>
