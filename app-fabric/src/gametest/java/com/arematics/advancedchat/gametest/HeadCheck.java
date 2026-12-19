@@ -2,6 +2,7 @@ package com.arematics.advancedchat.gametest;
 
 import java.time.Instant;
 import java.util.UUID;
+import com.arematics.advancedchat.api.config.Setting;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.message.Sender;
@@ -29,6 +30,8 @@ class HeadCheck {
     }
 
     void run() {
+        Checks.check("heads are off at first", !context.computeOnClient(mc -> chat.settings().get(ChatSettings.HEADS)));
+        set(ChatSettings.HEADS, true);
         context.runOnClient(mc -> {
             mc.gui.hud.getChat().clearMessages(false);
             mc.gui.hud.getChat().addServerSystemMessage(Component.literal("A message of the server"));
@@ -52,18 +55,28 @@ class HeadCheck {
         Checks.check("name next to a head can be clicked", open.input().contains(name));
         open.close();
 
-        show(false);
+        set(ChatSettings.TIME_ENABLED, true);
+        open.open();
+        context.takeScreenshot("heads-with-time");
+        int time = context.computeOnClient(mc -> mc.font.width("00:00 "));
+        open.clickAt(4 + time + 4, y);
+        Checks.equal("click on a head behind the time does nothing", "", open.input());
+        open.clickAt(4 + time + 10 + 10, y);
+        Checks.check("name behind time and head can be clicked", open.input().contains(name));
+        open.close();
+        set(ChatSettings.TIME_ENABLED, false);
+
+        set(ChatSettings.HEADS, false);
         open.open();
         open.clickAt(4 + 8, y);
         Checks.check("name without a head can be clicked", open.input().contains(name));
         context.takeScreenshot("heads-off");
         open.close();
-        show(true);
     }
 
-    private void show(boolean heads) {
+    private void set(Setting<Boolean> setting, boolean value) {
         context.runOnClient(mc -> {
-            chat.settings().set(Layer.USER, ChatSettings.HEADS, Boolean.toString(heads));
+            chat.settings().set(Layer.USER, setting, Boolean.toString(value));
             chat.layout().setStyle(ChatStyle.of(chat.settings()));
         });
         context.waitTick();

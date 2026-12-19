@@ -17,8 +17,6 @@ They use the real mouse and keyboard input of the game, without a visible window
 | `./gradlew :app-fabric:runReleaseJarTest` | The same with the jar players install |
 | `… -Pmods=<folder>` | The release jar together with other mods |
 | `… -Pmods=old` | The release jar together with the old AdvancedChat |
-| `EULA=true scripts/paper-test.sh <folder with Paper.jar>` | Together with a real Paper server |
-| `scripts/pictures.sh` | Takes the pictures of the README again |
 
 Screenshots of every step are in `build/run/<test>-<backend>/screenshots`.
 

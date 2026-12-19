@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.ui;
 
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
@@ -35,7 +36,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private static final int MAX_WIDTH = 480;
     private static final int MAX_HEIGHT = 320;
     private static final int MARGIN = 10;
-    private static final int LOGO_HEIGHT = 18;
+    private static final int LOGO_HEIGHT = 22;
     private static final int MAX_LOGO_WIDTH = 90;
 
     private final @Nullable Screen parent;
@@ -48,6 +49,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private @Nullable UiNodeComponents components;
     private @Nullable FlowLayout panel;
     private @Nullable FlowLayout header;
+    private @Nullable Picture shownLogo;
 
     /** @param parent shown again after closing */
     UiNodeScreen(
@@ -98,10 +100,21 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         if (panel == null) return;
 
         panel.sizing(panelWidth(), panelHeight());
-        // Another screen may have changed the theme, and with it the logo
-        panel.removeChild(header);
-        header = header();
-        panel.child(0, header);
+        replaceHeader();
+    }
+
+    /** Colors are asked for every frame, but another logo also needs another place. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (panel != null && !Objects.equals(shownLogo, theme.look().logo())) replaceHeader();
+    }
+
+    private void replaceHeader() {
+        FlowLayout replacement = header();
+        // In one step, otherwise the lists below are shorter for a moment and lose their position
+        panel.<FlowLayout>configure(content -> content.removeChild(header).child(0, replacement));
+        header = replacement;
     }
 
     @Override
@@ -131,9 +144,10 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         Component name = title.copy().withStyle(ChatFormatting.BOLD);
         FlowLayout header = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content());
         Picture logo = theme.look().logo();
+        shownLogo = logo;
         if (logo != null) {
             int width = logo.widthFor(LOGO_HEIGHT, MAX_LOGO_WIDTH);
-            header.child(new PictureComponent(theme, logo, width, LOGO_HEIGHT));
+            header.child(new PictureComponent(theme, logo, width, LOGO_HEIGHT).id("title:logo"));
         }
         header.child(UIComponents.label(name).color(Color.ofArgb(Palette.TEXT)).horizontalSizing(Sizing.expand()));
         header.child(new FlatButton(theme, Look.QUIET, Component.literal("×"), ignored -> onClose()))

@@ -38,7 +38,7 @@ body:
         - Typing
         - Settings
         - Setup or look from a server
-        - Paper plugin
+        - Plugin for Paper or Velocity
         - API for other mods or plugins
         - Other
     validations:

@@ -40,7 +40,7 @@ class FilterScreensTest {
                 screens, filters, history, (key, arguments) -> key, new FixedWidth(), client, client, tabs,
                 name -> null, changed -> stored = changed
         );
-        context.open();
+        context.open("Global");
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.arematics.advancedchat.core.layout;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -16,7 +17,7 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
     public Layout {
         if (tabs.isEmpty()) throw new IllegalArgumentException("At least one tab is needed");
         tabs = uniqueTabs(tabs);
-        windows = completeWindows(tabs, windows);
+        windows = pinnedFirst(tabs, completeWindows(tabs, windows));
     }
 
     public static @NotNull Layout of(@NotNull ChatTab tab) {
@@ -104,6 +105,13 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         return tabs.stream().filter(tab -> ids.add(tab.id())).toList();
     }
 
+    private static List<WindowState> pinnedFirst(List<ChatTab> tabs, List<WindowState> windows) {
+        List<String> pinned = tabs.stream().filter(ChatTab::pinned).map(ChatTab::id).toList();
+        return windows.stream().map(window -> window.withTabs(
+                window.tabs().stream().sorted(Comparator.comparing(id -> !pinned.contains(id))).toList()
+        )).toList();
+    }
+
     /** The file can be edited by hand, so nothing about it is taken for granted. */
     private static List<WindowState> completeWindows(List<ChatTab> tabs, List<WindowState> windows) {
         Set<String> missing = new HashSet<>();
@@ -118,7 +126,7 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
 
         List<String> homeless = tabs.stream().map(ChatTab::id).filter(missing::contains).toList();
         if (complete.isEmpty()) {
-            complete.add(new WindowState(homeless, homeless.getFirst(), null, 100, false));
+            complete.add(new WindowState(homeless, homeless.getFirst(), null, false));
             return List.copyOf(complete);
         }
         List<String> ids = new ArrayList<>(complete.getFirst().tabs());

@@ -16,6 +16,7 @@ import com.arematics.advancedchat.core.filter.FilterSource;
 import com.arematics.advancedchat.core.filter.Notice;
 import com.arematics.advancedchat.core.filter.Replacement;
 import com.arematics.advancedchat.core.layout.ChatTab;
+import com.arematics.advancedchat.core.layout.Placement;
 import com.arematics.advancedchat.core.layout.TabMatch;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -27,7 +28,10 @@ import org.jetbrains.annotations.NotNull;
 public final class ConfigReader {
 
     private static final int MAX_TABS = 20;
+    private static final int MAX_WINDOWS = 5;
     private static final int MAX_FILTERS = 100;
+    private static final double DEFAULT_WIDTH = 0.4;
+    private static final double DEFAULT_HEIGHT = 0.3;
     private static final int MAX_DESCRIPTION = 500;
     private static final int MAX_TEXT = 256;
     private static final int MAX_FILTER_TEXT = 1000;
@@ -44,11 +48,12 @@ public final class ConfigReader {
         String id = fields.id("id");
         String prefix = ServerConfig.ID_PREFIX + id + ":";
         List<ChatFilter> filters = filters(fields.array("filters", MAX_FILTERS), prefix);
+        List<ChatTab> tabs = tabs(fields.array("tabs", MAX_TABS), prefix, filters);
         return new ServerConfig(
                 id, fields.text("revision", MAX_TEXT), fields.text("name", MAX_TEXT),
                 fields.text("description", "", MAX_DESCRIPTION),
                 theme(new Fields(fields.object("theme"))), settings(fields.object("settings")),
-                tabs(fields.array("tabs", MAX_TABS), prefix, filters), filters
+                tabs, windows(fields.array("windows", MAX_WINDOWS), prefix, tabs), filters
         );
     }
 
@@ -97,6 +102,31 @@ public final class ConfigReader {
             ));
         }
         return tabs;
+    }
+
+    private List<ServerWindow> windows(JsonArray json, String prefix, List<ChatTab> tabs) {
+        Set<String> free = new HashSet<>();
+        tabs.forEach(tab -> free.add(tab.id()));
+        List<ServerWindow> windows = new ArrayList<>();
+        for (JsonElement element : json) {
+            Fields window = new Fields(element);
+            List<String> ids = new ArrayList<>();
+            for (JsonElement tab : window.array("tabs", MAX_TABS)) {
+                String name = tab.getAsString();
+                String id = prefix + name;
+                if (!free.remove(id)) {
+                    throw new IllegalArgumentException("There is no tab " + name + ", or it has a window already");
+                }
+                ids.add(id);
+            }
+            boolean secondMain = ids.isEmpty() && windows.stream().anyMatch(ServerWindow::isMain);
+            if (secondMain) throw new IllegalArgumentException("Only one window can have no tabs, it is the main one");
+            windows.add(new ServerWindow(ids, Placement.ofShares(
+                    window.percent("x", ids.isEmpty() ? 0 : 1), window.percent("y", 1),
+                    window.percent("width", DEFAULT_WIDTH), window.percent("height", DEFAULT_HEIGHT)
+            )));
+        }
+        return windows;
     }
 
     /** Servers refer to filters by their names. */

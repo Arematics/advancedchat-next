@@ -41,7 +41,7 @@ body:
         - Typing (suggestions, shortcodes, calculator)
         - Settings
         - Setup or look from a server
-        - Paper plugin
+        - Plugin for Paper or Velocity
         - Start, crash or other mods
         - I do not know
     validations:
@@ -66,7 +66,7 @@ body:
       label: Environment
       value: |
         Minecraft:
-        Fabric Loader / Paper:
+        Fabric Loader / Paper / Velocity:
         Operating system:
         Graphics (OpenGL or Vulkan):
         Does it also happen with only this mod and Fabric API:

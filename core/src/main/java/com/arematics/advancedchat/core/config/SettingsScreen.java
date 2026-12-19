@@ -17,8 +17,10 @@ import com.arematics.advancedchat.api.ui.UiNode.Look;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.api.ui.UiView;
+import com.arematics.advancedchat.core.profile.ProfilePage;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /** Pages on the left, settings of the page or search results on the right, a preview below. Changes apply on closing. */
 public class SettingsScreen implements UiHandler {
@@ -26,18 +28,21 @@ public class SettingsScreen implements UiHandler {
     private static final String SEARCH = "search";
     private static final String UNDO = "undo";
     private static final String PAGE = "page:";
+    private static final String PROFILE = "profile";
     private static final String LINK = "link:";
     private static final String RESET = "reset:";
     private static final String ROW = "row:";
     private static final String STATUS = "status:";
 
     private static final int PAGES_WIDTH = 80;
+    private static final int PROFILES_WIDTH = 151;
     private static final int STATUS_WIDTH = 60;
     private static final int MAX_SEARCH_LENGTH = 50;
 
     private static final TextStyle MISTAKE = TextStyle.EMPTY.withColor(0xFF5555);
     private static final TextStyle DESCRIPTION = Form.DESCRIPTION;
 
+    private final ProfilePage profilePage;
     private final List<SettingsPage> pages;
     private final List<SettingsLink> links;
     private final Settings settings;
@@ -45,10 +50,12 @@ public class SettingsScreen implements UiHandler {
     private final Runnable onClose;
     private final ChatPreview preview;
     private UiView view;
-    private SettingsPage page;
+    /** Null while the page of the profile is open. */
+    private @Nullable SettingsPage page;
     private String search = "";
 
     private SettingsScreen(
+            ProfilePage profilePage,
             List<SettingsPage> pages,
             List<SettingsLink> links,
             Settings settings,
@@ -56,13 +63,14 @@ public class SettingsScreen implements UiHandler {
             TextMeasurer measurer,
             Runnable onClose
     ) {
+        this.profilePage = profilePage;
         this.pages = pages;
         this.links = links;
         this.settings = settings;
         this.translator = translator;
         this.onClose = onClose;
         this.preview = new ChatPreview(settings, measurer, translator);
-        this.page = pages.getFirst();
+        this.page = profilePage.isWaiting() ? null : pages.getFirst();
     }
 
     /**
@@ -71,6 +79,7 @@ public class SettingsScreen implements UiHandler {
      */
     public static @NotNull Runnable open(
             @NotNull UiScreens screens,
+            @NotNull ProfilePage profilePage,
             @NotNull List<SettingsPage> pages,
             @NotNull List<SettingsLink> links,
             @NotNull Settings settings,
@@ -79,7 +88,7 @@ public class SettingsScreen implements UiHandler {
             @NotNull Runnable onClose
     ) {
         settings.forgetChanges();
-        SettingsScreen screen = new SettingsScreen(pages, links, settings, translator, measurer, onClose);
+        SettingsScreen screen = new SettingsScreen(profilePage, pages, links, settings, translator, measurer, onClose);
         ChatText title = ChatText.of(translator.translate("advancedchat.settings.title"));
         screen.view = screens.open(title, screen.content(), screen);
         return screen::refresh;
@@ -89,6 +98,15 @@ public class SettingsScreen implements UiHandler {
     public void onClick(@NotNull String id) {
         if (id.equals(UNDO)) {
             undo();
+        } else if (id.startsWith(ProfilePage.PREFIX)) {
+            // It may show or replace what is not stored yet
+            onClose.run();
+            boolean isDifferent = profilePage.onClick(id, view);
+            // The next thing to do is to give it a name
+            if (profilePage.isCreate(id)) show(null);
+            if (isDifferent) refresh();
+        } else if (id.equals(PAGE + PROFILE)) {
+            show(null);
         } else if (id.startsWith(PAGE)) {
             pages.stream().filter(candidate -> id.equals(PAGE + candidate.id())).findFirst().ifPresent(this::show);
         } else if (id.startsWith(LINK)) {
@@ -100,6 +118,17 @@ public class SettingsScreen implements UiHandler {
 
     @Override
     public void onChange(@NotNull String id, @NotNull String value) {
+        if (id.startsWith(ProfilePage.PREFIX)) {
+            onClose.run();
+            profilePage.onChange(id, value);
+            // The field for the name stays, otherwise typing would end after one letter
+            if (profilePage.isChoice(id)) {
+                refresh();
+            } else {
+                view.replace("profiles", profilePage.choice());
+            }
+            return;
+        }
         if (id.equals(SEARCH)) {
             search = value.strip();
             view.replace("pages", pageList());
@@ -125,8 +154,9 @@ public class SettingsScreen implements UiHandler {
         onClose.run();
     }
 
-    private void show(SettingsPage selected) {
+    private void show(@Nullable SettingsPage selected) {
         page = selected;
+        profilePage.forgetQuestion();
         search = "";
         view.replace("search", searchInput());
         view.replace("pages", pageList());
@@ -134,6 +164,7 @@ public class SettingsScreen implements UiHandler {
     }
 
     private void refresh() {
+        view.replace("profiles", profilePage.choice());
         view.replace("options", options());
         changed();
     }
@@ -160,6 +191,7 @@ public class SettingsScreen implements UiHandler {
     private UiNode content() {
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 new UiNode.Group(Direction.ROW, false, List.of(
+                        new UiNode.Sized(PROFILES_WIDTH, new UiNode.Slot("profiles", profilePage.choice())),
                         new UiNode.Slot("search", searchInput()),
                         new UiNode.Slot("undo", undoButton())
                 )),
@@ -184,6 +216,8 @@ public class SettingsScreen implements UiHandler {
 
     private UiNode pageList() {
         List<UiNode> buttons = new ArrayList<>();
+        Look profileLook = search.isEmpty() && page == null ? Look.OPEN_PAGE : Look.PAGE;
+        buttons.add(new UiNode.Button(PAGE + PROFILE, ChatText.of(text("page." + PROFILE)), profileLook));
         pages.forEach(candidate -> {
             Look look = search.isEmpty() && candidate == page ? Look.OPEN_PAGE : Look.PAGE;
             buttons.add(new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id())), look));
@@ -197,6 +231,8 @@ public class SettingsScreen implements UiHandler {
     }
 
     private UiNode options() {
+        if (page == null && search.isEmpty()) return profilePage.content();
+
         List<UiNode> rows = new ArrayList<>();
         visible().forEach(setting -> rows.add(new UiNode.Slot(ROW + setting.key(), row(setting))));
         links.stream().filter(this::isVisible).forEach(link -> rows.add(row(link)));
@@ -224,7 +260,7 @@ public class SettingsScreen implements UiHandler {
 
     private boolean isVisible(SettingsLink link) {
         if (link.page() == null) return false;
-        if (search.isEmpty()) return link.page().equals(page.id());
+        if (search.isEmpty()) return page != null && link.page().equals(page.id());
 
         return matches(text("page." + link.id()) + " " + text("page." + link.id() + ".description"));
     }
@@ -261,7 +297,7 @@ public class SettingsScreen implements UiHandler {
     }
 
     private List<Setting<?>> visible() {
-        if (search.isEmpty()) return page.settings();
+        if (search.isEmpty()) return page == null ? List.of() : page.settings();
 
         return all().stream().filter(setting -> matches(name(setting) + " " + description(setting))).toList();
     }

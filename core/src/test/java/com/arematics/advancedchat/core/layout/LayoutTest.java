@@ -1,7 +1,6 @@
 package com.arematics.advancedchat.core.layout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,21 +44,24 @@ class LayoutTest {
 
     @Test
     void windowsWithOneTabKeepTheirOptionsWhenMoved() {
-        WindowState scaled = new WindowState(List.of("c"), "c", PLACE, 150, false);
-        Layout changed = layout.detach("c", PLACE).update(1, scaled);
+        WindowState locked = new WindowState(List.of("c"), "c", PLACE, true);
+        Layout changed = layout.detach("c", PLACE).update(1, locked);
         Placement moved = new Placement(0, 0, 100, 50);
 
-        assertEquals(scaled.withPlacement(moved), changed.detach("c", moved).windows().getLast());
+        assertEquals(locked.withPlacement(moved), changed.detach("c", moved).windows().getLast());
     }
 
     @Test
-    void filesOfEarlierVersionsHaveNoFilters(@TempDir Path folder) throws IOException {
+    void missingFieldsGetTheirDefaults(@TempDir Path folder) throws IOException {
         Path file = folder.resolve("layout.json");
-        new LayoutFile(file).write(Layout.of(tab("a")));
-        Files.writeString(file, Files.readString(file).replaceAll(",\\s*\"filters\":\\s*\\[\\s*]", ""));
-        assertFalse(Files.readString(file).contains("filters"));
+        Files.writeString(file, """
+                {"layout": {
+                  "tabs": [{"id": "a", "name": "a", "match": "ALL", "text": "", "startInput": ""}],
+                  "windows": []
+                }}
+                """);
 
-        assertEquals(List.of(), new LayoutFile(file).read().tab("a").filters());
+        assertEquals(tab("a"), new LayoutFile(file).read().tab("a"));
     }
 
     @Test
@@ -71,11 +73,11 @@ class LayoutTest {
 
     @Test
     void repairsWhatWasEditedByHand() {
-        WindowState wrong = new WindowState(List.of("b", "unknown", "b"), "unknown", null, 5000, false);
+        WindowState wrong = new WindowState(List.of("b", "unknown", "b"), "unknown", null, false);
         Layout repaired = new Layout(List.of(tab("a"), tab("b"), tab("b")), List.of(wrong, wrong));
 
         assertEquals(2, repaired.tabs().size());
-        assertEquals(List.of(new WindowState(List.of("b", "a"), "b", null, 200, false)), repaired.windows());
+        assertEquals(List.of(new WindowState(List.of("b", "a"), "b", null, false)), repaired.windows());
     }
 
     @Test
@@ -106,6 +108,15 @@ class LayoutTest {
     @Test
     void windowsFitOnASmallScreen() {
         assertEquals(new Bounds(0, 0, 100, 64), new Placement(1, 1, 500, 500).bounds(100, 80));
+    }
+
+    /** Like the chat of the game it ends above the hotbar. */
+    @Test
+    void sharesFollowTheSizeOfTheScreen() {
+        Placement half = Placement.ofShares(1, 1, 0.5, 0.5);
+
+        assertEquals(new Bounds(200, 60, 200, 100), half.bounds(400, 200));
+        assertEquals(new Bounds(500, 210, 500, 250), half.bounds(1000, 500));
     }
 
     static ChatTab tab(String id) {

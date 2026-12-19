@@ -18,9 +18,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class Settings {
 
-    private static final List<Layer> STRONGEST_FIRST = List.of(
-            Layer.USER_ON_SERVER, Layer.SERVER, Layer.USER
-    );
+    private static final List<Layer> STRONGEST_FIRST = List.of(Layer.USER, Layer.SERVER);
 
     private final Map<Layer, Map<String, String>> layers = new EnumMap<>(Layer.class);
     private final Deque<Change> changes = new ArrayDeque<>();
@@ -59,26 +57,21 @@ public class Settings {
     }
 
     /**
-     * The player chooses a value. It only counts for this server if the server has a say in this setting.
+     * The player chooses a value.
      *
      * @throws IllegalArgumentException if the text is not a valid value
      */
     public void choose(@NotNull Setting<?> setting, @NotNull String text) {
-        set(chosenLayer(setting), setting, text);
+        set(Layer.USER, setting, text);
     }
 
     /** Gives up the own value. */
     public void forget(@NotNull Setting<?> setting) {
-        reset(chosenLayer(setting), setting);
+        reset(Layer.USER, setting);
     }
 
     public boolean isChosen(@NotNull Setting<?> setting) {
-        return origin(setting) == chosenLayer(setting);
-    }
-
-    private Layer chosenLayer(Setting<?> setting) {
-        boolean fromServer = parse(setting, layers.get(Layer.SERVER).get(setting.key())) != null;
-        return fromServer ? Layer.USER_ON_SERVER : Layer.USER;
+        return origin(setting) == Layer.USER;
     }
 
     /** @return the key of the setting that has its previous value again, or null if there is nothing to undo */

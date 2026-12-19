@@ -60,11 +60,38 @@ class ChatLayoutTest {
         chat.setTheme(new UiTheme(0x28A0FF, 0x101830, border, logo));
         Recorder open = record(true);
         assertTrue(open.fills().containsAll(List.of(border, 0xFF28A0FF)));
-        assertEquals(List.of(logo), open.pictures());
+        assertTrue(open.pictures().isEmpty());
 
         Recorder closed = record(false);
         assertFalse(closed.fills().contains(border));
-        assertTrue(closed.pictures().isEmpty());
+    }
+
+    @Test
+    void tabsCanBeSwitchedWhileTheChatIsClosed() {
+        add("hello", "sell wood");
+        now = now.plusSeconds(60);
+        assertFalse(record(false).texts().contains("hello"));
+
+        assertEquals("Trade", chat.showNeighbor(1));
+        assertTrue(record(false).texts().contains("sell wood"));
+        chat.showNeighbor(1);
+        assertEquals("all", window(0).active());
+        assertEquals("Trade", chat.showNeighbor(-1));
+        now = now.plusSeconds(60);
+        assertFalse(record(false).texts().contains("sell wood"));
+    }
+
+    @Test
+    void unreadTabsAreFoundInEveryWindow() {
+        assertNull(chat.showNextUnread());
+
+        add("sell wood");
+        assertEquals("Trade", chat.showNextUnread());
+        assertEquals("trade", window(0).active());
+        assertNull(chat.showNextUnread());
+
+        chat.detach("trade");
+        assertNull(chat.showNeighbor(1));
     }
 
     @Test
@@ -208,27 +235,83 @@ class ChatLayoutTest {
     @Test
     void menuMovesTabsBetweenWindows() {
         add("hello", "sell 1");
-        click(MENU, BAR);
-        assertTrue(draw(0, 0).contains("advancedchat.tab.menu.detach"));
-        chat.press(0, 10, true);
-
         chat.press(tabX("trade"), BAR, false);
-        choose(tabX("trade"), BAR, 1);
+        choose(tabX("trade"), BAR, 2);
         assertEquals(List.of("trade"), window(1).tabs());
         assertTrue(draw(0, 0).containsAll(List.of("hello", "sell 1")));
 
         Bounds trade = bounds(1);
         chat.press(trade.x() + 4, trade.y() + 4, false);
         assertFalse(draw(0, 0).contains("advancedchat.tab.menu.detach"));
-        choose(trade.x() + 4, trade.y() + 4, 1);
+        choose(trade.x() + 4, trade.y() + 4, 2);
         assertEquals(List.of("all", "trade"), window(0).tabs());
         assertEquals(1, chat.layout().windows().size());
     }
 
     @Test
+    void pinnedTabsStayInFront() {
+        chat.press(tabX("trade"), BAR, false);
+        choose(tabX("trade"), BAR, 1);
+        assertEquals(List.of("trade", "all"), window(0).tabs());
+        assertEquals("all", window(0).active());
+
+        chat.press(LEFT, BAR, true);
+        chat.drag(250, 100);
+        chat.release(250, 100);
+        assertEquals(1, chat.layout().windows().size());
+
+        chat.press(LEFT, BAR, false);
+        List<String> menu = draw(0, 0);
+        assertTrue(menu.contains("advancedchat.tab.menu.unpin"));
+        assertFalse(menu.contains("advancedchat.tab.menu.detach"));
+        chat.press(0, 10, true);
+
+        // The others are free, but never get in front
+        chat.setLayout(chat.layout().move("all", 0, 0));
+        assertEquals(List.of("trade", "all"), window(0).tabs());
+        chat.setLayout(chat.layout().detach("all", new Placement(1, 0, 112, 27)));
+        assertEquals(2, chat.layout().windows().size());
+    }
+
+    @Test
+    void tabsLeaveALockedWindow() {
+        chat.setLayout(chat.layout().update(0, window(0).withLocked(true)));
+
+        chat.press(tabX("trade"), BAR, true);
+        chat.drag(250, 100);
+        chat.release(250, 100);
+        assertEquals(List.of("trade"), window(1).tabs());
+        assertTrue(window(0).locked());
+    }
+
+    @Test
+    void menuPutsTheWindowBack() {
+        chat.setLayout(chat.layout().update(0, window(0).withPlacement(new Placement(0, 0, 112, 27))));
+        Bounds moved = bounds(0);
+        int menu = moved.right() - 20;
+        click(menu, moved.y() + 5);
+        choose(menu, moved.y() + 5, 2);
+        assertNull(window(0).placement());
+    }
+
+    @Test
+    void everyTabHasItsOwnTextSize() {
+        add("sell 1");
+        assertEquals(1, record(true).scales().getFirst());
+        Bounds before = bounds(0);
+
+        chat.setLayout(chat.layout().update(chat.layout().tab("trade").withScale(150)));
+        assertEquals(1, record(true).scales().getFirst());
+
+        click(tabX("trade"), BAR);
+        assertEquals(1.5, record(true).scales().getFirst());
+        assertEquals(before, bounds(0));
+    }
+
+    @Test
     void menuLocksTheWindow() {
         click(MENU, BAR);
-        choose(MENU, BAR, 2);
+        choose(MENU, BAR, 1);
         assertTrue(window(0).locked());
 
         // The menu takes the place of the grip
@@ -482,7 +565,7 @@ class ChatLayoutTest {
     }
 
     private Bounds bounds(int index) {
-        return WindowView.of(window(index), frame(0, 0)).bounds();
+        return WindowView.of(window(index), 100, frame(0, 0)).bounds();
     }
 
     private List<String> draw(int pointerX, int pointerY) {
@@ -524,10 +607,6 @@ class ChatLayoutTest {
         @Override
         public void edit(String tab) {
             edited = tab;
-        }
-
-        @Override
-        public void openFilters() {
         }
 
         @Override

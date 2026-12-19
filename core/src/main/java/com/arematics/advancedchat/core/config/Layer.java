@@ -4,10 +4,9 @@ package com.arematics.advancedchat.core.config;
 public enum Layer {
 
     DEFAULT,
-    USER,
-    /** From the configuration of the current server, if the player has accepted it. Gone after leaving. */
+    /** From the server the profile comes from. */
     SERVER,
-    /** What the player has changed about the configuration of the server. Other servers do not notice it. */
-    USER_ON_SERVER
+    /** What the player has chosen. */
+    USER
 
 }

@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
  * @param accent     for what is chosen or important
  * @param background of screens
  * @param border     around screens, menus and open chat windows; null for a quiet one and none around chat windows
- * @param logo       at the top of screens and tab bars, or null for none
+ * @param logo       at the top of screens, or null for none
  */
 public record UiTheme(int accent, int background, @Nullable Integer border, @Nullable Picture logo) {
 

@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
 import com.arematics.advancedchat.core.server.ServerLink;
+import com.arematics.advancedchat.server.ChatServer;
+import com.arematics.advancedchat.server.ServerCommand;
+import com.arematics.advancedchat.server.ServerSetup;
+import com.arematics.advancedchat.server.SetupFiles;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Server;
 import org.bukkit.command.CommandSender;
@@ -17,68 +21,51 @@ import org.jetbrains.annotations.Nullable;
 
 public class AdvancedChatPlugin extends JavaPlugin {
 
-    private static final List<String> EXAMPLES = List.of("configs/team.yml", "configs/player.yml");
-
     @Override
     public void onEnable() {
-        createFiles();
         Server server = getServer();
-        ChatServer chat = new ChatServer(this);
+        PaperPlayers players = new PaperPlayers(this);
+        ChatServer<Player> chat = new ChatServer<>(players, getLogger()::warning);
         server.getMessenger().registerOutgoingPluginChannel(this, ServerLink.CHANNEL);
-        server.getPluginManager().registerEvents(chat, this);
-        server.getServicesManager().register(AdvancedChatService.class, chat, this, ServicePriority.Normal);
+        server.getPluginManager().registerEvents(new ChatListener(chat), this);
+        server.getServicesManager().register(
+                AdvancedChatService.class, new ChatService(chat), this, ServicePriority.Normal
+        );
 
+        ServerCommand<Player> actions = new ServerCommand<>(chat, players);
         PluginCommand command = Objects.requireNonNull(getCommand("advancedchatserver"));
-        command.setExecutor(new ServerCommand(server, chat, sender -> reload(chat, sender)));
+        command.setExecutor(new PaperCommand(actions, sender -> reload(actions, sender)));
 
-        List<String> problems = new ArrayList<>();
-        ServerSetup setup = read(problems);
-        problems.forEach(getLogger()::warning);
-        if (setup == null) {
-            getLogger().severe("Players get nothing until this is fixed and reloaded with /acs reload");
-        } else {
-            chat.setSetup(setup);
-        }
+        ServerSetup setup = readFirst();
+        if (setup != null) chat.setSetup(setup);
         for (Player player : server.getOnlinePlayers()) {
             if (player.getListeningPluginChannels().contains(ServerLink.CHANNEL)) chat.connect(player);
         }
     }
 
-    /** Examples only come with the first start, so deleted ones stay away. */
-    private void createFiles() {
-        if (getDataPath().resolve("config.yml").toFile().exists()) return;
-
-        saveDefaultConfig();
-        EXAMPLES.forEach(example -> saveResource(example, false));
+    /** @return null if a file has a mistake */
+    private @Nullable ServerSetup readFirst() {
+        SetupFiles files = new SetupFiles(getDataPath(), getLogger()::warning);
+        try {
+            files.createExamples();
+        } catch (IOException exception) {
+            getLogger().log(Level.WARNING, "Could not create the examples", exception);
+        }
+        ServerSetup setup = files.readComplete();
+        if (setup == null) {
+            getLogger().severe("Players get nothing until this is fixed and reloaded with /acs reload");
+        }
+        return setup;
     }
 
-    private void reload(ChatServer chat, CommandSender sender) {
+    private void reload(ServerCommand<Player> actions, CommandSender sender) {
         getServer().getScheduler().runTaskAsynchronously(this, () -> {
             List<String> problems = new ArrayList<>();
-            ServerSetup setup = read(problems);
-            getServer().getScheduler().runTask(this, () -> {
-                problems.forEach(problem -> sender.sendMessage(Component.text(problem)));
-                if (setup == null) {
-                    sender.sendMessage(Component.text("Nothing was changed, please fix this first"));
-                    return;
-                }
-                chat.setSetup(setup);
-                sender.sendMessage(Component.text("Reloaded"));
-            });
+            ServerSetup setup = new SetupFiles(getDataPath(), problems::add).readComplete();
+            getServer().getScheduler().runTask(this, () -> actions.reload(
+                    setup, problems, text -> sender.sendMessage(Component.text(text))
+            ));
         });
-    }
-
-    /** @return null if a file could not be read */
-    private @Nullable ServerSetup read(List<String> problems) {
-        SetupFiles files = new SetupFiles(getDataPath(), problems::add);
-        try {
-            ServerSetup setup = files.read();
-            return files.hasFailed() ? null : setup;
-        } catch (IOException exception) {
-            getLogger().log(Level.SEVERE, "Could not read the files", exception);
-            problems.add("Could not read the files, see the log");
-            return null;
-        }
     }
 
 }

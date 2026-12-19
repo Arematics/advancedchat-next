@@ -19,6 +19,9 @@ class FlatButton extends ButtonComponent {
 
     private final Theme theme;
     private final Look look;
+    /** Pixels that the box reaches into a neighbor, so the corners at this side are not round. */
+    private int hiddenLeft;
+    private int hiddenRight;
     private final Glide pointed = new Glide(false);
 
     FlatButton(
@@ -37,12 +40,30 @@ class FlatButton extends ButtonComponent {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         int color = Glide.mix(pointed.towards(isHovered), color(), pointedColor());
-        theme.box(graphics, getX(), getY(), width, height, Theme.RADIUS, color);
+        drawBox(graphics, color);
         if (look == Look.OPEN_PAGE) {
             int top = getY() + (height - MARK_HEIGHT) / 2;
             theme.box(graphics, getX() + 1, top, MARK_WIDTH, MARK_HEIGHT, 1, theme.look().accent());
         }
         drawText(graphics);
+    }
+
+    /** Makes two buttons look like one that is split. */
+    static void join(@NotNull FlatButton left, @NotNull FlatButton right) {
+        left.hiddenRight = Theme.RADIUS;
+        right.hiddenLeft = Theme.RADIUS;
+    }
+
+    private void drawBox(GuiGraphicsExtractor graphics, int color) {
+        int boxWidth = width + hiddenLeft + hiddenRight;
+        if (boxWidth == width) {
+            theme.box(graphics, getX(), getY(), width, height, Theme.RADIUS, color);
+            return;
+        }
+
+        graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
+        theme.box(graphics, getX() - hiddenLeft, getY(), boxWidth, height, Theme.RADIUS, color);
+        graphics.disableScissor();
     }
 
     void drawText(@NotNull GuiGraphicsExtractor graphics) {

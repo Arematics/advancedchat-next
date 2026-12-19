@@ -22,7 +22,7 @@ import com.arematics.advancedchat.core.ui.MessagePreview;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Edits one tab and the window it is in. Shows at once which messages the tab would get, changes apply on closing. */
+/** Edits one tab. Shows at once which messages the tab would get, changes apply on closing. */
 public class TabEditor implements UiHandler {
 
     private static final String PREFIX = "advancedchat.tab";
@@ -33,8 +33,6 @@ public class TabEditor implements UiHandler {
     private static final String START_INPUT = "start_input";
     private static final String EXCLUSIVE = "exclusive";
     private static final String SCALE = "scale";
-    private static final String LOCKED = "locked";
-    private static final String RESET_PLACE = "reset_place";
     private static final String DELETE = "delete";
     private static final String RESULT = "result";
     private static final String CONDITION = "condition";
@@ -54,7 +52,6 @@ public class TabEditor implements UiHandler {
     private final Form form;
     private final MessagePreview preview;
     private ChatTab tab;
-    private WindowState window;
     private UiView view;
     private ChatText result;
     private boolean deleted;
@@ -75,7 +72,6 @@ public class TabEditor implements UiHandler {
         this.form = new Form(PREFIX, translator);
         this.preview = new MessagePreview(measurer, PREVIEW_LINES);
         this.tab = tab;
-        this.window = chat.layout().windows().get(chat.layout().windowOf(tab.id()));
         search();
     }
 
@@ -111,10 +107,6 @@ public class TabEditor implements UiHandler {
                 view.close();
             }
             case MANAGE_FILTERS -> openFilters.run();
-            case RESET_PLACE -> {
-                window = window.withPlacement(null);
-                view.close();
-            }
             default -> {
             }
         }
@@ -130,8 +122,7 @@ public class TabEditor implements UiHandler {
             case NAME -> tab = tab.withName(value);
             case START_INPUT -> tab = tab.withStartInput(value);
             case EXCLUSIVE -> tab = tab.withExclusive(Boolean.parseBoolean(value));
-            case SCALE -> window = window.withScale(Integer.parseInt(value));
-            case LOCKED -> window = window.withLocked(Boolean.parseBoolean(value));
+            case SCALE -> tab = tab.withScale(Integer.parseInt(value));
             case TEXT -> {
                 tab = tab.withText(value);
                 showResult();
@@ -151,7 +142,7 @@ public class TabEditor implements UiHandler {
         Layout layout = chat.layout();
         if (layout.tab(tab.id()) == null) return;
 
-        Layout changed = layout.update(tab).update(layout.windowOf(tab.id()), window);
+        Layout changed = layout.update(tab);
         chat.setLayout(deleted ? changed.remove(tab.id()) : changed);
     }
 
@@ -203,8 +194,7 @@ public class TabEditor implements UiHandler {
     }
 
     private UiNode content() {
-        boolean canDelete = chat.layout().tabs().size() > 1;
-        UiNode reset = new UiNode.Button(RESET_PLACE, ChatText.of(form.text(RESET_PLACE)));
+        boolean canDelete = chat.layout().tabs().size() > 1 && !tab.pinned();
         UiNode delete = new UiNode.Button(DELETE, ChatText.of(form.text(DELETE)), Look.DANGER);
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 new UiNode.Group(Direction.COLUMN, true, List.of(
@@ -214,10 +204,9 @@ public class TabEditor implements UiHandler {
                         form.row(START_INPUT, new UiNode.TextInput(START_INPUT, tab.startInput(), MAX_TEXT, "/msg Alex ")),
                         form.toggle(EXCLUSIVE, tab.exclusive()),
                         form.row(SCALE, new UiNode.Slider(
-                                SCALE, WindowState.MIN_SCALE, WindowState.MAX_SCALE, SCALE_STEP, window.scale()
+                                SCALE, ChatTab.MIN_SCALE, ChatTab.MAX_SCALE, SCALE_STEP, tab.scale()
                         )),
-                        form.toggle(LOCKED, window.locked()),
-                        new UiNode.Group(Direction.ROW, false, canDelete ? List.of(reset, delete) : List.of(reset))
+                        new UiNode.Group(Direction.ROW, false, canDelete ? List.of(delete) : List.of())
                 )),
                 new UiNode.Slot(RESULT, new UiNode.Label(result)),
                 preview.node()

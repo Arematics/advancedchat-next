@@ -34,6 +34,7 @@ public class ChatWindow implements HistoryListener {
     private static final TextStyle COUNT_STYLE = TextStyle.EMPTY.withColor(0xAAAAAA);
 
     private final MessageHistory history;
+    private final TextMeasurer measurer;
     private final LineWrapper wrapper;
     private final InstantSource clock;
     private final List<Line> lines = new ArrayList<>();
@@ -44,6 +45,7 @@ public class ChatWindow implements HistoryListener {
     private int scrolled;
     private int unread;
     private @Nullable ChatMessage marked;
+    private Instant revealed = Instant.MIN;
 
     public ChatWindow(
             @NotNull MessageHistory history,
@@ -53,6 +55,7 @@ public class ChatWindow implements HistoryListener {
     ) {
         this.style = style;
         this.history = history;
+        this.measurer = measurer;
         this.wrapper = new LineWrapper(measurer);
         this.clock = clock;
     }
@@ -94,6 +97,11 @@ public class ChatWindow implements HistoryListener {
     /** Highlights one message, or none. */
     public void mark(@Nullable ChatMessage message) {
         marked = message;
+    }
+
+    /** Shows old messages again for a while, as if they had just arrived. */
+    public void reveal() {
+        revealed = clock.instant();
     }
 
     /** @param amount positive to see older messages */
@@ -170,16 +178,45 @@ public class ChatWindow implements HistoryListener {
         // The width is unknown until the first frame, which then builds all lines
         if (width == 0 || !filter.test(message)) return List.of();
 
-        ChatText text = style.time(message.receivedAt()).append(message.display());
+        ChatText time = style.time(message.receivedAt());
+        ChatText display = message.display();
+        String plain = display.plain();
+        int start = startOfOnlyLine(plain);
+        ChatText text = display.slice(0, start).append(time).append(display.slice(start, plain.length()));
         if (message.count() > 1) text = text.append(ChatText.of(" (" + message.count() + ")", COUNT_STYLE));
 
         UUID head = headOf(message);
-        int indent = head == null ? 0 : HEAD_SIZE + HEAD_GAP;
+        if (head == null) {
+            return wrapper.wrap(text, width).stream().map(line -> new Line(message, line, 0, null)).toList();
+        }
+
+        int room = HEAD_SIZE + HEAD_GAP;
+        // Only without a time is there a column of heads that the text should not run into
+        int indent = time.spans().isEmpty() ? room : 0;
+        long headLine = plain.substring(0, start).lines().count();
         List<Line> wrapped = new ArrayList<>();
-        for (ChatText line : wrapper.wrap(text, Math.max(1, width - indent))) {
-            wrapped.add(new Line(message, line, indent, wrapped.isEmpty() ? head : null));
+        for (ChatText line : wrapper.wrap(text, Math.max(1, width - room))) {
+            wrapped.add(new Line(message, line, indent, wrapped.size() == headLine ? head(head, time, line) : null));
         }
         return wrapped;
+    }
+
+    /**
+     * Servers put empty lines around a message to set it apart. The time would stand alone in the first one.
+     *
+     * @return where the text begins, or 0 if it has several lines, which look better below the time
+     */
+    private int startOfOnlyLine(String text) {
+        String content = text.strip();
+        return content.isEmpty() || content.contains("\n") ? 0 : text.lastIndexOf('\n', text.indexOf(content)) + 1;
+    }
+
+    /** The times of all messages stay below each other, so the head comes after it. */
+    private Head head(UUID player, ChatText time, ChatText line) {
+        int end = Math.min(time.plain().length(), line.plain().length());
+        ChatText before = line.slice(0, end);
+        int left = before.spans().stream().mapToInt(span -> measurer.width(span.content(), span.style())).sum();
+        return new Head(player, before, left, line.slice(end, line.plain().length()));
     }
 
     /** Players known only by their name have none, since nobody can tell their skin. */
@@ -188,7 +225,10 @@ public class ChatWindow implements HistoryListener {
     }
 
     private float opacity(ChatMessage message, Instant now) {
-        double age = (double) Duration.between(message.receivedAt(), now).toMillis() / style.visibleTime().toMillis();
+        if (style.alwaysVisible()) return 1;
+
+        Instant shown = message.receivedAt().isAfter(revealed) ? message.receivedAt() : revealed;
+        double age = (double) Duration.between(shown, now).toMillis() / style.visibleTime().toMillis();
         double remaining = Math.clamp((1 - age) * FADE_STEPS, 0, 1);
         return (float) (remaining * remaining);
     }
@@ -208,8 +248,15 @@ public class ChatWindow implements HistoryListener {
             canvas.indicator(message.indicator(), -MARGIN_LEFT, top, INDICATOR_WIDTH, area.lineHeight(), textOpacity);
         }
         int textTop = bottom - area.textOffset();
-        if (line.head != null) canvas.head(line.head, 0, textTop, HEAD_SIZE, textOpacity);
-        canvas.text(line.text, line.indent, textTop, argb(WHITE, textOpacity));
+        int textColor = argb(WHITE, textOpacity);
+        Head head = line.head;
+        if (head == null) {
+            canvas.text(line.text, line.indent, textTop, textColor);
+            return;
+        }
+        if (head.left > 0) canvas.text(head.before, 0, textTop, textColor);
+        canvas.head(head.player, head.left, textTop, HEAD_SIZE, textOpacity);
+        canvas.text(head.after, head.left + HEAD_SIZE + HEAD_GAP, textTop, textColor);
     }
 
     private void drawScrollbar(Canvas canvas, ChatArea area) {
@@ -231,11 +278,16 @@ public class ChatWindow implements HistoryListener {
     }
 
     /** @param head only in the first line of a message */
-    private record Line(ChatMessage message, ChatText text, int indent, @Nullable UUID head) {
+    private record Line(ChatMessage message, ChatText text, int indent, @Nullable Head head) {
 
         private boolean belongsTo(ChatMessage other) {
             return message.id().equals(other.id());
         }
+
+    }
+
+    /** @param left where it is, which is also the width of the text before it */
+    private record Head(UUID player, ChatText before, int left, ChatText after) {
 
     }
 

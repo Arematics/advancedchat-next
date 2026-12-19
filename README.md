@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/branding/banner.png" alt="AdvancedChat Next" width="100%">
+  <img src="docs/images/banner.png" alt="AdvancedChat Next" width="100%">
 </p>
 
 <p align="center">
   <b>A new chat for Minecraft 26.3 on Fabric.</b> Several chat windows at once, tabs, filters that fill them,<br>
-  and a Paper plugin that lets servers suggest a matching setup in their own look.
+  and plugins for Paper and Velocity that let servers suggest a matching setup in their own look.
 </p>
 
 <p align="center">
@@ -27,8 +27,10 @@
 
 ### Windows and tabs
 
-- **See several tabs at once.** Drag a tab out of the bar, or choose *Move to own window* in the menu <kbd>⋮</kbd>.
-- Plus opens a new tab or window. A right click on a tab edits, moves or locks it.
+- **See several tabs at once.** Drag a tab out of the bar, or right click it and choose *Move to own window*.
+- Plus opens a new tab or window. A right click on a tab edits, moves or pins it. Pinned tabs stay in front and
+  cannot be moved or deleted by accident.
+- The menu <kbd>⋮</kbd> locks the window or puts it back to where the game shows its chat.
 - A tab shows everything, only players, only the server, messages with a text or pattern, or **what your filters find**.
 - A counter shows what you have missed. <kbd>↓</kbd> leads back to the newest message.
 
@@ -43,7 +45,7 @@
 - Right click a message and choose *Create filter* to start with its text.
 - Try everything out on real messages before you save. Share a filter through the clipboard.
 
-You find them in the chat below <kbd>⋮</kbd> → *Filters*.
+You find them in the settings below *Filters*.
 
 ### Everything else
 
@@ -56,6 +58,14 @@ You find them in the chat below <kbd>⋮</kbd> → *Filters*.
 - Right click a message to copy it, reply to its player or remove it for yourself.
 - Settings with search, preview and undo. English and German.
 
+### Hotkeys
+
+Assign them in the controls of the game, they are empty at first. <kbd>F1</kbd> hides the chat together with the HUD.
+
+- Open the chat with your last message, or while you **keep moving**.
+- Next, previous or next **unread** tab, without opening the chat.
+- Keep the chat visible, switch to your next favorite profile, open the settings.
+
 ### Setups from servers
 
 | | |
@@ -63,50 +73,30 @@ You find them in the chat below <kbd>⋮</kbd> → *Filters*.
 | ![A server suggests a setup](docs/images/server-setup.webp) | ![The chat in the look of the server](docs/images/server-look.webp) |
 
 A server can suggest tabs, filters, settings and its own colors, with a different setup for every group of players. You see
-what it contains before you accept it, and it only counts on that server. Updates arrive automatically or after asking you.
+what it contains before you accept it. Updates arrive automatically or after asking you.
+
+An accepted setup is a **profile** with its own settings, filters, tabs and windows. You can create more of them, and every
+server remembers which one you use there.
 
 ## Try it out
 
-You need [JDK 25](https://adoptium.net) and `git`. The scripts are for macOS and Linux; on Windows use them in WSL or Git
-Bash.
-
-**The mod alone.** Builds everything and starts the game. The first start takes a few minutes.
+You need [JDK 25](https://adoptium.net) and `git`, on Windows also WSL or Git Bash. Build owo-lib once, this takes a few
+minutes. Then start the game with the mod:
 
 ```bash
-scripts/client.sh
+scripts/install-owo.sh
 ```
-
-**With a server.** Start a Paper server with the plugin in one terminal. It downloads Paper once, only this computer can
-join, and you have to agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA):
 
 ```bash
-EULA=true scripts/server.sh
+./gradlew :app-fabric:runClient
 ```
 
-As soon as it says `Done`, start the game in another terminal:
+**In your own game.** `./gradlew build` creates `app-fabric/build/libs/advancedchat-next-<version>.jar`. Put it into the
+`mods` folder of an installation with Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api). owo-lib is
+included.
 
-```bash
-scripts/client.sh localhost
-```
-
-The server suggests the *Recommended chat setup*. To see that the team gets another one, type this into the terminal of
-the server:
-
-```text
-op Dev
-acs refresh Dev
-```
-
-The setups are in `run/server/plugins/AdvancedChatNext`. Change something, for example a color in `config.yml`, and type
-`acs reload`: once you use the setup, your chat changes right away. More in [docs/server.md](docs/server.md).
-
-**In your own game.** Build it, then put `app-fabric/build/libs/advancedchat-next-<version>.jar` into the `mods` folder of
-an installation with Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api). owo-lib is included. The plugin
-for your server is `paper/build/libs/advancedchat-next-paper-<version>.jar`.
-
-```bash
-scripts/install-owo.sh && ./gradlew build
-```
+**On your server.** The plugin for a server is in `paper/build/libs`, the one for a network with a Velocity proxy in
+`velocity/build/libs`. How to set them up is described in [docs/server.md](docs/server.md).
 
 ## Supported Minecraft versions
 
@@ -133,7 +123,9 @@ Minecraft and its libraries change with every version. Only the adapters know th
 | [`platform-mc-26.3`](platform-mc-26.3) | Adapter for Minecraft 26.3 | Minecraft |
 | [`ui-owo`](ui-owo) | Adapter that turns described screens into real ones | Minecraft, owo-lib |
 | [`app-fabric`](app-fabric) | Connects everything to the mod, tests in the real game | everything |
-| [`paper`](paper) | Plugin for servers | Paper |
+| [`server`](server) | What the plugins share: files, who gets what, commands | `core` |
+| [`paper`](paper) | Plugin for a server without a proxy | Paper |
+| [`velocity`](velocity) | Plugin for a network | Velocity |
 
 ## Project
 

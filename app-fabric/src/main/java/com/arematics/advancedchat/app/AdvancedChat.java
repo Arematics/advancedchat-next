@@ -3,7 +3,6 @@ package com.arematics.advancedchat.app;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.InstantSource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -25,11 +24,9 @@ import com.arematics.advancedchat.core.MessagePipeline;
 import com.arematics.advancedchat.core.SenderFinder;
 import com.arematics.advancedchat.core.config.Layer;
 import com.arematics.advancedchat.core.config.Settings;
-import com.arematics.advancedchat.core.config.SettingsFile;
 import com.arematics.advancedchat.core.config.SettingsLink;
 import com.arematics.advancedchat.core.config.SettingsScreen;
 import com.arematics.advancedchat.core.filter.ChatFilter;
-import com.arematics.advancedchat.core.filter.FilterFile;
 import com.arematics.advancedchat.core.filter.FilterScreens;
 import com.arematics.advancedchat.core.filter.Filters;
 import com.arematics.advancedchat.core.input.Calculator;
@@ -43,19 +40,21 @@ import com.arematics.advancedchat.core.layout.ChatLayout;
 import com.arematics.advancedchat.core.layout.ChatTab;
 import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.LayoutActions;
-import com.arematics.advancedchat.core.layout.LayoutFile;
 import com.arematics.advancedchat.core.layout.LayoutFilterTabs;
 import com.arematics.advancedchat.core.layout.TabEditor;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import com.arematics.advancedchat.core.menu.MessageActions;
-import com.arematics.advancedchat.core.server.ConfigScreen;
-import com.arematics.advancedchat.core.server.KnownServer;
+import com.arematics.advancedchat.core.profile.ConfigScreen;
+import com.arematics.advancedchat.core.profile.Profile;
+import com.arematics.advancedchat.core.profile.ProfileData;
+import com.arematics.advancedchat.core.profile.ProfileFiles;
+import com.arematics.advancedchat.core.profile.ProfilePage;
+import com.arematics.advancedchat.core.profile.Profiles;
+import com.arematics.advancedchat.core.profile.ServerSource;
 import com.arematics.advancedchat.core.server.ServerConfig;
-import com.arematics.advancedchat.core.server.ServerConfigs;
 import com.arematics.advancedchat.core.server.ServerLink;
-import com.arematics.advancedchat.core.server.ServerProfile;
-import com.arematics.advancedchat.core.server.ServerProfileFile;
 import com.arematics.advancedchat.platform.ChatHook;
+import com.arematics.advancedchat.platform.ChatOpener;
 import com.arematics.advancedchat.platform.ChatOverlay;
 import com.arematics.advancedchat.platform.FontMeasurer;
 import com.arematics.advancedchat.platform.GuiCanvas;
@@ -71,6 +70,7 @@ import com.arematics.advancedchat.ui.OwoUiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.Connection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -84,12 +84,10 @@ public class AdvancedChat {
 
     private final TextConverter converter = new TextConverter();
     private final Settings settings = new Settings();
-    private final SettingsFile settingsFile;
+    private final ProfileFiles profileFiles;
     private final Logger logger;
     private final MessageHistory history;
-    private final LayoutFile layoutFile;
     private final ChatLayout layout;
-    private final FilterFile filterFile;
     private final ShortcodeFile shortcodeFile;
     private final Shortcodes shortcodes;
     private final InputAssistant input;
@@ -105,24 +103,25 @@ public class AdvancedChat {
     private final UiScreens screens;
     private final Minecraft minecraft;
     private final Notifier notifier;
-    private final ServerProfileFile serverFile;
-    private final ServerConfigs serverConfigs;
+    private final Profiles profiles;
     private final ServerLink serverLink;
-    private Layout ownLayout;
+    private final ChatOpener opener;
+    private @Nullable Connection connection;
     private UiTheme theme = UiTheme.DEFAULT;
-    private @Nullable ServerProfile usedProfile;
     private Runnable settingsRefresh = () -> { };
     private Runnable tabEditorRefresh = () -> { };
 
     public AdvancedChat(@NotNull Minecraft minecraft, @NotNull Logger logger, @NotNull Path folder) {
         this.minecraft = minecraft;
+        this.opener = new ChatOpener(minecraft);
         this.logger = logger;
-        this.settingsFile = new SettingsFile(folder.resolve("settings.json"));
-        this.layoutFile = new LayoutFile(folder.resolve("layout.json"));
-        this.filterFile = new FilterFile(folder.resolve("filters.json"));
+        this.profileFiles = new ProfileFiles(
+                folder, (name, exception) -> logger.error("Could not read or save {}.json", name, exception)
+        );
+        this.profiles = new Profiles(profileFiles.read(), new ProfileListener());
+        Profile profile = profiles.active();
+        loadSettings(profile);
         this.shortcodeFile = new ShortcodeFile(folder.resolve("shortcodes.json"));
-        this.serverFile = new ServerProfileFile(folder.resolve("servers.json"));
-        loadSettings();
 
         this.pipeline = new MessagePipeline((id, exception) -> logger.error("Processor {} failed", id, exception));
         this.actions = new MinecraftActions(minecraft);
@@ -135,10 +134,9 @@ public class AdvancedChat {
                 settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE)
         );
         this.notifier = new MinecraftNotifier(minecraft, converter);
-        this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
-        this.ownLayout = loadLayout();
+        this.filters = new Filters(profile.filters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
         this.layout = new ChatLayout(
-                history, measurer, InstantSource.system(), ChatStyle.of(settings), ownLayout, new Actions()
+                history, measurer, InstantSource.system(), ChatStyle.of(settings), profile.layout(), new Actions()
         );
         Players players = new MinecraftPlayers(minecraft);
         this.senderFinder = new SenderFinder(players);
@@ -165,9 +163,8 @@ public class AdvancedChat {
         input.register("mentions", () -> settings.get(ChatSettings.MENTIONS), new Mentions(players));
         input.register("calculator", () -> settings.get(ChatSettings.CALCULATOR), new Calculator());
 
-        this.serverConfigs = new ServerConfigs(loadServers(), () -> ownLayout, new ServerListener());
         this.serverLink = new ServerLink(
-                serverConfigs, InstantSource.system(),
+                profiles, InstantSource.system(),
                 problem -> logger.warn("Ignored a message of the server: {}", problem)
         );
 
@@ -180,6 +177,7 @@ public class AdvancedChat {
                 overlay,
                 new InputAdapter(input, converter)
         );
+        useProfile(profile);
     }
 
     static @NotNull UiScreens createScreens(
@@ -197,23 +195,28 @@ public class AdvancedChat {
     }
 
     public void openSettings() {
-        List<SettingsLink> links = new ArrayList<>();
-        links.add(new SettingsLink("filters", null, this::openFilters));
-        links.add(new SettingsLink("shortcodes", "input", this::openShortcodes));
-        if (serverConfigs.latest() != null) links.add(new SettingsLink("server", null, this::openServerConfig));
+        List<SettingsLink> links = List.of(
+                new SettingsLink("filters", null, this::openFilters),
+                new SettingsLink("shortcodes", "input", this::openShortcodes)
+        );
         settingsRefresh = SettingsScreen.open(
-                screens, ChatSettings.PAGES, links, settings, I18n::get, measurer, this::applySettings
+                screens, new ProfilePage(profiles, I18n::get, this::openServerConfig), ChatSettings.PAGES, links,
+                settings, I18n::get, measurer, this::applySettings
         );
     }
 
     public void openServerConfig() {
         // The settings may be open and have changes the screen asks about
         applySettings();
-        ConfigScreen.open(screens, serverConfigs, I18n::get, settings.get(ChatSettings.SERVER_THEME));
+        ConfigScreen.open(screens, profiles, I18n::get, settings.get(ChatSettings.SERVER_THEME));
     }
 
-    void joinServer() {
-        serverConfigs.join(serverAddress(minecraft));
+    /** Servers behind a proxy are one server: the connection stays, so changing between them means nothing here. */
+    void joinServer(Connection connection) {
+        if (connection == this.connection) return;
+
+        this.connection = connection;
+        profiles.join(serverAddress(minecraft));
     }
 
     void receiveFromServer(String message) {
@@ -222,23 +225,29 @@ public class AdvancedChat {
 
     void tick() {
         // The event for leaving comes from another thread, and the game drops waiting tasks while it disconnects
-        if (minecraft.level == null) serverConfigs.leave();
+        if (connection != null && !connection.isConnected()) {
+            connection = null;
+            profiles.leave();
+        }
 
-        boolean screenFree = minecraft.player != null && minecraft.gui.screen() == null;
-        if (screenFree && serverConfigs.takeQuestion()) openServerConfig();
+        if (isPlaying() && profiles.takeQuestion()) openServerConfig();
     }
 
-    private Map<String, KnownServer> loadServers() {
-        try {
-            return serverFile.read();
-        } catch (IOException exception) {
-            logger.error("Could not read what is known about servers, asking again", exception);
-            return Map.of();
-        }
+    /** @return whether the player is in a world without any screen */
+    boolean isPlaying() {
+        return minecraft.player != null && minecraft.gui.screen() == null;
+    }
+
+    /** @return whether messages stay now */
+    boolean toggleAlwaysVisible() {
+        boolean visible = !settings.get(ChatSettings.ALWAYS_VISIBLE);
+        settings.choose(ChatSettings.ALWAYS_VISIBLE, Boolean.toString(visible));
+        applySettings();
+        return visible;
     }
 
     public void openFilters() {
-        filterScreens.open();
+        filterScreens.open(ProfilePage.nameOf(profiles.active(), I18n::get));
     }
 
     public void openShortcodes() {
@@ -261,31 +270,27 @@ public class AdvancedChat {
         }
     }
 
-    private void loadSettings() {
-        try {
-            settings.load(Layer.USER, settingsFile.read());
-        } catch (IOException exception) {
-            logger.error("Could not read the settings, using the defaults", exception);
-        }
+    private void useProfile(Profile profile) {
+        loadSettings(profile);
+        ServerSource server = profile.server();
+        filters.setServerFilters(server == null ? List.of() : server.config().filters());
+        filters.set(profile.filters());
+        layout.setLayout(profile.layout());
+        layout.refreshTabs();
+        useSettings();
+        settingsRefresh.run();
+    }
+
+    private void loadSettings(Profile profile) {
+        ServerSource server = profile.server();
+        settings.load(Layer.SERVER, server == null ? Map.of() : server.config().settings());
+        settings.load(Layer.USER, profile.settings());
     }
 
     private void saveFilters(List<ChatFilter> changed) {
         layout.refreshTabs();
         tabEditorRefresh.run();
-        try {
-            filterFile.write(changed);
-        } catch (IOException exception) {
-            logger.error("Could not save the filters", exception);
-        }
-    }
-
-    private List<ChatFilter> loadFilters() {
-        try {
-            return filterFile.read();
-        } catch (IOException exception) {
-            logger.error("Could not read the filters, starting without any", exception);
-            return List.of();
-        }
+        profiles.setFilters(changed);
     }
 
     /** @return an empty text in single player */
@@ -294,29 +299,13 @@ public class AdvancedChat {
         return server == null ? "" : server.ip;
     }
 
-    private Layout loadLayout() {
-        try {
-            Layout stored = layoutFile.read();
-            if (stored != null) return stored;
-        } catch (IOException exception) {
-            logger.error("Could not read tabs and windows, starting with a single one", exception);
-        }
-        return Layout.of(ChatTab.create(""));
-    }
-
     private void applySettings() {
         useSettings();
-        serverConfigs.setChanges(settings.values(Layer.USER_ON_SERVER));
-        try {
-            settingsFile.write(settings.values(Layer.USER));
-        } catch (IOException exception) {
-            logger.error("Could not save the settings", exception);
-        }
+        profiles.setSettings(settings.values(Layer.USER));
     }
 
     private void useSettings() {
-        boolean themed = usedProfile != null && settings.get(ChatSettings.SERVER_THEME);
-        theme = themed ? usedProfile.look() : UiTheme.DEFAULT;
+        theme = settings.get(ChatSettings.SERVER_THEME) ? profiles.active().look() : UiTheme.DEFAULT;
         layout.setTheme(theme);
         history.configure(settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE));
         layout.setStyle(ChatStyle.of(settings));
@@ -325,6 +314,14 @@ public class AdvancedChat {
 
     private void configureSenderFinder() {
         senderFinder.configure(settings.get(ChatSettings.FIND_SENDER), settings.get(ChatSettings.SENDER_PATTERN));
+    }
+
+    @NotNull ChatOpener opener() {
+        return opener;
+    }
+
+    @NotNull Notifier notifier() {
+        return notifier;
     }
 
     public @NotNull Shortcodes shortcodes() {
@@ -347,8 +344,8 @@ public class AdvancedChat {
         return settings;
     }
 
-    public @NotNull ServerConfigs serverConfigs() {
-        return serverConfigs;
+    public @NotNull Profiles profiles() {
+        return profiles;
     }
 
     public @NotNull Textures textures() {
@@ -383,28 +380,16 @@ public class AdvancedChat {
         return screens;
     }
 
-    private class ServerListener implements ServerConfigs.Listener {
+    private class ProfileListener implements Profiles.Listener {
 
         @Override
-        public void use(@Nullable ServerProfile profile) {
-            usedProfile = profile;
-            settings.load(Layer.SERVER, profile == null ? Map.of() : profile.config().settings());
-            settings.load(Layer.USER_ON_SERVER, profile == null ? Map.of() : profile.changes());
-            filters.setServerFilters(profile == null ? List.of() : profile.config().filters());
-            layout.setLayout(profile == null || profile.layout() == null ? ownLayout : profile.layout());
-            layout.refreshTabs();
-            settings.forgetChanges();
-            settingsRefresh.run();
-            useSettings();
+        public void use(@NotNull Profile profile) {
+            useProfile(profile);
         }
 
         @Override
-        public void save(@NotNull Map<String, KnownServer> servers) {
-            try {
-                serverFile.write(servers);
-            } catch (IOException exception) {
-                logger.error("Could not save the decisions about servers", exception);
-            }
+        public void save(@NotNull ProfileData data) {
+            profileFiles.write(data);
         }
 
         @Override
@@ -427,26 +412,14 @@ public class AdvancedChat {
 
         @Override
         public void save(@NotNull Layout changed) {
-            if (serverConfigs.setLayout(changed)) return;
-
-            ownLayout = changed;
-            try {
-                layoutFile.write(changed);
-            } catch (IOException exception) {
-                logger.error("Could not save tabs and windows", exception);
-            }
+            profiles.setLayout(changed);
         }
 
         @Override
         public void edit(@NotNull String tab) {
             tabEditorRefresh = TabEditor.open(
-                    screens, layout, history, filters, filterScreens::open, I18n::get, measurer, tab
+                    screens, layout, history, filters, AdvancedChat.this::openFilters, I18n::get, measurer, tab
             );
-        }
-
-        @Override
-        public void openFilters() {
-            filterScreens.open();
         }
 
         @Override

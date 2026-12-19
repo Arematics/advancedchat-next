@@ -10,7 +10,8 @@ Everything the mod decides. Plain Java that only knows [`api`](../api), so all o
 | `config` | Settings with layers and their screen | `Settings`, `Layer` |
 | `input` | Shortcodes, calculator, mentions | `InputAssistant` |
 | `menu` | What can be done with one message | `MessageActions` |
-| `server` | Setups suggested by servers | `ServerLink`, `ServerConfigs`, `ConfigReader` |
+| `profile` | Profiles and which one is used | `Profiles`, `ProfilePage`, `ProfileFiles` |
+| `server` | Setups suggested by servers | `ServerLink`, `ServerConfig`, `ConfigReader` |
 
 A message travels from `MessageIntake` through `MessagePipeline` (sender, filters) into `MessageHistory`. Every tab listens
 to the history and shows what its `TabFilter` accepts.

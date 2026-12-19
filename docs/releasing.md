@@ -1,11 +1,12 @@
 # Releasing
 
-A release is a git tag. GitHub Actions builds it and publishes the mod and the plugin with the text of the changelog.
+A release is a git tag. GitHub Actions builds it and publishes the mod and the plugins with the text of the changelog.
 
 1. Look at the [supported versions](../README.md#supported-minecraft-versions) and remove those that are over.
 2. For **each** of them, run the tests in the real game, they do not run on GitHub: `runReleaseJarTest` with OpenGL and
-   Vulkan, with `-Pmods=old`, with a folder of common mods (`-Pmods=<folder>`), and `scripts/paper-test.sh`. See
-   [app-fabric](../app-fabric/README.md#tests-in-the-real-game).
+   Vulkan, with `-Pmods=old` and with a folder of common mods (`-Pmods=<folder>`). See
+   [app-fabric](../app-fabric/README.md#tests-in-the-real-game). Also join a real Paper server and a Velocity network with
+   the plugins.
 3. Set `mod_version` in `gradle.properties`.
 4. Rename `## Unreleased` in `CHANGELOG.md` to `## <version>` and add a new empty one above.
 5. Commit and push, then:

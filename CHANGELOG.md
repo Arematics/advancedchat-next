@@ -4,6 +4,34 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+### Added
+
+- Servers can suggest windows for their tabs
+- Profiles: each has its own settings, filters, tabs and windows. Choose one at the top of the settings, every server
+  remembers which one you use there. The + next to the list adds one, and a star keeps your favorites on top
+- A plugin for Velocity. A network is one server for the mod: one setup for all servers, and nothing happens when you
+  change between them
+- A profile can be reset: one from a server to what the server suggests, all others to the defaults
+- Hotkeys: open the chat with your last message or while you keep moving, switch tabs, jump to unread messages, keep the
+  chat visible and switch between favorite profiles. Assign them in the controls of the game
+- Tabs can be pinned: they stay in front and cannot be moved or deleted by accident
+- A setting that keeps messages visible while the chat is closed
+
+### Changed
+
+- The text size is set for every tab and no longer for the whole window
+- Clearer menus: a right click on a tab only changes that tab, ⋮ only the window. Filters are in the settings
+- Player heads are off at first, turn them on in *Look*. They are shown after the time
+- The setup of a server becomes a profile of its own and no longer mixes with your tabs and filters. Servers ask once more
+  if you have used their setup before
+- The logo of a server is only shown in the settings and other screens, no longer in the tab bars
+- Lists to choose from scroll if they have more than five entries
+
+### Fixed
+
+- The time stands next to the text if a server puts empty lines around a message
+- The logo in the settings changes together with the profile, and it is sharp
+
 ## 0.1.0-beta.1
 
 First beta, for Minecraft 26.3.

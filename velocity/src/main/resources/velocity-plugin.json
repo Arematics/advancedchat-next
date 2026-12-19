@@ -1,0 +1,9 @@
+{
+  "id": "advancedchat-next",
+  "name": "AdvancedChat Next",
+  "version": "${version}",
+  "description": "Suggests chat setups with the look of the network to players with the mod",
+  "url": "https://github.com/Arematics/advancedchat-next",
+  "authors": ["Arematics"],
+  "main": "com.arematics.advancedchat.velocity.AdvancedChatPlugin"
+}

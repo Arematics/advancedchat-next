@@ -42,7 +42,7 @@ public class AdvancedChatClient implements ClientModInitializer {
             chat = started;
         });
         ClientPlayConnectionEvents.JOIN.register((listener, sender, minecraft) -> {
-            if (chat != null) chat.joinServer();
+            if (chat != null) chat.joinServer(listener.getConnection());
         });
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             if (chat != null) chat.tick();
@@ -50,6 +50,7 @@ public class AdvancedChatClient implements ClientModInitializer {
         });
 
         // Key mappings have to be registered before the client has started
+        new Hotkeys(() -> chat, this::openSettings).register();
         new SettingsAccess(this::openSettings).register();
         new ChatMouse(() -> chat).register();
     }

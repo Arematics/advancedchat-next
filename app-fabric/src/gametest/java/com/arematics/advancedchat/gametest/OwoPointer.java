@@ -2,6 +2,7 @@ package com.arematics.advancedchat.gametest;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.function.Supplier;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.DropdownComponent;
@@ -30,7 +31,12 @@ class OwoPointer {
     }
 
     void waitForNo(String id) {
-        context.waitFor(mc -> find(id) == null);
+        try {
+            context.waitFor(mc -> find(id) == null);
+        } catch (AssertionError error) {
+            context.takeScreenshot("failed");
+            throw error;
+        }
         context.waitTick();
     }
 
@@ -45,39 +51,51 @@ class OwoPointer {
     }
 
     void chooseLastOption(String id) {
-        click(id);
-        context.waitFor(mc -> dropdown() != null);
-        context.takeScreenshot("ui-choice-" + id);
-        clickAt(context.computeOnClient(mc -> point(options().getLast(), 0.5, 0.5)));
-        context.waitFor(mc -> dropdown() == null);
+        choose(id, () -> options().getLast());
     }
 
     /** @param position of the option, starting with 0 */
     void choose(String id, int position) {
+        choose(id, () -> options().get(position));
+    }
+
+    /** Shows the options of a choice. */
+    void open(String id) {
         click(id);
         context.waitFor(mc -> dropdown() != null);
-        context.takeScreenshot("ui-choice-" + id);
-        clickAt(context.computeOnClient(mc -> point(options().get(position), 0.5, 0.5)));
+        context.waitTick();
+    }
+
+    private void choose(String id, Supplier<UIComponent> option) {
+        open(id);
+        context.takeScreenshot("ui-choice-" + id.replace(':', '-'));
+        if (context.computeOnClient(mc -> listAround(option.get())) != null) scrollTo(option);
+        clickAt(context.computeOnClient(mc -> point(option.get(), 0.5, 0.5)));
         context.waitFor(mc -> dropdown() == null);
     }
 
     /** Turns the mouse wheel until the element is completely visible. */
     void scrollTo(String id) {
+        scrollTo(() -> find(id));
+    }
+
+    private void scrollTo(Supplier<UIComponent> element) {
         for (int turn = 0; turn < MAX_TURNS; turn++) {
-            int direction = context.computeOnClient(mc -> directionTo(id));
+            int direction = context.computeOnClient(mc -> directionTo(element.get()));
             if (direction == 0) {
                 // A click while the list still glides would miss
-                context.waitFor(mc -> Math.abs(remainingWay(listAround(id))) < 1);
+                context.waitFor(mc -> Math.abs(remainingWay(listAround(element.get()))) < 1);
                 context.waitTick();
                 return;
             }
 
-            int[] list = context.computeOnClient(mc -> point(listAround(id), 0.01, 0.5));
+            int[] list = context.computeOnClient(mc -> point(listAround(element.get()), 0.01, 0.5));
             moveTo(list);
             context.getInput().scroll(direction);
             context.waitTick();
         }
-        throw new AssertionError("Cannot scroll to " + id);
+        context.takeScreenshot("failed");
+        throw new AssertionError("Cannot scroll to the element");
     }
 
     void moveTo(String id) {
@@ -108,9 +126,8 @@ class OwoPointer {
     }
 
     /** @return where to turn the wheel, or 0 if the element is visible once the list stands still */
-    private int directionTo(String id) {
-        UIComponent element = find(id);
-        ScrollContainer<?> list = listAround(id);
+    private int directionTo(UIComponent element) {
+        ScrollContainer<?> list = listAround(element);
         double y = element.y() - remainingWay(list);
         if (y < list.y()) return 1;
         return y + element.height() > list.y() + list.height() ? -1 : 0;
@@ -131,9 +148,10 @@ class OwoPointer {
         }
     }
 
-    private ScrollContainer<?> listAround(String id) {
-        UIComponent ancestor = find(id);
-        while (!(ancestor instanceof ScrollContainer<?>)) ancestor = ancestor.parent();
+    /** @return null if it is in none */
+    private ScrollContainer<?> listAround(UIComponent element) {
+        UIComponent ancestor = element;
+        while (ancestor != null && !(ancestor instanceof ScrollContainer<?>)) ancestor = ancestor.parent();
         return (ScrollContainer<?>) ancestor;
     }
 
@@ -145,7 +163,10 @@ class OwoPointer {
     }
 
     private List<UIComponent> options() {
-        return ((ParentUIComponent) dropdown().children().getFirst()).children();
+        List<UIComponent> entries = ((ParentUIComponent) dropdown().children().getFirst()).children();
+        // Long ones scroll
+        if (!(entries.getFirst() instanceof ScrollContainer<?> list)) return entries;
+        return ((ParentUIComponent) list.children().getFirst()).children();
     }
 
     private ParentUIComponent root() {

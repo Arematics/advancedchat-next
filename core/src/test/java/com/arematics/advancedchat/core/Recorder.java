@@ -13,12 +13,14 @@ import com.arematics.advancedchat.api.ui.Picture;
 /** Remembers what is drawn instead of drawing it. */
 public class Recorder implements Canvas {
 
+    private final List<Double> scales = new ArrayList<>();
     private final List<String> texts = new ArrayList<>();
     private final List<Integer> textAlpha = new ArrayList<>();
     private final List<Integer> textLeft = new ArrayList<>();
     private final List<Integer> fills = new ArrayList<>();
     private final List<Picture> pictures = new ArrayList<>();
     private final List<UUID> heads = new ArrayList<>();
+    private final List<Integer> headLeft = new ArrayList<>();
 
     @Override
     public void fill(int x, int y, int width, int height, int argb) {
@@ -49,6 +51,7 @@ public class Recorder implements Canvas {
     @Override
     public void head(UUID player, int x, int y, int size, float opacity) {
         heads.add(player);
+        headLeft.add(x);
     }
 
     @Override
@@ -63,7 +66,12 @@ public class Recorder implements Canvas {
 
     @Override
     public void layer(double x, double y, double scale, boolean pointed, Consumer<Canvas> drawing) {
+        scales.add(scale);
         drawing.accept(this);
+    }
+
+    public List<Double> scales() {
+        return scales;
     }
 
     public List<String> texts() {
@@ -84,6 +92,10 @@ public class Recorder implements Canvas {
 
     public List<UUID> heads() {
         return heads;
+    }
+
+    public List<Integer> headLeft() {
+        return headLeft;
     }
 
     public List<Integer> fills() {

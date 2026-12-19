@@ -27,7 +27,7 @@ public record ServerTheme(
         create(accent, background, border, logo);
     }
 
-    boolean hasColors() {
+    public boolean hasColors() {
         return accent != null || background != null || border != null;
     }
 

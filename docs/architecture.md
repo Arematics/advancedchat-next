@@ -43,13 +43,14 @@ hand is repaired the same way. It is stored in `config/advancedchat-next/layout.
 - Positions are shares of the free room, so a window at an edge stays there when the size of the game changes.
 - Smaller windows are always in front. Otherwise a large one could hide them without a way to get them back.
 - Only the window under the mouse reacts, so covered text cannot be clicked.
-- Everything dragging can do is also in the menu of the window, because nobody finds dragging by accident. `FreePlace`
+- Everything dragging can do is also in the menu of the tab, because nobody finds dragging by accident. `FreePlace`
   looks for room for windows opened that way.
 - Hidden tabs do not wrap lines. They only count unread messages until they are shown.
 
 ## The menus are part of the chat
 
-A right click on a message opens a `ChatMenu`, as do the buttons of a window and a right click on a tab (`TabMenu`). It is drawn by `ChatLayout` and is not a screen, so the typed text stays.
+A right click on a message opens a `ChatMenu`, as do the buttons of a window and a right click on a tab (`TabMenu`). The one of a
+tab only changes that tab, the one behind ⋮ the window. It is drawn by `ChatLayout` and is not a screen, so the typed text stays.
 `MessageActions` decides what it offers. While it is open nothing below it reacts to the mouse.
 
 - It writes into the input through `ChatDisplay.startInput`, because the input belongs to vanilla.
@@ -111,9 +112,8 @@ for players known only by name.
 
 ## Settings have layers
 
-Values come from the default, the player, the setup of the current server or the changes of the player to that setup; later
-ones win. `Settings.choose` finds the right layer: a setting the server has a say in only changes for this server. The layer
-of the player is stored in `config/advancedchat-next/settings.json`.
+Values come from the default, the server the profile comes from, or the player; later ones win. Only those of the player are
+stored in the profile.
 
 - Values are stored as text. Invalid ones are ignored, unknown keys are kept for extensions that are missing right now.
 - A damaged file is copied to `settings.json.broken` before defaults are used.
@@ -121,20 +121,33 @@ of the player is stored in `config/advancedchat-next/settings.json`.
   needs `advancedchat.page.<id>`. The screen builds itself from that.
 - Screens change through `UiView.replace`. Only the named slot is rebuilt, so focus and scrolling stay.
 
+## Profiles are complete
+
+A `Profile` has settings, layout and filters, and shares nothing with the others. `Profiles` decides which one is used: what
+the player has chosen on this server, otherwise the one of the server, otherwise the first one.
+
+- The first one always exists. It is stored in `settings.json`, `layout.json` and `filters.json`, all others and the choices
+  for the servers in `profiles.json`. `ProfileFiles` only writes what is different.
+- Changes always go into the profile that is used. There is no way to change another one, so the chat shows every change.
+
 ## A server suggests, the player decides
 
-`ServerLink` understands the messages of a server and `ServerConfigs` keeps the decisions of the player, for every address
-and setup, in `config/advancedchat-next/servers.json`. See [server.md](server.md) for how it works for players and servers.
+`ServerLink` understands the messages of a server. `Profiles` makes a profile out of a setup when the player accepts it, and
+remembers for every address what was declined. See [server.md](server.md) for how it works for players and servers.
 
 - Nothing of a setup is used before the player has agreed, and only what was shown. Auto update is the exception the
   player can turn off.
 - The accepted setup is stored, so the chat looks right from the first moment after joining.
-- Tabs of a server live in a copy of the layout that belongs to this server. Ids start with `server:`.
+- Ids of tabs from a server start with `server:`, so an update finds them in the layout of the profile.
 - A logo from a server is only unpacked after the player has allowed exactly this picture. Nothing is loaded from URLs.
 - Nothing from a server is trusted. `ConfigReader` only knows harmless parts and limits their size and number;
   `Picture` checks the size before anything is unpacked. The mod sends nothing to the server.
 - The question always shows the address, which the server cannot choose.
-- The plugin uses the same reader, so mistakes are found when a file is loaded.
+- The plugins use the same reader, so mistakes are found when a file is loaded. Everything that is not Bukkit or Velocity
+  is in `server`.
+- A network is one server. The connection to a proxy stays when the player changes the server behind it, so
+  `AdvancedChat.joinServer` only counts new connections. The plugin on the proxy sends a setup once for each connection and
+  drops what servers behind it send.
 
 ## Licensing rules
 

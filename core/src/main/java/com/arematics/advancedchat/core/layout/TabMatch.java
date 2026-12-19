@@ -4,12 +4,12 @@ package com.arematics.advancedchat.core.layout;
 public enum TabMatch {
 
     ALL(false),
+    /** What the chosen filters find, also if they are only there for that. */
+    FILTER(false),
     PLAYERS(false),
     SERVER(false),
     CONTAINS(true),
-    REGEX(true),
-    /** What the chosen filters find, also if they are only there for that. */
-    FILTER(false);
+    REGEX(true);
 
     private final boolean needsText;
 

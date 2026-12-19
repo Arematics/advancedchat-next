@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.Canvas;
@@ -125,7 +126,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     public void detach(@NotNull String tab) {
         if (frame == null) return;
 
-        List<Bounds> windows = layout.windows().stream().map(window -> WindowView.of(window, frame).bounds()).toList();
+        List<Bounds> windows = layout.windows().stream().map(window -> viewOf(window).bounds()).toList();
         Bounds source = windows.get(layout.windowOf(tab));
         int bottom = frame.screenHeight() - Placement.BOTTOM_MARGIN;
         int width = Math.min(source.width(), NEW_WIDTH);
@@ -136,6 +137,38 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         );
         setLayout(layout.detach(tab, Placement.of(place, frame.screenWidth(), frame.screenHeight())));
         select(tab);
+    }
+
+    /**
+     * Shows the next or previous tab of the window the player has used last, or of the first one that has several.
+     *
+     * @return its name, or null if every window has only one tab
+     */
+    public @Nullable String showNeighbor(int step) {
+        WindowState window = Stream.concat(Stream.of(currentWindow()), layout.windows().stream())
+                .filter(candidate -> candidate.tabs().size() > 1)
+                .findFirst().orElse(null);
+        if (window == null) return null;
+
+        List<String> tabs = window.tabs();
+        return show(tabs.get(Math.floorMod(tabs.indexOf(window.active()) + step, tabs.size())));
+    }
+
+    /** @return name of the tab that is shown now, or null if there is nothing unread */
+    public @Nullable String showNextUnread() {
+        List<String> tabs = layout.windows().stream().flatMap(window -> window.tabs().stream()).toList();
+        int start = tabs.indexOf(current) + 1;
+        return IntStream.range(0, tabs.size())
+                .mapToObj(index -> tabs.get((start + index) % tabs.size()))
+                .filter(tab -> views.get(tab).unread() > 0)
+                .findFirst().map(this::show).orElse(null);
+    }
+
+    /** For a closed chat, where old messages would stay invisible. */
+    private String show(String tab) {
+        select(tab);
+        views.get(tab).content().reveal();
+        return nameOf(tab);
     }
 
     void joinFirstWindow(@NotNull String tab) {
@@ -165,7 +198,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         List<Bounds> behind = new ArrayList<>();
         for (int index : backToFront()) {
             WindowState window = layout.windows().get(index);
-            WindowView view = WindowView.of(window, frame);
+            WindowView view = viewOf(window);
             ChatWindow content = views.get(window.active()).content();
             double left = view.bounds().x() + WindowView.INDENT * view.scale();
             ChatArea area = focused ? view.area().withBackgroundOpacity(0) : view.area();
@@ -265,7 +298,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         if (index < 0) return false;
 
         WindowState window = layout.windows().get(index);
-        WindowView view = WindowView.of(window, frame);
+        WindowView view = viewOf(window);
         TabBar bar = bar(window, view);
         if (!bar.contains(x, y)) {
             ChatWindow content = views.get(window.active()).content();
@@ -279,7 +312,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         }
         String tab = bar.tabAt(x, y);
         if (!primary || bar.isMenu(x, y)) {
-            openMenu(tabMenu.ofTab(tab == null ? window.active() : tab), x, y);
+            openMenu(tab == null ? tabMenu.ofWindow(window.active()) : tabMenu.ofTab(tab), x, y);
             return true;
         }
         int arrow = bar.arrowAt(x, y);
@@ -382,12 +415,14 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     private void pressBar(TabBar bar, WindowState window, @Nullable String tab, int x, int y) {
         select(tab == null ? window.active() : tab);
-        if (currentWindow().locked()) return;
+        boolean locked = currentWindow().locked();
+        boolean movesWindow = tab == null || currentWindow().tabs().size() == 1;
+        if (movesWindow && locked || tab != null && isPinned(tab)) return;
 
-        Bounds bounds = WindowView.of(currentWindow(), frame).bounds();
+        Bounds bounds = viewOf(currentWindow()).bounds();
         List<Bounds> others = layout.windows().stream()
                 .filter(other -> !other.tabs().contains(current))
-                .map(other -> WindowView.of(other, frame).bounds())
+                .map(other -> viewOf(other).bounds())
                 .toList();
         if (tab != null) {
             drag = LayoutDrag.ofTab(tab, nameOf(tab), bounds, x, y);
@@ -405,7 +440,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         if (frame == null) return;
 
         WindowState window = currentWindow();
-        TabBar bar = bar(window, WindowView.of(window, frame));
+        TabBar bar = bar(window, viewOf(window));
         if (bar.isScrollable()) {
             setBarStart(window, bar.startShowing(tab));
         } else {
@@ -443,12 +478,12 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         if (index < 0) return null;
 
         WindowState window = layout.windows().get(index);
-        TabBar bar = bar(window, WindowView.of(window, frame));
+        TabBar bar = bar(window, viewOf(window));
         return bar.contains(x, y) ? bar : null;
     }
 
     private Bounds dropPlace(int x, int y) {
-        Bounds source = WindowView.of(currentWindow(), frame).bounds();
+        Bounds source = viewOf(currentWindow()).bounds();
         boolean moved = currentWindow().tabs().size() == 1;
         return new Bounds(
                 x - TabBar.HEIGHT, y - TabBar.HEIGHT / 2,
@@ -473,6 +508,10 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         return actions.nameOf(Objects.requireNonNull(layout.tab(tab)));
     }
 
+    private boolean isPinned(String tab) {
+        return Objects.requireNonNull(layout.tab(tab)).pinned();
+    }
+
     private int windowOfCurrent() {
         return layout.windowOf(current);
     }
@@ -484,7 +523,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     /** @return index of the front window at the point, or -1 */
     private int windowAt(int x, int y) {
         for (int index : backToFront().reversed()) {
-            if (WindowView.of(layout.windows().get(index), frame).bounds().contains(x, y)) return index;
+            if (viewOf(layout.windows().get(index)).bounds().contains(x, y)) return index;
         }
         return -1;
     }
@@ -494,13 +533,13 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         List<WindowState> windows = layout.windows();
         return IntStream.range(0, windows.size()).boxed()
                 .sorted(Comparator.comparingInt((Integer index) ->
-                        WindowView.of(windows.get(index), frame).bounds().area()).reversed())
+                        viewOf(windows.get(index)).bounds().area()).reversed())
                 .toList();
     }
 
     private TabBar bar(WindowState window, WindowView view) {
         List<TabBar.Label> labels = window.tabs().stream().map(id -> new TabBar.Label(
-                id, nameOf(id), views.get(id).unread(), id.equals(window.active())
+                id, nameOf(id), views.get(id).unread(), id.equals(window.active()), isPinned(id)
         )).toList();
         int start = IntStream.range(0, window.tabs().size())
                 .filter(index -> barStarts.contains(window.tabs().get(index)))
@@ -537,6 +576,10 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     private void forEachView(Consumer<TabView> task) {
         new ArrayList<>(views.values()).forEach(task);
+    }
+
+    private WindowView viewOf(WindowState window) {
+        return WindowView.of(window, Objects.requireNonNull(layout.tab(window.active())).scale(), frame);
     }
 
 }

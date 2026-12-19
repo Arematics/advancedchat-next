@@ -39,8 +39,9 @@ public record FilterScreens(
 
     private static final int MAX_NAME = 24;
 
-    public void open() {
-        FilterListScreen.open(this, form().text("list.title"), filters.list(), true, this::apply);
+    /** @param scope where the filters count, shown in the title */
+    public void open(@NotNull String scope) {
+        FilterListScreen.open(this, form().text("list.title") + " · " + scope, filters.list(), true, this::apply);
     }
 
     /** Edits a new filter that finds this message. It is kept even if it changes nothing, a tab can still use it. */

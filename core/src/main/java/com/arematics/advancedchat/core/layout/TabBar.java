@@ -29,18 +29,15 @@ class TabBar {
     private static final int BUTTON_WIDTH = 12;
     private static final int ARROW_WIDTH = 9;
     private static final int ARROW_HEIGHT = 5;
+    private static final int PIN_ROOM = 7;
 
     /** Always left free, so a window full of tabs can still be moved. A single tab moves its window itself. */
     private static final int HANDLE_WIDTH = 10;
 
-    private static final int LOGO_HEIGHT = 12;
-    private static final int MAX_LOGO_WIDTH = 40;
-    private static final int MIN_WIDTH_FOR_LOGO = 100;
 
     private final Bounds bounds;
     private final boolean locked;
     private final UiTheme theme;
-    private final int logoWidth;
     private final List<Label> labels;
     private final List<Integer> widths = new ArrayList<>();
     /** Only the tabs that are visible. */
@@ -68,16 +65,15 @@ class TabBar {
         this.locked = locked;
         this.menuX = bounds.right() - (locked ? 1 : 2) * BUTTON_WIDTH;
 
-        boolean hasLogo = theme.logo() != null && window.width() >= MIN_WIDTH_FOR_LOGO;
-        this.logoWidth = hasLogo ? theme.logo().widthFor(LOGO_HEIGHT, MAX_LOGO_WIDTH) : 0;
         int start = bounds.x() + MARGIN;
         int handle = labels.size() == 1 ? 0 : HANDLE_WIDTH;
-        int room = menuX - logoWidth - handle - BUTTON_WIDTH - start;
+        int room = menuX - handle - BUTTON_WIDTH - start;
         List<Chip> chips = labels.stream().map(label -> Chip.ofCount(label.unread, measurer)).toList();
         for (int index = 0; index < labels.size(); index++) {
             Chip chip = chips.get(index);
             int name = measurer.width(labels.get(index).name, TextStyle.EMPTY);
-            widths.add(2 * PADDING + name + (chip == null ? 0 : chip.width()));
+            int pin = labels.get(index).pinned ? PIN_ROOM : 0;
+            widths.add(2 * PADDING + pin + name + (chip == null ? 0 : chip.width()));
         }
         this.scrollable = widths.stream().mapToInt(width -> width + GAP).sum() > room;
         this.tabsRoom = Math.max(1, scrollable ? room - 2 * ARROW_WIDTH : room);
@@ -112,9 +108,6 @@ class TabBar {
         canvas.fill(addX + 3, middle, 5, 1, Palette.MUTED_TEXT);
         canvas.fill(addX + 5, middle - 2, 1, 5, Palette.MUTED_TEXT);
 
-        if (logoWidth > 0) {
-            canvas.picture(theme.logo(), menuX - logoWidth, bounds.y() + MARGIN, logoWidth, LOGO_HEIGHT);
-        }
         drawPointed(canvas, menuX, isMenu(pointerX, pointerY));
         for (int dot = -1; dot <= 1; dot++) {
             canvas.fill(menuX + 5, middle + dot * 3, 1, 1, Palette.TEXT);
@@ -185,7 +178,7 @@ class TabBar {
 
     private int visibleBefore(int x, String dropped) {
         return (int) items.stream()
-                .filter(item -> !item.label.tab.equals(dropped) && item.x + item.width / 2 < x)
+                .filter(item -> !item.label.tab.equals(dropped) && (item.label.pinned || item.x + item.width / 2 < x))
                 .count();
     }
 
@@ -245,11 +238,20 @@ class TabBar {
 
         int textColor = label.active || pointed || label.unread > 0 ? Palette.TEXT : Palette.MUTED_TEXT;
         int chipWidth = item.chip == null ? 0 : item.chip.width();
-        int nameWidth = Math.max(0, item.width - PADDING - (chipWidth == 0 ? 2 : chipWidth + 1));
-        canvas.clipped(item.x + PADDING, top, nameWidth, TAB_HEIGHT, () ->
-                canvas.label(label.name, item.x + PADDING, bounds.y() + TEXT_TOP, textColor));
+        int left = item.x + PADDING + (label.pinned ? PIN_ROOM : 0);
+        if (label.pinned) drawPin(canvas, item.x + PADDING, textColor);
+        int nameWidth = Math.max(0, item.right() - left - (chipWidth == 0 ? 2 : chipWidth + 1));
+        canvas.clipped(left, top, nameWidth, TAB_HEIGHT, () ->
+                canvas.label(label.name, left, bounds.y() + TEXT_TOP, textColor));
         if (item.chip == null || chipWidth > item.width) return;
         item.chip.draw(canvas, item.right() - chipWidth - 1, top + 1, theme);
+    }
+
+    private void drawPin(Canvas canvas, int x, int color) {
+        int top = bounds.y() + TEXT_TOP;
+        canvas.fill(x + 1, top, 3, 3, color);
+        canvas.fill(x, top + 3, 5, 1, color);
+        canvas.fill(x + 2, top + 4, 1, 3, color);
     }
 
     private void drawPointed(Canvas canvas, int x, boolean pointed) {
@@ -263,7 +265,7 @@ class TabBar {
         canvas.fill(right - 1, top + 1, 1, 5, color);
     }
 
-    record Label(@NotNull String tab, @NotNull String name, int unread, boolean active) {
+    record Label(@NotNull String tab, @NotNull String name, int unread, boolean active, boolean pinned) {
 
     }
 

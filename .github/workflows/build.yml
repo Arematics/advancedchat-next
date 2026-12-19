@@ -42,7 +42,8 @@ jobs:
           version=$(sed -n 's/^mod_version=//p' gradle.properties)
           mkdir release
           cp "app-fabric/build/libs/advancedchat-next-$version.jar" \
-             "paper/build/libs/advancedchat-next-paper-$version.jar" release/
+             "paper/build/libs/advancedchat-next-paper-$version.jar" \
+             "velocity/build/libs/advancedchat-next-velocity-$version.jar" release/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jars

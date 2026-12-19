@@ -11,10 +11,8 @@ public interface LayoutActions {
 
     void save(@NotNull Layout layout);
 
-    /** Opens the editor of a tab and its window. */
+    /** Opens the editor of a tab. */
     void edit(@NotNull String tab);
-
-    void openFilters();
 
     void openSettings();
 

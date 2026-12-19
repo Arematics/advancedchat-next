@@ -20,9 +20,10 @@ record WindowView(@NotNull Bounds bounds, double bottom, double scale, @NotNull 
     /** Scaling back and forth must not cost a line. */
     private static final double TOLERANCE = 0.001;
 
-    static @NotNull WindowView of(@NotNull WindowState state, @NotNull ChatFrame frame) {
+    /** @param percent text size of the visible tab */
+    static @NotNull WindowView of(@NotNull WindowState state, int percent, @NotNull ChatFrame frame) {
         ChatArea vanilla = frame.area();
-        double scale = frame.scale() * state.scale() / 100.0;
+        double scale = frame.scale() * percent / 100.0;
         if (state.placement() != null) {
             Bounds bounds = state.placement().bounds(frame.screenWidth(), frame.screenHeight());
             ChatArea area = area(vanilla, bounds.width(), bounds.height() - TabBar.HEIGHT, scale);

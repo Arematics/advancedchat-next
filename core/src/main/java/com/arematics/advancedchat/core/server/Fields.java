@@ -54,6 +54,21 @@ final class Fields {
         return value == null ? missing : value.getAsBoolean();
     }
 
+    /** @return a share between 0 and 1, written as 40 or "40%" */
+    double percent(@NotNull String key, double missing) {
+        JsonPrimitive value = value(key);
+        if (value == null) return missing;
+
+        double percent;
+        try {
+            percent = Double.parseDouble(value.getAsString().replace("%", "").strip());
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException(key + " is not a number: " + value.getAsString(), exception);
+        }
+        if (!(percent >= 0 && percent <= 100)) throw new IllegalArgumentException(key + " has to be 0 to 100 percent");
+        return percent / 100;
+    }
+
     <E extends Enum<E>> @NotNull E choice(@NotNull String key, @NotNull Class<E> type, @NotNull E missing) {
         JsonPrimitive value = value(key);
         if (value == null) return missing;

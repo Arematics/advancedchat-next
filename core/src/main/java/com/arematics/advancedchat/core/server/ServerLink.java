@@ -17,7 +17,7 @@ public class ServerLink {
 
     private static final int MAX_PER_SECOND = 20;
 
-    private final ServerConfigs configs;
+    private final Receiver receiver;
     private final InstantSource clock;
     private final Consumer<String> problems;
     private @Nullable Instant second;
@@ -25,11 +25,11 @@ public class ServerLink {
 
     /** @param problems gets what was wrong with a message */
     public ServerLink(
-            @NotNull ServerConfigs configs,
+            @NotNull Receiver receiver,
             @NotNull InstantSource clock,
             @NotNull Consumer<String> problems
     ) {
-        this.configs = configs;
+        this.receiver = receiver;
         this.clock = clock;
         this.problems = problems;
     }
@@ -40,8 +40,8 @@ public class ServerLink {
         try {
             JsonObject json = JsonParser.parseString(message).getAsJsonObject();
             switch (new Fields(json).text("type", 32)) {
-                case "config" -> configs.receive(new ConfigReader().read(json));
-                case "no_config" -> configs.receiveNothing();
+                case "config" -> receiver.receive(new ConfigReader().read(json));
+                case "no_config" -> receiver.receiveNothing();
                 default -> {
                     // From a newer version, what this one understands still works
                 }
@@ -61,6 +61,16 @@ public class ServerLink {
         received++;
         if (received == MAX_PER_SECOND + 1) problems.accept("More than " + MAX_PER_SECOND + " messages per second");
         return received > MAX_PER_SECOND;
+    }
+
+    public interface Receiver {
+
+        /** The server says which configuration is meant for this player. */
+        void receive(@NotNull ServerConfig config);
+
+        /** The server has nothing for this player any more. */
+        void receiveNothing();
+
     }
 
 }

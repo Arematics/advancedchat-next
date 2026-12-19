@@ -24,6 +24,8 @@ class InputCheck {
     }
 
     void run() {
+        // The real mouse may be where the list opens and would select something in it
+        context.getInput().setCursorPos(0, 0);
         checkShortcodes();
         checkCalculator();
         checkPlayers();

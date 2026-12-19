@@ -54,19 +54,6 @@ public class AdapterTest implements FabricClientGameTest {
                 .map(entrypoint -> Objects.requireNonNull(((AdvancedChatClient) entrypoint).chat()))
                 .findFirst().orElseThrow();
 
-        String server = System.getProperty("advancedchat.test.server", "");
-        if (!server.isEmpty()) {
-            new PaperCheck(context, chat, server).run();
-            Checks.finished();
-            return;
-        }
-
-        if (System.getProperty("advancedchat.test.only", "").equals("showcase")) {
-            new Showcase(context, chat).run();
-            Checks.finished();
-            return;
-        }
-
         checkText(context, chat);
         new UiCheck(context, chat).run("title");
         registerCanvasCheck(chat.converter(), chat.textures());
@@ -84,6 +71,7 @@ public class AdapterTest implements FabricClientGameTest {
             run("menu", () -> new MenuCheck(context, chat).run());
             run("input", () -> new InputCheck(context, chat).run());
             run("server", () -> new ServerCheck(context, chat).run());
+            run("hotkeys", () -> new HotkeyCheck(context, chat).run());
             run("settings", () -> new SettingsCheck(context, chat).run());
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());

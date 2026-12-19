@@ -53,6 +53,39 @@ public sealed interface UiNode {
 
     }
 
+    /**
+     * A choice whose options can be marked as favorites, with a button at its side that adds a new one.
+     *
+     * @param favorite changes to the name of an option whose star was pressed. An open list keeps its order.
+     * @param add      id of the button
+     * @param addHint  what the button does
+     */
+    record Picker(
+            @NotNull String id,
+            @NotNull List<Option> options,
+            @NotNull String selected,
+            @NotNull String favorite,
+            @NotNull String add,
+            @NotNull ChatText addHint
+    ) implements UiNode {
+
+        public Picker {
+            options = List.copyOf(options);
+            if (options.stream().noneMatch(option -> option.name().equals(selected))) {
+                throw new IllegalArgumentException("Unknown option: " + selected);
+            }
+        }
+
+        public @NotNull List<String> names() {
+            return options.stream().map(Option::name).toList();
+        }
+
+        public record Option(@NotNull String name, boolean favorite) {
+
+        }
+
+    }
+
     record Slider(@NotNull String id, int min, int max, int step, int value) implements UiNode {
 
     }

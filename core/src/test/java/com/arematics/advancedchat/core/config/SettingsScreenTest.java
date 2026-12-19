@@ -2,14 +2,22 @@ package com.arematics.advancedchat.core.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.core.ChatSettings;
 import com.arematics.advancedchat.core.FakeScreens;
+import com.arematics.advancedchat.core.profile.Profile;
+import com.arematics.advancedchat.core.profile.ProfileData;
+import com.arematics.advancedchat.core.profile.ProfilePage;
+import com.arematics.advancedchat.core.profile.Profiles;
+import com.arematics.advancedchat.core.server.ServerConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,13 +25,18 @@ class SettingsScreenTest {
 
     private final Settings settings = new Settings();
     private final FakeScreens screens = new FakeScreens();
+    private final Profiles profiles = new Profiles(
+            new ProfileData(List.of(Profile.standard(Map.of(), null, List.of())), Map.of(), Set.of()), new Nobody()
+    );
     private boolean closed;
     private boolean opened;
 
     @BeforeEach
     void setUp() {
         SettingsScreen.open(
-                screens, ChatSettings.PAGES, List.of(new SettingsLink("extra", "input", () -> opened = true)), settings, (key, arguments) -> key, new OneWide(), () -> closed = true
+                screens, new ProfilePage(profiles, (key, arguments) -> key, () -> { }), ChatSettings.PAGES,
+                List.of(new SettingsLink("extra", "input", () -> opened = true)), settings,
+                (key, arguments) -> key, new OneWide(), () -> closed = true
         );
     }
 
@@ -86,9 +99,53 @@ class SettingsScreenTest {
         assertTrue(closed);
     }
 
+    @Test
+    void theProfileHasItsOwnPage() {
+        screens.handler().onClick("profile:create");
+        assertTrue(closed);
+        assertEquals(2, profiles.all().size());
+        assertTrue(screens.replaced().get("options").toString().contains("profile:delete"));
+
+        UiNode options = screens.replaced().get("options");
+        screens.handler().onChange("profile:name", "Work");
+        assertSame(options, screens.replaced().get("options"));
+        assertTrue(screens.replaced().get("profiles").toString().contains("Work"));
+    }
+
+    @Test
+    void anotherPageForgetsTheQuestion() {
+        screens.handler().onClick("profile:create");
+        screens.handler().onClick("profile:delete");
+        screens.handler().onClick("page:look");
+        screens.handler().onClick("profile:delete");
+        assertEquals(2, profiles.all().size());
+        screens.handler().onClick("profile:delete");
+        assertEquals(1, profiles.all().size());
+    }
+
     private List<String> optionIds() {
         UiNode.Group options = (UiNode.Group) screens.replaced().get("options");
         return options.children().stream().map(row -> ((UiNode.Slot) row).id()).toList();
+    }
+
+    private static class Nobody implements Profiles.Listener {
+
+        @Override
+        public void use(Profile profile) {
+        }
+
+        @Override
+        public void save(ProfileData data) {
+        }
+
+        @Override
+        public void updated(ServerConfig config, boolean newLogo) {
+        }
+
+        @Override
+        public void offered(ServerConfig config, boolean update) {
+        }
+
     }
 
     private static class OneWide implements TextMeasurer {

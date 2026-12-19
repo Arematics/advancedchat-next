@@ -52,11 +52,7 @@ val backend = providers.gradleProperty("backend").orElse("opengl").get()
 // For a quick look at one part: -Ponly=filters,input. Names are in AdapterTest.
 val onlyChecks = providers.gradleProperty("only").orElse("").get()
 
-// Address of a running Paper server, see scripts/paper-test.sh
-val testServer = providers.gradleProperty("server").orElse("").get()
-
 loom.runs.named("clientGameTest") {
-    jvmArguments.add("-Dadvancedchat.test.server=$testServer")
     jvmArguments.add("-Dadvancedchat.test.backend=$backend")
     jvmArguments.add("-Dadvancedchat.test.only=$onlyChecks")
     runDirectory = layout.buildDirectory.dir("run/clientGameTest-$backend")
@@ -92,7 +88,6 @@ tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
         mods.from(fileTree(otherMods) { include("*.jar") })
     }
     jvmArgs.add("-Dfabric.client.gametest")
-    jvmArgs.add("-Dadvancedchat.test.server=$testServer")
     jvmArgs.add("-Dadvancedchat.test.backend=$backend")
     jvmArgs.add("-Dadvancedchat.test.only=$onlyChecks")
     runDir = layout.buildDirectory.dir("run/releaseJarTest-$backend")

@@ -11,30 +11,17 @@ val bundled = configurations.create("bundled") { isTransitive = false }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
-    testImplementation("io.papermc.paper:paper-api:$paperVersion")
     api(project(":api"))
     implementation(project(":core"))
+    implementation(project(":server"))
     bundled(project(":api"))
     bundled(project(":core"))
+    bundled(project(":server"))
 }
 
 tasks.jar {
     from(rootProject.file("LICENSE")) { into("META-INF") }
     from(bundled.elements.map { files -> files.map { zipTree(it) } })
-}
-
-// Uses the service like another plugin, for scripts/paper-test.sh
-val testPlugin = sourceSets.create("testPlugin")
-
-dependencies {
-    "testPluginCompileOnly"("io.papermc.paper:paper-api:$paperVersion")
-    "testPluginCompileOnly"(files(sourceSets.main.map { it.output }))
-}
-
-tasks.register<Jar>("testPluginJar") {
-    archiveClassifier = "test-plugin"
-    destinationDirectory = layout.buildDirectory.dir("test-plugin")
-    from(testPlugin.output)
 }
 
 tasks.processResources {

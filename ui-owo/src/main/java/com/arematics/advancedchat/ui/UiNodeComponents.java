@@ -1,8 +1,10 @@
 package com.arematics.advancedchat.ui;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
@@ -20,12 +22,13 @@ import io.wispforest.owo.ui.container.ScrollContainer;
 import io.wispforest.owo.ui.container.UIContainers;
 import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.ParentUIComponent;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.UIComponent;
 import io.wispforest.owo.ui.core.VerticalAlignment;
 import io.wispforest.owo.ui.util.FocusHandler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -43,6 +46,7 @@ class UiNodeComponents {
 
     private static final int SLIDER_WIDTH = 80;
 
+    private static final int VISIBLE_OPTIONS = 5;
     private static final int PAGE_GAP = 2;
     private static final int SCROLLBAR_GAP = 3;
     private static final Insets CARD_PADDING = Insets.of(5, 5, 8, 8);
@@ -85,8 +89,9 @@ class UiNodeComponents {
             Slot slot = slots.get(id);
             if (slot == null) return;
 
-            slot.container.clearChildren();
-            slot.container.child(create(content, slot.space));
+            UIComponent replacement = create(content, slot.space);
+            // In one step, otherwise a list around it is shorter for a moment and loses its position
+            slot.container.<FlowLayout>configure(container -> container.clearChildren().child(replacement));
             releaseLostFocus();
         });
     }
@@ -112,6 +117,7 @@ class UiNodeComponents {
             case UiNode.TextInput input -> createInput(input, space);
             case UiNode.Toggle toggle -> createToggle(toggle);
             case UiNode.Choice choice -> createChoice(choice);
+            case UiNode.Picker picker -> createPicker(picker);
             case UiNode.Slider slider -> createSlider(slider);
             case UiNode.ColorPicker picker -> new ColorInput(theme, picker.rgb(), rgb ->
                     handler.onChange(picker.id(), String.format("#%06X", rgb))).id(picker.id());
@@ -183,28 +189,94 @@ class UiNodeComponents {
     }
 
     private UIComponent createChoice(UiNode.Choice choice) {
-        return new ChoiceButton(
-                theme, choice.options(), choice.selected(), button -> openOptions(choice, button)
-        ).id(choice.id());
+        return createChoice(choice.id(), choice.options(), choice.selected(), List.of());
     }
 
-    private void openOptions(UiNode.Choice choice, ButtonComponent button) {
+    private UIComponent createPicker(UiNode.Picker picker) {
+        List<Supplier<UIComponent>> stars = picker.options().stream()
+                .<Supplier<UIComponent>>map(option -> () -> createStar(picker, option))
+                .toList();
+        FlatButton choice = createChoice(picker.id(), picker.names(), picker.selected(), stars);
+        FlatButton add = new FlatButton(
+                theme, Look.NORMAL, Component.literal("+"), ignored -> handler.onClick(picker.add())
+        );
+        add.id(picker.add());
+        add.tooltip(textConverter.apply(picker.addHint()));
+        FlatButton.join(choice, add);
+        return UIContainers.horizontalFlow(Sizing.content(), Sizing.content()).child(choice).child(add).gap(1);
+    }
+
+    private UIComponent createStar(UiNode.Picker picker, UiNode.Picker.Option option) {
+        int size = Minecraft.getInstance().font.lineHeight + OPTION_MARGINS.vertical();
+        Star star = new Star(
+                theme, size, option.favorite(), () -> handler.onChange(picker.favorite(), option.name())
+        );
+        return star.id(picker.favorite() + ":" + option.name());
+    }
+
+    /** @param stars in front of the options, or empty */
+    private FlatButton createChoice(
+            String id,
+            List<String> options,
+            String selected,
+            List<Supplier<UIComponent>> stars
+    ) {
+        ChoiceButton choice = new ChoiceButton(
+                theme, options, selected, button -> openOptions(id, options, stars, button)
+        );
+        choice.id(id);
+        return choice;
+    }
+
+    private void openOptions(
+            String id,
+            List<String> options,
+            List<Supplier<UIComponent>> stars,
+            ButtonComponent button
+    ) {
         String selected = button.getMessage().getString();
         DropdownComponent.openContextMenu(
                 screen, root, FlowLayout::child, button.x(), button.y() + button.height() + 1,
                 menu -> {
                     menu.surface(theme.menu());
-                    choice.options().forEach(option -> menu.button(optionText(option, selected), opened -> {
+                    options.forEach(option -> menu.button(optionText(option, selected), opened -> {
                         button.setMessage(Component.literal(option));
                         // The menu is still handling this click, so it may only disappear afterwards
                         root.queue(() -> root.removeChild(opened));
-                        handler.onChange(choice.id(), option);
+                        handler.onChange(id, option);
                     }));
-                    ParentUIComponent options = (ParentUIComponent) menu.children().getFirst();
-                    options.padding(Insets.of(2));
-                    options.children().forEach(option -> option.margins(OPTION_MARGINS));
+                    FlowLayout rows = (FlowLayout) menu.children().getFirst();
+                    rows.padding(Insets.of(2));
+                    rows.children().forEach(option -> option.margins(OPTION_MARGINS));
+                    if (!stars.isEmpty() || options.size() > VISIBLE_OPTIONS) arrange(rows, options, stars);
                 }
         );
+    }
+
+    /** Adds the stars, and scrolls if the menu would not fit on the screen. */
+    private void arrange(FlowLayout menu, List<String> options, List<Supplier<UIComponent>> stars) {
+        Font font = Minecraft.getInstance().font;
+        int width = options.stream().mapToInt(font::width).max().orElse(0);
+        boolean scrolls = options.size() > VISIBLE_OPTIONS;
+        FlowLayout list = scrolls ? UIContainers.verticalFlow(Sizing.content(), Sizing.content()) : menu;
+        List<UIComponent> entries = List.copyOf(menu.children());
+        menu.clearChildren();
+        for (int index = 0; index < entries.size(); index++) {
+            // The menu only widens what is directly in it
+            UIComponent entry = entries.get(index).horizontalSizing(Sizing.fixed(width));
+            list.child(stars.isEmpty() ? entry : withStar(stars.get(index).get(), entry));
+        }
+        if (!scrolls) return;
+
+        list.padding(Insets.right(theme.scrollbarWidth()));
+        int rowHeight = font.lineHeight + OPTION_MARGINS.vertical();
+        menu.child(UIContainers.verticalScroll(Sizing.content(), Sizing.fixed(VISIBLE_OPTIONS * rowHeight), list)
+                .scrollbar(theme.scrollbar())
+                .scrollbarThiccness(theme.scrollbarWidth()));
+    }
+
+    private UIComponent withStar(UIComponent star, UIComponent entry) {
+        return UIContainers.horizontalFlow(Sizing.content(), Sizing.content()).child(star).child(entry);
     }
 
     private Component optionText(String option, String selected) {

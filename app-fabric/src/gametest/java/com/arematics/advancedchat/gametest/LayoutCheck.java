@@ -54,6 +54,7 @@ class LayoutCheck {
 
         checkCreating();
         checkFiltering();
+        checkTextSize();
         checkWindows();
         checkClicks();
         checkStartInput();
@@ -113,6 +114,27 @@ class LayoutCheck {
         Checks.equal("click shows the tab", trade(), layout().windows().getFirst().active());
     }
 
+    /** Both tabs are in the same window. */
+    private void checkTextSize() {
+        open.rightClickAt(tabX(1) + 5, vanillaBar());
+        choose(tabX(1) + 5, vanillaBar(), 0);
+        pointer.waitFor("scale");
+        pointer.scrollTo("scale");
+        pointer.clickAt("scale", 0.2, 0.75);
+        context.takeScreenshot("tabs-editor-size");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitForScreen(ChatScreen.class);
+        Checks.check("text size is changed for this tab", layout().tabs().getLast().scale() < 100);
+        Checks.equal("other tabs keep their text size", 100, layout().tabs().getFirst().scale());
+        context.takeScreenshot("tabs-size-small");
+        open.clickAt(tabX(0) + 3, vanillaBar());
+        context.takeScreenshot("tabs-size-normal");
+
+        Layout changed = layout();
+        context.runOnClient(mc -> chat.layout().setLayout(changed.update(changed.tabs().getLast().withScale(100))));
+        open.clickAt(tabX(1) + 3, vanillaBar());
+    }
+
     private void checkWindows() {
         drag(tabX(1) + 3, vanillaBar(), 200, 40);
         Checks.equal("tab is pulled out of the window", 2, layout().windows().size());
@@ -149,11 +171,25 @@ class LayoutCheck {
         int dots = bar[0] + window().placement().width() - 2 * BUTTON_WIDTH + 5;
         open.clickAt(dots, bar[1]);
         context.takeScreenshot("windows-menu");
-        choose(dots, bar[1], 1);
+        choose(dots, bar[1], 0);
+        pointer.waitFor("name");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitForScreen(ChatScreen.class);
+        open.rightClickAt(bar[0] + 5, bar[1]);
+        choose(bar[0] + 5, bar[1], 2);
         Checks.equal("menu brings the tab back", 1, layout().windows().size());
         open.rightClickAt(tabX(1) + 5, vanillaBar());
         context.takeScreenshot("tabs-menu");
         choose(tabX(1) + 5, vanillaBar(), 1);
+        Checks.equal("pinned tab stands in front", trade(), layout().windows().getFirst().tabs().getFirst());
+        context.takeScreenshot("tabs-pinned");
+        drag(tabX(0) + 3, vanillaBar(), 200, 40);
+        Checks.equal("pinned tab stays", 1, layout().windows().size());
+        open.rightClickAt(tabX(0) + 5, vanillaBar());
+        context.takeScreenshot("tabs-pinned-menu");
+        choose(tabX(0) + 5, vanillaBar(), 1);
+        open.rightClickAt(tabX(0) + 5, vanillaBar());
+        choose(tabX(0) + 5, vanillaBar(), 2);
         Checks.equal("menu gives the tab an own window", 2, layout().windows().size());
         context.takeScreenshot("windows-detached");
         context.runOnClient(mc -> chat.layout().setLayout(before));
@@ -223,7 +259,7 @@ class LayoutCheck {
         )).toList();
         List<WindowState> windows = new ArrayList<>();
         tabs.forEach(tab -> windows.add(new WindowState(
-                List.of(tab.id()), tab.id(), new Placement(windows.size() / 7.0, 0.5, 120, 90), 100, false
+                List.of(tab.id()), tab.id(), new Placement(windows.size() / 7.0, 0.5, 120, 90), false
         )));
         context.runOnClient(mc -> {
             chat.layout().setLayout(new Layout(tabs, windows));
@@ -257,7 +293,7 @@ class LayoutCheck {
     private void checkManyTabs(List<ChatTab> tabs) {
         List<String> ids = tabs.stream().map(ChatTab::id).toList();
         context.runOnClient(mc -> {
-            WindowState window = new WindowState(ids, ids.getFirst(), new Placement(0, 1, 260, 120), 100, false);
+            WindowState window = new WindowState(ids, ids.getFirst(), new Placement(0, 1, 260, 120), false);
             chat.layout().setLayout(new Layout(tabs, List.of(window)));
             component(mc).addServerSystemMessage(Component.literal("Unread in all other tabs"));
         });

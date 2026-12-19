@@ -46,6 +46,17 @@ class ChatWindowTest {
     }
 
     @Test
+    void messagesCanStayForever() {
+        Settings settings = new Settings();
+        settings.choose(ChatSettings.ALWAYS_VISIBLE, "true");
+        window.setStyle(ChatStyle.of(settings));
+        add("a");
+        now = now.plusSeconds(3600);
+
+        assertEquals(List.of("a"), draw(false).texts());
+    }
+
+    @Test
     void scrollingStopsAtBothEnds() {
         add("a", "b", "c", "d");
         shown();
@@ -134,6 +145,7 @@ class ChatWindowTest {
     @Test
     void headStandsInFrontOfTheFirstLineOnly() {
         UUID alex = new UUID(0, 1);
+        showHeads(new Settings());
         history.add(Messages.server("hello wide world").withSender(new Sender(alex, "Alex")));
 
         Recorder canvas = draw(true);
@@ -142,8 +154,61 @@ class ChatWindowTest {
         assertEquals(List.of(alex), canvas.heads());
     }
 
+    /** The time takes 6 of 20, so "hello" does not fit next to it any more and wraps. */
+    @Test
+    void headStandsBehindTheTime() {
+        Settings settings = new Settings();
+        settings.set(Layer.USER, ChatSettings.TIME_ENABLED, "true");
+        showHeads(settings);
+        history.add(Messages.server("a hello").withSender(new Sender(new UUID(0, 1), "Alex")));
+
+        Recorder canvas = draw(true);
+        assertEquals(List.of(6), canvas.headLeft());
+        assertEquals(List.of(0, 0, 16), canvas.textLeft());
+        assertEquals(" hello", canvas.texts().getFirst());
+        assertTrue(canvas.texts().get(1).matches("\\d\\d:\\d\\d "));
+        assertEquals("a ", canvas.texts().getLast());
+    }
+
+    @Test
+    void timeStandsInFrontOfASingleLineBetweenEmptyOnes() {
+        showTime();
+        add("\n \n shop\n");
+
+        List<String> texts = draw(true).texts().stream().filter(text -> !text.isBlank()).toList();
+        assertEquals(1, texts.size());
+        assertTrue(texts.getFirst().matches("\\d\\d:\\d\\d  shop"));
+    }
+
+    @Test
+    void timeStandsAboveSeveralLines() {
+        showTime();
+        add("\none\ntwo");
+
+        List<String> texts = draw(true).inReadingOrder();
+        assertTrue(texts.getFirst().matches("\\d\\d:\\d\\d "));
+        assertEquals(List.of("one", "two"), texts.subList(1, 3));
+    }
+
+    @Test
+    void headStandsInTheLineWithTheText() {
+        showHeads(new Settings());
+        history.add(Messages.server("\n\na").withSender(new Sender(new UUID(0, 1), "Alex")));
+
+        Recorder canvas = draw(true);
+        assertEquals(1, canvas.heads().size());
+        assertEquals("a", canvas.texts().getFirst());
+    }
+
+    private void showTime() {
+        Settings settings = new Settings();
+        settings.set(Layer.USER, ChatSettings.TIME_ENABLED, "true");
+        window.setStyle(ChatStyle.of(settings));
+    }
+
     @Test
     void noHeadWithoutAKnownPlayer() {
+        showHeads(new Settings());
         add("a");
         history.add(Messages.server("b").withSender(new Sender(null, "Remote")));
 
@@ -153,16 +218,20 @@ class ChatWindowTest {
     }
 
     @Test
-    void headsCanBeTurnedOff() {
+    void headsAreOffAtFirst() {
         history.add(Messages.server("a").withSender(new Sender(new UUID(0, 1), "Alex")));
-        assertEquals(1, draw(true).heads().size());
 
-        Settings settings = new Settings();
-        settings.set(Layer.USER, ChatSettings.HEADS, "false");
-        window.setStyle(ChatStyle.of(settings));
         Recorder canvas = draw(true);
         assertTrue(canvas.heads().isEmpty());
         assertEquals(List.of(0), canvas.textLeft());
+
+        showHeads(new Settings());
+        assertEquals(1, draw(true).heads().size());
+    }
+
+    private void showHeads(Settings settings) {
+        settings.set(Layer.USER, ChatSettings.HEADS, "true");
+        window.setStyle(ChatStyle.of(settings));
     }
 
     private void add(String... contents) {

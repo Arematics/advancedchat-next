@@ -1,7 +1,7 @@
 # Working on AdvancedChat Next
 
-Chat mod for Minecraft 26.3 (Fabric) with a Paper plugin. `docs/architecture.md` explains the decisions, every module has a
-README with its own rules. Read both for the parts you change.
+Chat mod for Minecraft 26.3 (Fabric) with plugins for Paper and Velocity. `docs/architecture.md` explains the decisions,
+every module has a README with its own rules. Read both for the parts you change.
 
 ## Commands
 
@@ -32,7 +32,8 @@ The table in `README.md` is the only list. It decides for which versions somethi
   parts in the game for each one, and say which versions you have checked.
 - Fix a bug in `core` if you can, then all versions get it at once. A fix in one `platform-mc-*` has to be checked in all
   others, they often have the same mistake.
-- `api`, `core` and `paper` never ask for the Minecraft version. A difference belongs behind an interface in `api`.
+- `api`, `core`, `server`, `paper` and `velocity` never ask for the Minecraft version. A difference belongs behind an
+  interface in `api`.
 - Never drop a feature for an older version silently. If the game cannot do it there, write it into `README.md`.
 - Six months after the release of a version, if a newer one is supported by then, remove its module, its row and
   everything only it needs, in one change.
@@ -40,10 +41,11 @@ The table in `README.md` is the only list. It decides for which versions somethi
 
 ## Where things belong
 
+- What both plugins need into `server`, only the Bukkit or Velocity API into `paper` and `velocity`.
 - Decisions into `core`, Minecraft into `platform-mc-*`, owo-lib into `ui-owo`. Never import those two anywhere else.
 - A new setting: `ChatSettings` and two texts per language. The screen builds itself.
 - A new tab rule: `TabMatch`, `TabFilter`, `TabEditor`. A new filter action: `FilterAction`, `CompiledFilter`, `FilterEditor`.
-- Something a server may send: `ConfigReader` with limits, `docs/server.md` and an example in `paper/src/main/resources`.
+- Something a server may send: `ConfigReader` with limits, `docs/server.md` and an example in `server/src/main/resources`.
 
 ## Rules
 

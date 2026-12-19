@@ -18,35 +18,17 @@ class SettingsTest {
     private final Settings settings = new Settings();
 
     @Test
-    void strongerLayersWin() {
+    void thePlayerIsStrongerThanTheServer() {
         assertEquals(5, settings.get(SIZE));
-
-        settings.set(Layer.USER, SIZE, "6");
-        assertEquals(6, settings.get(SIZE));
-
-        settings.set(Layer.SERVER, SIZE, "7");
+        settings.load(Layer.SERVER, Map.of("size", "7"));
         assertEquals(7, settings.get(SIZE));
         assertEquals(Layer.SERVER, settings.origin(SIZE));
-
-        settings.set(Layer.USER_ON_SERVER, SIZE, "8");
-        assertEquals(8, settings.get(SIZE));
-    }
-
-    @Test
-    void choicesOnAServerDoNotChangeTheOwnSettings() {
-        settings.choose(SIZE, "6");
-        settings.load(Layer.SERVER, Map.of("size", "7"));
         assertFalse(settings.isChosen(SIZE));
 
         settings.choose(SIZE, "8");
-        settings.choose(COLOR, "#00FF00");
         assertEquals(8, settings.get(SIZE));
-        assertEquals(Map.of("size", "6", "color", "#00FF00"), settings.values(Layer.USER));
-
         settings.forget(SIZE);
         assertEquals(7, settings.get(SIZE));
-        settings.load(Layer.SERVER, Map.of());
-        assertEquals(6, settings.get(SIZE));
     }
 
     @Test

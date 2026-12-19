@@ -11,9 +11,12 @@ public final class ChatSettings {
     public static final Setting<Integer> VISIBLE_SECONDS = new Setting<>(
             "look.visible_seconds", new SettingType.Number(1, 60, 1), 10
     );
+    public static final Setting<Boolean> ALWAYS_VISIBLE = new Setting<>(
+            "look.always_visible", new SettingType.Toggle(), false
+    );
     public static final Setting<Integer> BACKGROUND = new Setting<>("look.background", new SettingType.Color(), 0);
     public static final Setting<Boolean> INDICATORS = new Setting<>("look.indicators", new SettingType.Toggle(), true);
-    public static final Setting<Boolean> HEADS = new Setting<>("look.heads", new SettingType.Toggle(), true);
+    public static final Setting<Boolean> HEADS = new Setting<>("look.heads", new SettingType.Toggle(), false);
 
     /** Off for players who always want the same look. */
     public static final Setting<Boolean> SERVER_THEME = new Setting<>(
@@ -56,7 +59,9 @@ public final class ChatSettings {
     );
 
     public static final List<SettingsPage> PAGES = List.of(
-            new SettingsPage("look", List.of(HEADS, VISIBLE_SECONDS, BACKGROUND, INDICATORS, SERVER_THEME)),
+            new SettingsPage("look", List.of(
+                    HEADS, VISIBLE_SECONDS, ALWAYS_VISIBLE, BACKGROUND, INDICATORS, SERVER_THEME
+            )),
             new SettingsPage("time", List.of(TIME_ENABLED, TIME_FORMAT, TIME_COLOR)),
             new SettingsPage("players", List.of(FIND_SENDER, SENDER_PATTERN)),
             new SettingsPage("input", List.of(SHORTCODES, MENTIONS, CALCULATOR, COLOR_CODES)),
