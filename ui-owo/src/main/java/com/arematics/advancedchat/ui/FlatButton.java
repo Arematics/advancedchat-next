@@ -40,7 +40,7 @@ class FlatButton extends ButtonComponent {
         theme.box(graphics, getX(), getY(), width, height, Theme.RADIUS, color);
         if (look == Look.OPEN_PAGE) {
             int top = getY() + (height - MARK_HEIGHT) / 2;
-            theme.box(graphics, getX() + 1, top, MARK_WIDTH, MARK_HEIGHT, 1, Palette.ACCENT);
+            theme.box(graphics, getX() + 1, top, MARK_WIDTH, MARK_HEIGHT, 1, theme.look().accent());
         }
         drawText(graphics);
     }
@@ -65,26 +65,26 @@ class FlatButton extends ButtonComponent {
 
     private int color() {
         return switch (look) {
-            case NORMAL, OPEN_PAGE -> Palette.CONTROL;
-            case MAIN -> Palette.ACCENT;
+            case NORMAL, OPEN_PAGE -> theme.look().control();
+            case MAIN -> theme.look().accent();
             case DANGER -> Palette.DANGER_CONTROL;
             // Transparent, but not black, otherwise the color would get darker on the way
-            case QUIET, PAGE -> Palette.CONTROL & 0xFFFFFF;
+            case QUIET, PAGE -> theme.look().control() & 0xFFFFFF;
         };
     }
 
     private int pointedColor() {
         return switch (look) {
-            case MAIN -> Palette.ACCENT_POINTED;
+            case MAIN -> theme.look().pointedAccent();
             case DANGER -> Palette.DANGER_POINTED;
-            case PAGE -> Palette.CARD;
-            case NORMAL, QUIET, OPEN_PAGE -> Palette.CONTROL_POINTED;
+            case PAGE -> theme.look().card();
+            case NORMAL, QUIET, OPEN_PAGE -> theme.look().controlPointed();
         };
     }
 
     private int textColor() {
         return switch (look) {
-            case MAIN -> Palette.ON_ACCENT;
+            case MAIN -> theme.look().onAccent();
             case DANGER -> Palette.DANGER;
             case QUIET, PAGE -> Palette.MUTED_TEXT;
             case NORMAL, OPEN_PAGE -> Palette.TEXT;

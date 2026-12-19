@@ -1,0 +1,31 @@
+name: "Team"
+description: "Chat setup for everybody in the team"
+
+# Only what is different from the theme in the config.yml
+theme:
+  accent: "#FF5555"
+
+settings:
+  time.enabled: true
+  time.format: "HH:mm"
+
+# match: all, players, server, contains or regex
+# startInput: what the chat starts with while the tab is open
+# exclusive: whether the messages are hidden in other tabs
+tabs:
+  - id: team
+    name: "Team"
+    match: contains
+    text: "[Team]"
+    startInput: ""
+    exclusive: false
+
+# condition.match: contains, regex or any; condition.source: anyone, players or server
+# action.replacement: keep, hide, found_text, whole_message, rainbow, ...; action.notice: none, action_bar or toast
+filters:
+  - name: "Reports"
+    condition:
+      text: "[Report]"
+    action:
+      color: "#FF5555"
+      notice: toast

@@ -65,8 +65,11 @@ public class SettingsScreen implements UiHandler {
         this.page = pages.getFirst();
     }
 
-    /** @param onClose stores and applies the settings */
-    public static void open(
+    /**
+     * @param onClose stores and applies the settings
+     * @return to call after something else has changed the settings
+     */
+    public static @NotNull Runnable open(
             @NotNull UiScreens screens,
             @NotNull List<SettingsPage> pages,
             @NotNull List<SettingsLink> links,
@@ -79,6 +82,7 @@ public class SettingsScreen implements UiHandler {
         SettingsScreen screen = new SettingsScreen(pages, links, settings, translator, measurer, onClose);
         ChatText title = ChatText.of(translator.translate("advancedchat.settings.title"));
         screen.view = screens.open(title, screen.content(), screen);
+        return screen::refresh;
     }
 
     @Override
@@ -104,7 +108,7 @@ public class SettingsScreen implements UiHandler {
         }
         find(id).ifPresent(setting -> {
             try {
-                settings.set(Layer.USER, setting, value);
+                settings.choose(setting, value);
             } catch (IllegalArgumentException exception) {
                 // Half typed patterns are normal, the last correct one stays
                 view.replace(STATUS + id, statusText(ChatText.of(text("settings.mistake"), MISTAKE)));
@@ -129,8 +133,13 @@ public class SettingsScreen implements UiHandler {
         view.replace("options", options());
     }
 
+    private void refresh() {
+        view.replace("options", options());
+        changed();
+    }
+
     private void reset(Setting<?> setting) {
-        settings.reset(Layer.USER, setting);
+        settings.forget(setting);
         view.replace(ROW + setting.key(), row(setting));
         changed();
     }
@@ -237,7 +246,7 @@ public class SettingsScreen implements UiHandler {
     /** Shows where the value comes from, or offers to give up the own one. */
     private UiNode status(Setting<?> setting) {
         Layer origin = settings.origin(setting);
-        if (origin == Layer.USER) {
+        if (settings.isChosen(setting)) {
             return new UiNode.Button(RESET + setting.key(), ChatText.of(text("settings.reset")), Look.QUIET);
         }
         if (origin == Layer.DEFAULT) return Form.NOTHING;

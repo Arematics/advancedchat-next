@@ -1,0 +1,19 @@
+# Players without the mod do not notice anything of this plugin.
+
+# Look of the chat and its settings for players who use a setup of this server. Everything is optional.
+# accent: buttons, active tabs; background: screens; border: around screens, menus and open chat windows
+# logo: a PNG in this folder with at most 512x512 pixels and 100 KB
+# Colors are adjusted if text would not be readable on them.
+theme:
+  accent: "#FFAA00"
+  background: "#141519"
+  border: ""
+  logo: ""
+
+# Which setup a player gets: the first one in this list the player has the permission for. Each one is a file in the
+# folder "configs". Without a permission it is for everybody. After changing a file use /acs reload, then all players
+# online get the new version: right away with auto update, otherwise they are asked.
+configs:
+  - id: team
+    permission: advancedchat.config.team
+  - id: player

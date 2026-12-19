@@ -8,6 +8,7 @@ import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.Palette;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
 
@@ -51,18 +52,19 @@ class MessageMenu {
         return message.id().equals(other.id());
     }
 
-    void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame) {
+    void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame, @NotNull UiTheme theme) {
         Bounds bounds = bounds(frame);
-        canvas.box(bounds.x(), bounds.y(), bounds.width(), bounds.height(), RADIUS, Palette.CONTROL_POINTED);
+        int border = theme.border() == null ? theme.controlPointed() : theme.border();
+        canvas.box(bounds.x(), bounds.y(), bounds.width(), bounds.height(), RADIUS, border);
         canvas.box(
-                bounds.x() + 1, bounds.y() + 1, bounds.width() - 2, bounds.height() - 2, RADIUS - 1, Palette.CARD
+                bounds.x() + 1, bounds.y() + 1, bounds.width() - 2, bounds.height() - 2, RADIUS - 1, theme.card()
         );
         for (int index = 0; index < entries.size(); index++) {
             Bounds row = new Bounds(
                     bounds.x() + MARGIN, bounds.y() + MARGIN + index * ENTRY_HEIGHT, width - 2 * MARGIN, ENTRY_HEIGHT
             );
             if (row.contains(frame.pointerX(), frame.pointerY())) {
-                canvas.box(row.x(), row.y(), row.width(), row.height(), RADIUS - 1, Palette.CONTROL_POINTED);
+                canvas.box(row.x(), row.y(), row.width(), row.height(), RADIUS - 1, theme.controlPointed());
             }
             ChatText text = ChatText.of(entries.get(index).text());
             canvas.text(text, row.x() + PADDING, row.y() + TEXT_OFFSET, Palette.TEXT);

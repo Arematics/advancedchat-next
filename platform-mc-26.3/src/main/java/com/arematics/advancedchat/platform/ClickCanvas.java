@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Picture;
 import net.minecraft.client.gui.ActiveTextCollector;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2f;
@@ -39,6 +40,10 @@ class ClickCanvas implements Canvas {
 
     @Override
     public void head(@NotNull UUID player, int x, int y, int size, float opacity) {
+    }
+
+    @Override
+    public void picture(@NotNull Picture picture, int x, int y, int width, int height) {
     }
 
     @Override

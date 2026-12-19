@@ -61,10 +61,11 @@ class UiNodeComponents {
             @NotNull FlowLayout root,
             @NotNull UiHandler handler,
             @NotNull Function<ChatText, Component> textConverter,
-            @NotNull Function<GuiGraphicsExtractor, Canvas> canvases
+            @NotNull Function<GuiGraphicsExtractor, Canvas> canvases,
+            @NotNull Theme theme
     ) {
         this.canvases = canvases;
-        this.theme = new Theme(canvases);
+        this.theme = theme;
         this.screen = screen;
         this.root = root;
         this.handler = handler;
@@ -195,7 +196,7 @@ class UiNodeComponents {
     }
 
     private Component optionText(String option, String selected) {
-        int color = option.equals(selected) ? Palette.ACCENT : Palette.TEXT;
+        int color = option.equals(selected) ? theme.look().accent() : Palette.TEXT;
         return Component.literal(option).withColor(color & 0xFFFFFF);
     }
 

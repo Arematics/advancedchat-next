@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 public class Settings {
 
     private static final List<Layer> STRONGEST_FIRST = List.of(
-            Layer.SERVER_PROFILE, Layer.USER, Layer.SERVER_SUGGESTION
+            Layer.USER_ON_SERVER, Layer.SERVER, Layer.USER
     );
 
     private final Map<Layer, Map<String, String>> layers = new EnumMap<>(Layer.class);
@@ -56,6 +56,29 @@ public class Settings {
 
     public void reset(@NotNull Layer layer, @NotNull Setting<?> setting) {
         change(layer, setting.key(), null);
+    }
+
+    /**
+     * The player chooses a value. It only counts for this server if the server has a say in this setting.
+     *
+     * @throws IllegalArgumentException if the text is not a valid value
+     */
+    public void choose(@NotNull Setting<?> setting, @NotNull String text) {
+        set(chosenLayer(setting), setting, text);
+    }
+
+    /** Gives up the own value. */
+    public void forget(@NotNull Setting<?> setting) {
+        reset(chosenLayer(setting), setting);
+    }
+
+    public boolean isChosen(@NotNull Setting<?> setting) {
+        return origin(setting) == chosenLayer(setting);
+    }
+
+    private Layer chosenLayer(Setting<?> setting) {
+        boolean fromServer = parse(setting, layers.get(Layer.SERVER).get(setting.key())) != null;
+        return fromServer ? Layer.USER_ON_SERVER : Layer.USER;
     }
 
     /** @return the key of the setting that has its previous value again, or null if there is nothing to undo */

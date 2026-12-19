@@ -37,8 +37,7 @@ public class ChatOverlay {
     private final Minecraft minecraft;
     private final ChatDisplay display;
     private final TextConverter converter;
-    private final PlayerHeads heads;
-    private final RoundCorners corners;
+    private final Textures textures;
     private final Logger logger;
     private boolean failed;
     private boolean vanillaShown;
@@ -49,15 +48,13 @@ public class ChatOverlay {
             @NotNull Minecraft minecraft,
             @NotNull ChatDisplay display,
             @NotNull TextConverter converter,
-            @NotNull PlayerHeads heads,
-            @NotNull RoundCorners corners,
+            @NotNull Textures textures,
             @NotNull Logger logger
     ) {
         this.minecraft = minecraft;
         this.display = display;
         this.converter = converter;
-        this.heads = heads;
-        this.corners = corners;
+        this.textures = textures;
         this.logger = logger;
     }
 
@@ -77,7 +74,7 @@ public class ChatOverlay {
         pointerY = mouseY;
         try {
             var pointer = new GuiCanvas.Pointer(mouseX, mouseY, mode.foreground, insertions);
-            show(new GuiCanvas(graphics, font, converter, heads, corners, pointer), graphics.guiHeight(), mode);
+            show(new GuiCanvas(graphics, font, converter, textures, pointer), graphics.guiHeight(), mode);
             return true;
         } catch (RuntimeException exception) {
             // The chat must stay readable, so vanilla takes over until the next start

@@ -13,8 +13,7 @@ import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.app.AdvancedChatClient;
 import com.arematics.advancedchat.platform.GuiCanvas;
-import com.arematics.advancedchat.platform.PlayerHeads;
-import com.arematics.advancedchat.platform.RoundCorners;
+import com.arematics.advancedchat.platform.Textures;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
@@ -48,9 +47,16 @@ public class AdapterTest implements FabricClientGameTest {
                 .map(entrypoint -> Objects.requireNonNull(((AdvancedChatClient) entrypoint).chat()))
                 .findFirst().orElseThrow();
 
+        String server = System.getProperty("advancedchat.test.server", "");
+        if (!server.isEmpty()) {
+            new PaperCheck(context, chat, server).run();
+            Checks.finished();
+            return;
+        }
+
         checkText(context, chat);
         new UiCheck(context, chat).run("title");
-        registerCanvasCheck(chat.converter(), chat.heads(), chat.corners());
+        registerCanvasCheck(chat.converter(), chat.textures());
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
@@ -64,6 +70,7 @@ public class AdapterTest implements FabricClientGameTest {
             run("filters", () -> new FilterCheck(context, chat).run());
             run("menu", () -> new MenuCheck(context, chat).run());
             run("input", () -> new InputCheck(context, chat).run());
+            run("server", () -> new ServerCheck(context, chat).run());
             run("settings", () -> new SettingsCheck(context, chat).run());
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
@@ -199,9 +206,9 @@ public class AdapterTest implements FabricClientGameTest {
     }
 
     /** Drawing cannot be asserted reliably, so it ends up in the screenshot "canvas". */
-    private void registerCanvasCheck(TextConverter converter, PlayerHeads heads, RoundCorners corners) {
+    private void registerCanvasCheck(TextConverter converter, Textures textures) {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("advancedchat-gametest", "canvas"), (graphics, delta) -> {
-            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, heads, corners, GuiCanvas.Pointer.NONE);
+            GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, textures, GuiCanvas.Pointer.NONE);
             ChatText text = ChatText.of("Canvas ", TextStyle.EMPTY.withColor(0xFFAA00)).append(ChatText.of("clipped text äöü"));
             canvas.fill(10, 10, 80, 14, 0xC0000000);
             canvas.clipped(10, 10, 80, 14, () -> canvas.text(text, 13, 13, 0xFFFFFFFF));

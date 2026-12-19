@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiScreens;
@@ -17,9 +18,9 @@ public class FakeScreens implements UiScreens {
     private final Deque<View> open = new ArrayDeque<>();
 
     @Override
-    public UiView open(ChatText title, UiNode root, UiHandler handler) {
+    public UiView open(ChatText title, UiNode root, UiHandler handler, UiTheme theme) {
         if (!open.isEmpty()) handler().onClose();
-        View view = new View(handler);
+        View view = new View(root, handler);
         open.push(view);
         return view;
     }
@@ -31,6 +32,11 @@ public class FakeScreens implements UiScreens {
     /** @return handler of the screen in front */
     public UiHandler handler() {
         return Objects.requireNonNull(open.peek()).handler;
+    }
+
+    /** @return what the screen in front showed at first */
+    public UiNode root() {
+        return Objects.requireNonNull(open.peek()).root;
     }
 
     /** @return what was replaced last in each slot of the screen in front */
@@ -45,9 +51,11 @@ public class FakeScreens implements UiScreens {
     private class View implements UiView {
 
         private final Map<String, UiNode> replaced = new HashMap<>();
+        private final UiNode root;
         private final UiHandler handler;
 
-        private View(UiHandler handler) {
+        private View(UiNode root, UiHandler handler) {
+            this.root = root;
             this.handler = handler;
         }
 

@@ -1,0 +1,18 @@
+name: AdvancedChatNext
+version: '${version}'
+main: com.arematics.advancedchat.paper.AdvancedChatPlugin
+api-version: '26.3'
+description: Suggests chat setups with the look of the server to players with the mod
+authors: [Arematics]
+commands:
+  advancedchatserver:
+    aliases: [acs]
+    description: Manages chat setups
+    usage: /<command> <reload|refresh|status>
+    permission: advancedchat.admin
+permissions:
+  advancedchat.admin:
+    default: op
+  advancedchat.config.team:
+    description: Gets the example setup for the team
+    default: op

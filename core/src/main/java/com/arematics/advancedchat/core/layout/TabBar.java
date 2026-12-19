@@ -7,6 +7,7 @@ import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.Palette;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,21 +24,35 @@ class TabBar {
     /** Always left free, so a window full of tabs can still be moved. */
     private static final int HANDLE_WIDTH = 12;
 
-    private static final int BACKGROUND = 0x80000000;
+    private static final int OPACITY = 0x80000000;
     private static final int ACTIVE_COLOR = 0x30FFFFFF;
+    private static final int LOGO_HEIGHT = 10;
+    private static final int MAX_LOGO_WIDTH = 40;
+    private static final int MIN_WIDTH_FOR_LOGO = 100;
     private static final int RADIUS = 3;
     private static final int MARK_HEIGHT = 2;
 
     private final Bounds bounds;
     private final boolean locked;
+    private final UiTheme theme;
+    private final int logoWidth;
     private final List<Item> items = new ArrayList<>();
     private final int addX;
 
-    TabBar(@NotNull Bounds window, boolean locked, @NotNull List<Label> labels, @NotNull TextMeasurer measurer) {
+    TabBar(
+            @NotNull Bounds window,
+            boolean locked,
+            @NotNull List<Label> labels,
+            @NotNull TextMeasurer measurer,
+            @NotNull UiTheme theme
+    ) {
+        this.theme = theme;
         this.bounds = new Bounds(window.x(), window.y(), window.width(), HEIGHT);
         this.locked = locked;
 
-        int room = bounds.width() - ADD_WIDTH - HANDLE_WIDTH - GRIP_WIDTH;
+        boolean hasLogo = theme.logo() != null && window.width() >= MIN_WIDTH_FOR_LOGO;
+        this.logoWidth = hasLogo ? theme.logo().widthFor(LOGO_HEIGHT, MAX_LOGO_WIDTH) : 0;
+        int room = bounds.width() - ADD_WIDTH - HANDLE_WIDTH - GRIP_WIDTH - logoWidth;
         int wanted = labels.stream().mapToInt(label -> width(label, measurer) + GAP).sum();
         int widest = wanted <= room ? Integer.MAX_VALUE : room / labels.size() - GAP;
         int x = bounds.x();
@@ -51,11 +66,11 @@ class TabBar {
 
     void draw(@NotNull Canvas canvas, boolean current) {
         int y = bounds.y();
-        canvas.fill(bounds.x(), y, bounds.width(), HEIGHT, BACKGROUND);
+        canvas.fill(bounds.x(), y, bounds.width(), HEIGHT, OPACITY | theme.background() & 0xFFFFFF);
         for (Item item : items) {
             Label label = item.label;
             if (label.active) {
-                int mark = current ? Palette.ACCENT : Palette.MUTED_TEXT;
+                int mark = current ? theme.accent() : Palette.MUTED_TEXT;
                 canvas.box(item.x, y, item.width, HEIGHT, RADIUS, ACTIVE_COLOR);
                 canvas.box(item.x + PADDING, y + HEIGHT - MARK_HEIGHT, item.width - 2 * PADDING, MARK_HEIGHT, 1, mark);
             }
@@ -64,6 +79,9 @@ class TabBar {
             ));
         }
         canvas.text(ChatText.of("+"), addX + 3, y + 2, Palette.MUTED_TEXT);
+        if (logoWidth > 0) {
+            canvas.picture(theme.logo(), bounds.right() - GRIP_WIDTH - logoWidth, y + 1, logoWidth, LOGO_HEIGHT);
+        }
         if (!locked) drawGrip(canvas);
     }
 
@@ -102,18 +120,18 @@ class TabBar {
         canvas.fill(right - 1, top, 1, 5, Palette.MUTED_TEXT);
     }
 
-    private static int width(Label label, TextMeasurer measurer) {
+    private int width(Label label, TextMeasurer measurer) {
         return 2 * PADDING + text(label).spans().stream()
                 .mapToInt(span -> measurer.width(span.content(), span.style()))
                 .sum();
     }
 
-    private static ChatText text(Label label) {
+    private ChatText text(Label label) {
         ChatText name = ChatText.of(label.name);
         if (label.unread == 0) return name;
 
         String count = label.unread > 99 ? " 99+" : " " + label.unread;
-        return name.append(ChatText.of(count, TextStyle.EMPTY.withColor(Palette.ACCENT & 0xFFFFFF)));
+        return name.append(ChatText.of(count, TextStyle.EMPTY.withColor(theme.accent() & 0xFFFFFF)));
     }
 
     record Label(@NotNull String tab, @NotNull String name, int unread, boolean active) {

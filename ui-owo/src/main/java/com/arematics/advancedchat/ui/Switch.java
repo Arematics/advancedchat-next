@@ -32,9 +32,9 @@ class Switch extends CheckboxComponent {
         float progress = on.towards(selected());
         int top = getY() + (height - HEIGHT) / 2;
         int margin = (HEIGHT - KNOB) / 2;
-        int off = isHovered ? Palette.CONTROL_POINTED : Palette.CONTROL;
+        int off = isHovered ? theme.look().controlPointed() : theme.look().control();
         int knob = getX() + margin + Math.round(progress * (WIDTH - 2 * margin - KNOB));
-        theme.box(graphics, getX(), top, WIDTH, HEIGHT, HEIGHT / 2, Glide.mix(progress, off, Palette.ACCENT));
+        theme.box(graphics, getX(), top, WIDTH, HEIGHT, HEIGHT / 2, Glide.mix(progress, off, theme.look().accent()));
         theme.box(
                 graphics, knob, top + margin, KNOB, KNOB, KNOB / 2,
                 Glide.mix(progress, Palette.MUTED_TEXT, 0xFFFFFFFF)

@@ -23,7 +23,7 @@ class Swatch extends FlatButton {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        int border = isHovered ? Palette.TEXT : Palette.CONTROL_POINTED;
+        int border = isHovered ? Palette.TEXT : theme.look().controlPointed();
         theme.outlined(graphics, getX(), getY(), width, height, border, 0xFF000000 | color.getAsInt());
     }
 

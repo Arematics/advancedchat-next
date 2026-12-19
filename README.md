@@ -1,7 +1,7 @@
 # advancedchat-next
 
 Working title. A new chat mod for Minecraft (Fabric, first target 26.3) with chat windows, tabs, filters, macros, a chat
-log and server-provided views.
+log and setups suggested by servers.
 
 > **AI-managed project.** The code, tests and documentation of this project are written and maintained by AI (Claude)
 > under human direction. Please keep that in mind when you review, use or contribute to it.
@@ -35,6 +35,10 @@ The chat input helps while typing, using the suggestion list of the game:
 
 A right click on a message opens a menu: copy it, reply to its player, create a filter from it or remove it for yourself.
 
+Servers can suggest a chat setup, a different one for every group of players. You see what it contains before you accept it,
+it only counts on that server, and updates arrive automatically or after asking you. The chat and its
+settings can take over the colors and the logo of the server. It needs the plugin, see [docs/server.md](docs/server.md).
+
 There are no macros, chat log or themes yet.
 
 ## Modules
@@ -46,6 +50,7 @@ There are no macros, chat log or themes yet.
 | `platform-mc-26.3` | Adapter for Minecraft 26.3: text, messages, actions, drawing | Minecraft |
 | `ui-owo` | Adapter for owo-lib: turns `UiNode` trees into screens | both |
 | `app-fabric` | Entry point that connects everything, adapter tests | both |
+| `paper` | Plugin for servers: chooses the setup of a player, service for other plugins | no, only Paper |
 
 See [docs/architecture.md](docs/architecture.md).
 
@@ -78,6 +83,12 @@ The same tests against the jar players install:
 ```
 
 `-Ponly=filters,input` runs only some parts of `runClientGameTest` while working on them.
+
+With a real Paper server. The folder has to contain `Paper.jar` and is only read:
+
+```bash
+EULA=true scripts/paper-test.sh <folder>
+```
 
 ## Credits and license
 

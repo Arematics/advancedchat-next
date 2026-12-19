@@ -1,15 +1,20 @@
 package com.arematics.advancedchat.ui;
 
 import java.util.function.Function;
+import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
-import com.arematics.advancedchat.api.ui.Palette;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import io.wispforest.owo.ui.container.ScrollContainer;
 import io.wispforest.owo.ui.core.Surface;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 
-/** Shapes all components are made of. Nothing is drawn with the textures of the game. */
-record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases) {
+/**
+ * Shapes all components are made of. Nothing is drawn with the textures of the game.
+ *
+ * @param colors may change while a screen is open
+ */
+record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases, @NotNull Supplier<UiTheme> colors) {
 
     static final int RADIUS = 4;
     static final int CONTROL_HEIGHT = 18;
@@ -17,6 +22,11 @@ record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases) {
 
     private static final int PANEL_RADIUS = 8;
     private static final int SCROLLBAR_WIDTH = 3;
+
+    /** Asked for every frame, so open screens change with it. */
+    @NotNull UiTheme look() {
+        return colors.get();
+    }
 
     void box(@NotNull GuiGraphicsExtractor graphics, int x, int y, int width, int height, int radius, int argb) {
         canvases.apply(graphics).box(x, y, width, height, radius, argb);
@@ -29,27 +39,33 @@ record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases) {
     @NotNull Surface panel() {
         return (graphics, component) -> outlined(
                 graphics, component.x(), component.y(), component.width(), component.height(),
-                PANEL_RADIUS, Palette.BORDER, Palette.PANEL
+                PANEL_RADIUS, look().outline(), look().background()
         );
     }
 
     @NotNull Surface menu() {
         return (graphics, component) -> outlined(
                 graphics, component.x(), component.y(), component.width(), component.height(),
-                Palette.CONTROL_POINTED, Palette.CARD
+                menuBorder(), look().card()
         );
     }
 
     @NotNull Surface card() {
         return (graphics, component) -> box(
-                graphics, component.x(), component.y(), component.width(), component.height(), RADIUS, Palette.CARD
+                graphics, component.x(), component.y(), component.width(), component.height(), RADIUS, look().card()
         );
     }
 
     @NotNull ScrollContainer.Scrollbar scrollbar() {
         return (graphics, x, y, width, height, trackX, trackY, trackWidth, trackHeight, time, direction, active) -> {
-            if (active) box(graphics, x, y, width, height, SCROLLBAR_WIDTH / 2, Palette.CONTROL_POINTED);
+            if (active) box(graphics, x, y, width, height, SCROLLBAR_WIDTH / 2, look().controlPointed());
         };
+    }
+
+    /** Lies on top of controls, so it needs more contrast. */
+    private int menuBorder() {
+        UiTheme look = look();
+        return look.border() == null ? look.controlPointed() : look.border();
     }
 
     int scrollbarWidth() {

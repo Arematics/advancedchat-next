@@ -1,0 +1,8 @@
+name: AdvancedChatTest
+version: '1'
+main: com.arematics.advancedchat.paper.test.TestPlugin
+api-version: '26.3'
+depend: [AdvancedChatNext]
+commands:
+  chattest:
+    description: Steps of the test with a real server

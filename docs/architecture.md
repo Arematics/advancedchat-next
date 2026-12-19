@@ -79,8 +79,8 @@ and the option to turn suggestions off work as usual. Commands are left to the g
 
 ## One look for everything
 
-Screens describe what a button means (`UiNode.Look`), not how it looks. The colors are in `Palette`, the shapes in `Theme`
-of the owo adapter. `RoundCorners` cuts round corners out of circles made for the real pixels, so they are smooth on every
+Screens describe what a button means (`UiNode.Look`), not how it looks. The colors are in `UiTheme`, which a server can
+replace, the shapes in `Theme` of the owo adapter. Colors are asked for every frame, so open screens change with them. `RoundCorners` cuts round corners out of circles made for the real pixels, so they are smooth on every
 GUI scale. The components still extend those of owo, so keyboard and narrator work like everywhere in the game.
 
 ## Heads belong to the first line
@@ -105,14 +105,29 @@ for players known only by name.
 
 ## Settings have layers
 
-Values come from the default, a server suggestion, the player or a server profile; later ones win. A suggestion therefore
-never replaces a choice of the player. Only the layer of the player is stored, in `config/advancedchat-next/settings.json`.
+Values come from the default, the player, the setup of the current server or the changes of the player to that setup; later
+ones win. `Settings.choose` finds the right layer: a setting the server has a say in only changes for this server. The layer
+of the player is stored in `config/advancedchat-next/settings.json`.
 
 - Values are stored as text. Invalid ones are ignored, unknown keys are kept for extensions that are missing right now.
 - A damaged file is copied to `settings.json.broken` before defaults are used.
 - A `Setting` needs the texts `advancedchat.setting.<key>` and `advancedchat.setting.<key>.description`, a `SettingsPage`
   needs `advancedchat.page.<id>`. The screen builds itself from that.
 - Screens change through `UiView.replace`. Only the named slot is rebuilt, so focus and scrolling stay.
+
+## A server suggests, the player decides
+
+`ServerLink` understands the messages of a server and `ServerConfigs` keeps the decisions of the player, for every address
+and setup, in `config/advancedchat-next/servers.json`. See [server.md](server.md) for how it works for players and servers.
+
+- Nothing of a setup is used before the player has agreed, and only what was shown. Auto update is the exception the
+  player can turn off.
+- The accepted setup is stored, so the chat looks right from the first moment after joining.
+- Tabs of a server live in a copy of the layout that belongs to this server. Ids start with `server:`.
+- Nothing from a server is trusted. `ConfigReader` only knows harmless parts and limits their size and number;
+  `Picture` checks the size before anything is unpacked. The mod sends nothing to the server.
+- The question always shows the address, which the server cannot choose.
+- The plugin uses the same reader, so mistakes are found when a file is loaded.
 
 ## Licensing rules
 

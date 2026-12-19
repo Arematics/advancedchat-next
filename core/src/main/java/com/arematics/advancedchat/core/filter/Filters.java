@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import com.arematics.advancedchat.api.extension.MessageProcessor;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.Notifier;
@@ -26,6 +27,7 @@ public class Filters implements MessageProcessor {
     private final InstantSource clock;
     private final Map<String, Integer> hits = new HashMap<>();
     private List<ChatFilter> filters;
+    private List<ChatFilter> serverFilters = List.of();
     private FilterRun run;
     private Instant lastSound = Instant.MIN;
 
@@ -50,7 +52,17 @@ public class Filters implements MessageProcessor {
     /** Takes effect for new messages. */
     public void set(@NotNull List<ChatFilter> filters) {
         this.filters = List.copyOf(filters);
-        this.run = new FilterRun(this.filters);
+        refresh();
+    }
+
+    /** Filters of the current server. They work before those of the player, who does not see them in the own list. */
+    public void setServerFilters(@NotNull List<ChatFilter> filters) {
+        this.serverFilters = List.copyOf(filters);
+        refresh();
+    }
+
+    private void refresh() {
+        run = new FilterRun(Stream.concat(serverFilters.stream(), filters.stream()).toList());
     }
 
     /** @return how many messages a filter has found since the start of the game */

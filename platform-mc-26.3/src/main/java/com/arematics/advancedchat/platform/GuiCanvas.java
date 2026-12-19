@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Picture;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
@@ -26,8 +27,7 @@ public class GuiCanvas implements Canvas {
     private final GuiGraphicsExtractor graphics;
     private final Font font;
     private final TextConverter converter;
-    private final PlayerHeads heads;
-    private final RoundCorners corners;
+    private final Textures textures;
     private final Pointer pointer;
     private final ActiveTextCollector texts;
     private ActiveTextCollector.Parameters parameters;
@@ -36,15 +36,13 @@ public class GuiCanvas implements Canvas {
             @NotNull GuiGraphicsExtractor graphics,
             @NotNull Font font,
             @NotNull TextConverter converter,
-            @NotNull PlayerHeads heads,
-            @NotNull RoundCorners corners,
+            @NotNull Textures textures,
             @NotNull Pointer pointer
     ) {
         this.graphics = graphics;
         this.font = font;
         this.converter = converter;
-        this.heads = heads;
-        this.corners = corners;
+        this.textures = textures;
         this.pointer = pointer;
         this.texts = pointer.active
                 ? graphics.textRenderer(HoveredTextEffects.TOOLTIP_AND_CURSOR, insertionCursor())
@@ -75,12 +73,17 @@ public class GuiCanvas implements Canvas {
 
     @Override
     public void box(int x, int y, int width, int height, int radius, int argb) {
-        corners.draw(graphics, x, y, width, height, radius, argb);
+        textures.corners().draw(graphics, x, y, width, height, radius, argb);
+    }
+
+    @Override
+    public void picture(@NotNull Picture picture, int x, int y, int width, int height) {
+        textures.pictures().draw(graphics, picture, x, y, width, height);
     }
 
     @Override
     public void head(@NotNull UUID player, int x, int y, int size, float opacity) {
-        heads.draw(graphics, player, x, y, size, opacity);
+        textures.heads().draw(graphics, player, x, y, size, opacity);
     }
 
     @Override
@@ -88,7 +91,7 @@ public class GuiCanvas implements Canvas {
         graphics.pose().pushMatrix();
         try {
             graphics.pose().translate((float) x, (float) y).scale((float) scale, (float) scale);
-            drawing.accept(new GuiCanvas(graphics, font, converter, heads, corners, pointed ? pointer : Pointer.NONE));
+            drawing.accept(new GuiCanvas(graphics, font, converter, textures, pointed ? pointer : Pointer.NONE));
         } finally {
             graphics.pose().popMatrix();
         }

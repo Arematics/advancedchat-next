@@ -15,6 +15,11 @@ public final class ChatSettings {
     public static final Setting<Boolean> INDICATORS = new Setting<>("look.indicators", new SettingType.Toggle(), true);
     public static final Setting<Boolean> HEADS = new Setting<>("look.heads", new SettingType.Toggle(), true);
 
+    /** Off for players who always want the same look. */
+    public static final Setting<Boolean> SERVER_THEME = new Setting<>(
+            "look.server_theme", new SettingType.Toggle(), true
+    );
+
     public static final Setting<Boolean> TIME_ENABLED = new Setting<>("time.enabled", new SettingType.Toggle(), false);
     public static final Setting<String> TIME_FORMAT = new Setting<>(
             "time.format",
@@ -51,7 +56,7 @@ public final class ChatSettings {
     );
 
     public static final List<SettingsPage> PAGES = List.of(
-            new SettingsPage("look", List.of(HEADS, VISIBLE_SECONDS, BACKGROUND, INDICATORS)),
+            new SettingsPage("look", List.of(HEADS, VISIBLE_SECONDS, BACKGROUND, INDICATORS, SERVER_THEME)),
             new SettingsPage("time", List.of(TIME_ENABLED, TIME_FORMAT, TIME_COLOR)),
             new SettingsPage("players", List.of(FIND_SENDER, SENDER_PATTERN)),
             new SettingsPage("input", List.of(SHORTCODES, MENTIONS, CALCULATOR, COLOR_CODES)),

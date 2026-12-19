@@ -1,11 +1,13 @@
 package com.arematics.advancedchat.core.config;
 
-/** Where a value comes from. Later layers win, so a server can suggest something but never replace a choice of the player. */
+/** Where a value comes from. Later layers win. */
 public enum Layer {
 
     DEFAULT,
-    SERVER_SUGGESTION,
     USER,
-    SERVER_PROFILE
+    /** From the configuration of the current server, if the player has accepted it. Gone after leaving. */
+    SERVER,
+    /** What the player has changed about the configuration of the server. Other servers do not notice it. */
+    USER_ON_SERVER
 
 }

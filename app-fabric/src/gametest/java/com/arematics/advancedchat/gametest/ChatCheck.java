@@ -203,7 +203,7 @@ class ChatCheck {
     }
 
     private ChatOverlay overlay(ChatDisplay display) {
-        return context.computeOnClient(mc -> new ChatOverlay(mc, display, chat.converter(), chat.heads(), chat.corners(), NOPLogger.NOP_LOGGER));
+        return context.computeOnClient(mc -> new ChatOverlay(mc, display, chat.converter(), chat.textures(), NOPLogger.NOP_LOGGER));
     }
 
     private void openChat() {

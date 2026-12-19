@@ -1,12 +1,15 @@
 package com.arematics.advancedchat.ui;
 
 import java.util.function.Function;
+import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.Palette;
+import com.arematics.advancedchat.api.ui.Picture;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiNode.Look;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.api.ui.UiView;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.UIComponents;
@@ -31,14 +34,18 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private static final int MAX_WIDTH = 480;
     private static final int MAX_HEIGHT = 320;
     private static final int MARGIN = 10;
+    private static final int LOGO_HEIGHT = 18;
+    private static final int MAX_LOGO_WIDTH = 90;
 
     private final @Nullable Screen parent;
     private final UiNode node;
     private final UiHandler handler;
+    private final Theme theme;
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
     private @Nullable UiNodeComponents components;
     private @Nullable FlowLayout panel;
+    private @Nullable FlowLayout header;
 
     /** @param parent shown again after closing */
     UiNodeScreen(
@@ -46,6 +53,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
             @Nullable Screen parent,
             @NotNull UiNode node,
             @NotNull UiHandler handler,
+            @NotNull Supplier<UiTheme> colors,
             @NotNull Function<ChatText, Component> textConverter,
             @NotNull Function<GuiGraphicsExtractor, Canvas> canvases
     ) {
@@ -54,6 +62,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         this.canvases = canvases;
         this.node = node;
         this.handler = handler;
+        this.theme = new Theme(canvases, colors);
         this.textConverter = textConverter;
     }
 
@@ -78,11 +87,17 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         handler.onClose();
     }
 
-    /** Also runs when the size of the game window changes. */
+    /** Also runs when the size of the game window changes and when the player comes back from another screen. */
     @Override
     protected void init() {
         super.init();
-        if (panel != null) panel.sizing(panelWidth(), panelHeight());
+        if (panel == null) return;
+
+        panel.sizing(panelWidth(), panelHeight());
+        // Another screen may have changed the theme, and with it the logo
+        panel.removeChild(header);
+        header = header();
+        panel.child(0, header);
     }
 
     @Override
@@ -92,11 +107,11 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
 
     @Override
     protected void build(FlowLayout root) {
-        components = new UiNodeComponents(this, root, handler, textConverter, canvases);
+        components = new UiNodeComponents(this, root, handler, textConverter, canvases, theme);
 
-        Theme theme = new Theme(canvases);
         panel = UIContainers.verticalFlow(panelWidth(), panelHeight());
-        panel.child(header(theme))
+        header = header();
+        panel.child(header)
                 .child(components.createRoot(node))
                 .gap(UiNodeComponents.GAP)
                 .padding(Insets.of(8))
@@ -108,13 +123,19 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
                 .surface(Surface.blur(4, 8).and(Surface.flat(Palette.BACKDROP)));
     }
 
-    private FlowLayout header(Theme theme) {
+    private FlowLayout header() {
         Component name = title.copy().withStyle(ChatFormatting.BOLD);
         FlowLayout header = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content());
-        header.child(UIComponents.label(name).color(Color.ofArgb(Palette.TEXT)).horizontalSizing(Sizing.expand()))
-                .child(new FlatButton(theme, Look.QUIET, Component.literal("×"), ignored -> onClose()))
+        Picture logo = theme.look().logo();
+        if (logo != null) {
+            int width = logo.widthFor(LOGO_HEIGHT, MAX_LOGO_WIDTH);
+            header.child(new PictureComponent(theme, logo, width, LOGO_HEIGHT));
+        }
+        header.child(UIComponents.label(name).color(Color.ofArgb(Palette.TEXT)).horizontalSizing(Sizing.expand()));
+        header.child(new FlatButton(theme, Look.QUIET, Component.literal("×"), ignored -> onClose()))
                 .verticalAlignment(VerticalAlignment.CENTER)
                 .padding(Insets.left(2));
+        header.gap(UiNodeComponents.GAP);
         return header;
     }
 

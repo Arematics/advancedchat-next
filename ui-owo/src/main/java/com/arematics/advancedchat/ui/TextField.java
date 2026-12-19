@@ -24,9 +24,9 @@ class TextField extends TextBoxComponent {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        int border = isFocused() ? Palette.ACCENT : isHovered() ? Palette.CONTROL_POINTED : Palette.BORDER;
+        int border = isFocused() ? theme.look().accent() : isHovered() ? theme.look().controlPointed() : theme.look().outline();
         // owo leaves one pixel on each side for the border of the game
-        theme.outlined(graphics, getX() - 1, getY() - 1, width + 2, height + 2, border, Palette.FIELD);
+        theme.outlined(graphics, getX() - 1, getY() - 1, width + 2, height + 2, border, theme.look().field());
 
         drawing = true;
         super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);

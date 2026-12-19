@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Picture;
 
 /** Remembers what is drawn instead of drawing it. */
 public class Recorder implements Canvas {
@@ -16,6 +17,7 @@ public class Recorder implements Canvas {
     private final List<Integer> textAlpha = new ArrayList<>();
     private final List<Integer> textLeft = new ArrayList<>();
     private final List<Integer> fills = new ArrayList<>();
+    private final List<Picture> pictures = new ArrayList<>();
     private final List<UUID> heads = new ArrayList<>();
 
     @Override
@@ -45,6 +47,11 @@ public class Recorder implements Canvas {
     }
 
     @Override
+    public void picture(Picture picture, int x, int y, int width, int height) {
+        pictures.add(picture);
+    }
+
+    @Override
     public void clipped(int x, int y, int width, int height, Runnable drawing) {
         drawing.run();
     }
@@ -64,6 +71,10 @@ public class Recorder implements Canvas {
 
     public List<Integer> textLeft() {
         return textLeft;
+    }
+
+    public List<Picture> pictures() {
+        return pictures;
     }
 
     public List<UUID> heads() {

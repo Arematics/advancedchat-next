@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -15,6 +16,8 @@ import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.ChatArea;
 import com.arematics.advancedchat.api.platform.ChatFrame;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Picture;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.FixedWidth;
 import com.arematics.advancedchat.core.MessageHistory;
@@ -40,6 +43,24 @@ class ChatLayoutTest {
         chat = new ChatLayout(history, new FixedWidth(), () -> now, ChatStyle.DEFAULT, layout, actions);
         history.addListener(chat);
         draw(0, 0);
+    }
+
+    @Test
+    void themeShowsWhileTheChatIsOpen() {
+        Picture logo = new Picture(ByteBuffer.allocate(40)
+                .putLong(0x89504E470D0A1A0AL).putInt(13).putInt(0x49484452).putInt(8).putInt(8)
+                .array());
+        int border = 0xFF123456;
+        assertFalse(record(true).fills().contains(border));
+
+        chat.setTheme(new UiTheme(0x28A0FF, 0x101830, border, logo));
+        Recorder open = record(true);
+        assertTrue(open.fills().containsAll(List.of(border, 0xFF28A0FF)));
+        assertEquals(List.of(logo), open.pictures());
+
+        Recorder closed = record(false);
+        assertFalse(closed.fills().contains(border));
+        assertTrue(closed.pictures().isEmpty());
     }
 
     @Test
@@ -284,6 +305,13 @@ class ChatLayoutTest {
         Recorder canvas = new Recorder();
         chat.draw(canvas, frame(pointerX, pointerY));
         return canvas.texts();
+    }
+
+    private Recorder record(boolean open) {
+        Recorder canvas = new Recorder();
+        ChatArea area = new ChatArea(100, 150, 10, 9, 8, 1, 1, open);
+        chat.draw(canvas, new ChatFrame(400, 200, 0, 0, 1, area));
+        return canvas;
     }
 
     private ChatFrame frame(int pointerX, int pointerY) {

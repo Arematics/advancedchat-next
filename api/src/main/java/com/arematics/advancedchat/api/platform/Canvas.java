@@ -3,6 +3,7 @@ package com.arematics.advancedchat.api.platform;
 import java.util.UUID;
 import java.util.function.Consumer;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.Picture;
 import org.jetbrains.annotations.NotNull;
 
 /** Drawing surface for views that cannot be described as {@code UiNode}s, above all the chat lines. */
@@ -21,6 +22,8 @@ public interface Canvas {
 
     /** Draws the head of a player. It may look like a default skin, for example until the right one is loaded. */
     void head(@NotNull UUID player, int x, int y, int size, float opacity);
+
+    void picture(@NotNull Picture picture, int x, int y, int width, int height);
 
     /**
      * Draws with an own origin and scale.

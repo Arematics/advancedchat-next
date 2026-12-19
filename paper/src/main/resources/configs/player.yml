@@ -1,0 +1,10 @@
+name: "Recommended chat setup"
+description: "What most players here use"
+
+settings:
+  time.enabled: true
+
+tabs:
+  - id: players
+    name: "Players"
+    match: players

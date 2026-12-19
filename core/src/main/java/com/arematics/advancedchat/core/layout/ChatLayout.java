@@ -19,6 +19,7 @@ import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.ChatDisplay;
 import com.arematics.advancedchat.api.platform.ChatFrame;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.ChatWindow;
 import com.arematics.advancedchat.core.HistoryListener;
@@ -42,6 +43,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     private final Map<String, TabView> views = new HashMap<>();
     private Layout layout;
     private ChatStyle style;
+    private UiTheme theme = UiTheme.DEFAULT;
     private Set<MessageSource> sources = EnumSet.allOf(MessageSource.class);
     private String current;
     private @Nullable ChatFrame frame;
@@ -89,6 +91,10 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         views.values().forEach(view -> view.content().setStyle(style));
     }
 
+    public void setTheme(@NotNull UiTheme theme) {
+        this.theme = theme;
+    }
+
     @Override
     public void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame) {
         this.frame = frame;
@@ -106,10 +112,13 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
             double left = view.bounds().x() + WindowView.INDENT * view.scale();
             if (focused) showSize(canvas, view.bounds());
             canvas.layer(left, view.bottom(), view.scale(), index == pointed, layer -> content.draw(layer, view.area()));
-            if (focused) bar(window, view).draw(canvas, window.active().equals(current));
+            if (focused) {
+                bar(window, view).draw(canvas, window.active().equals(current));
+                drawBorder(canvas, view.bounds());
+            }
         }
         if (drag != null) drag.draw(canvas, frame);
-        if (menu != null) menu.draw(canvas, frame);
+        if (menu != null) menu.draw(canvas, frame, theme);
     }
 
     /** A window with few messages would otherwise look smaller than it is. */
@@ -298,6 +307,17 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         setLayout(layout.detach(tab, Placement.of(bounds, frame.screenWidth(), frame.screenHeight())));
     }
 
+    private void drawBorder(Canvas canvas, Bounds bounds) {
+        if (theme.border() == null) return;
+
+        int color = theme.border();
+        // The newest line ends right at the bottom, so that side is below the window
+        canvas.fill(bounds.x(), bounds.y(), bounds.width(), 1, color);
+        canvas.fill(bounds.x(), bounds.y() + bounds.height(), bounds.width(), 1, color);
+        canvas.fill(bounds.x(), bounds.y() + 1, 1, bounds.height() - 1, color);
+        canvas.fill(bounds.right() - 1, bounds.y() + 1, 1, bounds.height() - 1, color);
+    }
+
     private String nameOf(String tab) {
         return actions.nameOf(Objects.requireNonNull(layout.tab(tab)));
     }
@@ -331,7 +351,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         List<TabBar.Label> labels = window.tabs().stream().map(id -> new TabBar.Label(
                 id, nameOf(id), views.get(id).unread(), id.equals(window.active())
         )).toList();
-        return new TabBar(view.bounds(), window.locked(), labels, measurer);
+        return new TabBar(view.bounds(), window.locked(), labels, measurer, theme);
     }
 
     private void updateFilters() {

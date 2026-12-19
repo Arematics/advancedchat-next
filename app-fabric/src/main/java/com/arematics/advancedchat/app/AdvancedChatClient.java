@@ -3,6 +3,8 @@ package com.arematics.advancedchat.app;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -18,8 +20,18 @@ public class AdvancedChatClient implements ClientModInitializer {
     public void onInitializeClient() {
         // Font and chat do not exist before the client has started
         Path folder = FabricLoader.getInstance().getConfigDir().resolve("advancedchat-next");
-        ClientLifecycleEvents.CLIENT_STARTED.register(minecraft ->
-                chat = new AdvancedChat(minecraft, LOGGER, folder));
+        ServerChannel.register();
+        ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> {
+            AdvancedChat started = new AdvancedChat(minecraft, LOGGER, folder);
+            ServerChannel.listen(started::receiveFromServer);
+            chat = started;
+        });
+        ClientPlayConnectionEvents.JOIN.register((listener, sender, minecraft) -> {
+            if (chat != null) chat.joinServer();
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+            if (chat != null) chat.tick();
+        });
 
         // Key mappings have to be registered before the client has started
         new SettingsAccess(this::openSettings).register();

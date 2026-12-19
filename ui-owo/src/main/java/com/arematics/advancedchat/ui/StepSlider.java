@@ -40,8 +40,8 @@ class StepSlider extends DiscreteSliderComponent {
 
         int top = getY() + height - (KNOB + TRACK_HEIGHT) / 2;
         int knob = getX() + (int) (value * (width - KNOB));
-        theme.box(graphics, getX(), top, width, TRACK_HEIGHT, TRACK_HEIGHT / 2, Palette.CONTROL);
-        theme.box(graphics, getX(), top, knob - getX() + KNOB / 2, TRACK_HEIGHT, TRACK_HEIGHT / 2, Palette.ACCENT);
+        theme.box(graphics, getX(), top, width, TRACK_HEIGHT, TRACK_HEIGHT / 2, theme.look().control());
+        theme.box(graphics, getX(), top, knob - getX() + KNOB / 2, TRACK_HEIGHT, TRACK_HEIGHT / 2, theme.look().accent());
         theme.box(graphics, knob, getY() + height - KNOB, KNOB, KNOB, KNOB / 2, isHovered ? 0xFFFFFFFF : Palette.TEXT);
         handleCursor(graphics);
     }
