@@ -21,7 +21,9 @@
 > **This project is AI-managed.** Code, tests, texts and the logo are made and maintained by AI (Claude) under human
 > direction. Please keep that in mind when you use it, review it or contribute.
 >
-> **Status:** working title and not released yet. Names, files and the API can still change.
+> **Status:** an early version. Files and the API can still change.
+>
+> The mod currently bundles [owo-lib](https://github.com/wisp-forest/owo-lib) (MIT), you do not have to install it.
 
 ## What it can do
 
@@ -80,6 +82,18 @@ server remembers which one you use there.
 
 ## Try it out
 
+Download the [latest release](https://github.com/Arematics/advancedchat-next/releases/latest):
+
+| File | Goes into |
+|---|---|
+| `advancedchat-next-<version>.jar` | `mods` of the game, with Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api) |
+| `advancedchat-next-velocity-<version>.jar` | `plugins` of the proxy, for a network |
+| `advancedchat-next-paper-<version>.jar` | `plugins` of the server, only without a proxy |
+
+Players only need the mod. How to set up the plugins is described in [docs/server.md](docs/server.md).
+
+### Build it yourself
+
 You need [JDK 25](https://adoptium.net) and `git`, on Windows also WSL or Git Bash. Build owo-lib once, this takes a few
 minutes. Then start the game with the mod:
 
@@ -91,12 +105,7 @@ scripts/install-owo.sh
 ./gradlew :app-fabric:runClient
 ```
 
-**In your own game.** `./gradlew build` creates `app-fabric/build/libs/advancedchat-next-<version>.jar`. Put it into the
-`mods` folder of an installation with Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api). owo-lib is
-included.
-
-**On your server.** The plugin for a server is in `paper/build/libs`, the one for a network with a Velocity proxy in
-`velocity/build/libs`. How to set them up is described in [docs/server.md](docs/server.md).
+`./gradlew build` creates the files of a release in `app-fabric/build/libs`, `paper/build/libs` and `velocity/build/libs`.
 
 ## Supported Minecraft versions
 

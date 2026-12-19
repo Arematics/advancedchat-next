@@ -25,7 +25,7 @@ become a prerelease.
 | Workflow | When | What |
 |---|---|---|
 | `build.yml` | Every push to `main`, pull requests, releases | Build, tests without the game, jars as a download |
-| `release.yml` | Tags `v*` | Check, build, GitHub release |
+| `release.yml` | Tags `v*` | Check, build, GitHub release with the mod and both plugins, upload to Modrinth |
 
 Actions are pinned to a commit, since a tag of an action can be changed by others.
 
@@ -33,15 +33,15 @@ Actions are pinned to a commit, since a tag of an action can be changed by other
 
 | Place | State |
 |---|---|
-| GitHub Releases | Works with the tag |
+| GitHub Releases | Works with the tag, the mod and the plugins for Paper and Velocity |
 | CurseForge | Asks for a visible note on AI-made pictures that could mislead (December 2026). No automatic upload yet. |
-| Modrinth | **Probably not possible publicly at the moment**, see below. |
+| Modrinth | Uploads all three files if the secret `MODRINTH_TOKEN` (scope `VERSION_CREATE`) exists. Read below first. |
 
 [Modrinth's rules](https://modrinth.com/legal/rules) (section 6, since August 2026) do not allow public projects whose
 content is mainly the output of generative AI, nor AI-made icons, banners and other pictures. That describes this project.
 Its [help page](https://support.modrinth.com/en/articles/16551575-disclosure-and-usage-of-ai) says that such projects can
-in most cases still be unlisted. Ask their moderation before uploading anything, describe honestly how the project is made,
-and do not add an automatic upload until they have agreed. Screenshots of the game show the real mod, the logo is AI-made.
+in most cases still be unlisted. Ask their moderation before adding the token, describe honestly how the project is made and
+turn on the note about AI-generated content. Screenshots of the game show the real mod, the logo is AI-made.
 
 ## Before the first public release
 

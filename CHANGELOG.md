@@ -4,6 +4,8 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+## 0.1.1
+
 ### Added
 
 - Servers can suggest windows for their tabs
