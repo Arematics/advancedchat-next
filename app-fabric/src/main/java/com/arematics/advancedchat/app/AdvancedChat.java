@@ -15,6 +15,7 @@ import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.MessageHistory;
 import com.arematics.advancedchat.core.MessageIntake;
 import com.arematics.advancedchat.core.MessagePipeline;
+import com.arematics.advancedchat.core.SenderFinder;
 import com.arematics.advancedchat.core.config.Layer;
 import com.arematics.advancedchat.core.config.Settings;
 import com.arematics.advancedchat.core.config.SettingsFile;
@@ -39,6 +40,7 @@ import com.arematics.advancedchat.platform.GuiCanvas;
 import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftNotifier;
+import com.arematics.advancedchat.platform.MinecraftPlayers;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.ui.OwoUiScreens;
 import net.minecraft.client.Minecraft;
@@ -50,6 +52,8 @@ import org.slf4j.Logger;
 /** Connects the pure modules with the adapters. */
 public class AdvancedChat {
 
+    /** Filters can ask for the sender, so it has to be known before. */
+    private static final int SENDER_ORDER = 0;
     private static final int FILTER_ORDER = 100;
 
     private final TextConverter converter = new TextConverter();
@@ -60,6 +64,7 @@ public class AdvancedChat {
     private final LayoutFile layoutFile;
     private final ChatLayout layout;
     private final FilterFile filterFile;
+    private final SenderFinder senderFinder;
     private final Filters filters;
     private final FilterScreens filterScreens;
     private final MessageActions messageActions;
@@ -88,6 +93,7 @@ public class AdvancedChat {
         this.layout = new ChatLayout(
                 history, measurer, InstantSource.system(), ChatStyle.of(settings), loadLayout(), new Actions()
         );
+        this.senderFinder = new SenderFinder(new MinecraftPlayers(minecraft));
         Notifier notifier = new MinecraftNotifier(minecraft, converter);
         this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
         this.filterScreens = new FilterScreens(screens, filters, history, I18n::get, measurer, actions, notifier, this::saveFilters);
@@ -96,6 +102,9 @@ public class AdvancedChat {
 
         this.overlay = new ChatOverlay(minecraft, layout, converter, logger);
         history.addListener(layout);
+
+        pipeline.register("sender", SENDER_ORDER, senderFinder);
+        configureSenderFinder();
 
         MessageIntake intake = new MessageIntake(
                 pipeline, history, () -> settings.get(ChatSettings.CLEAR_ON_LEAVE)
@@ -162,11 +171,16 @@ public class AdvancedChat {
     private void applySettings() {
         history.configure(settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE));
         layout.setStyle(ChatStyle.of(settings));
+        configureSenderFinder();
         try {
             settingsFile.write(settings.values(Layer.USER));
         } catch (IOException exception) {
             logger.error("Could not save the settings", exception);
         }
+    }
+
+    private void configureSenderFinder() {
+        senderFinder.configure(settings.get(ChatSettings.FIND_SENDER), settings.get(ChatSettings.SENDER_PATTERN));
     }
 
     public @NotNull Filters filters() {

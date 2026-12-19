@@ -122,6 +122,18 @@ class SettingsCheck {
         pointer.clickAt("history.stack_range", 0.99, 0.5);
         expect("setting found by searching", ChatSettings.STACK_RANGE, 20);
 
+        pointer.click("page:players");
+        pointer.waitFor("players.pattern");
+        pointer.click("players.pattern");
+        context.getInput().typeChars("^(a");
+        context.waitTicks(2);
+        context.takeScreenshot("settings-players");
+        context.getInput().typeChars(")");
+        context.waitTick();
+        expect("own pattern", ChatSettings.SENDER_PATTERN, "^(a)");
+        pointer.waitFor("reset:players.pattern");
+        pointer.click("reset:players.pattern");
+
         pointer.click("page:history");
         pointer.waitFor("history.size");
         context.takeScreenshot("settings-history");

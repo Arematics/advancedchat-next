@@ -86,7 +86,7 @@
   "advancedchat.filter.exact_case": "Groß/klein beachten",
   "advancedchat.filter.exact_case.description": "Nur bei gleicher Schreibweise",
   "advancedchat.filter.source": "Nachrichten von",
-  "advancedchat.filter.source.description": "Viele Server senden Spielernachrichten als eigene",
+  "advancedchat.filter.source.description": "Spieler werden auf den meisten Servern erkannt",
   "advancedchat.filter.source.anyone": "Allen",
   "advancedchat.filter.source.players": "Spielern",
   "advancedchat.filter.source.server": "Dem Server",
@@ -149,5 +149,12 @@
   "advancedchat.menu.copy_original": "Original kopieren",
   "advancedchat.menu.reply": "%s antworten",
   "advancedchat.menu.filter": "Filter erstellen",
-  "advancedchat.menu.remove": "Bei mir entfernen"
+  "advancedchat.menu.remove": "Bei mir entfernen",
+  "advancedchat.page.players": "Spieler",
+  "advancedchat.settings.mistake": "Fehler",
+  "advancedchat.setting.players.find_sender": "Spieler erkennen",
+  "advancedchat.setting.players.find_sender.description": "Auch wenn der Server ihre Nachrichten als eigene sendet",
+  "advancedchat.setting.players.pattern": "Eigenes Muster",
+  "advancedchat.setting.players.pattern.description": "Für besondere Server. Die erste Gruppe ist der Name",
+  "advancedchat.setting.players.pattern.hint": "Keins"
 }

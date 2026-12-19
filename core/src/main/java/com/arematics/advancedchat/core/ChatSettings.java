@@ -32,9 +32,17 @@ public final class ChatSettings {
             "history.clear_on_leave", new SettingType.Toggle(), true
     );
 
+    public static final Setting<Boolean> FIND_SENDER = new Setting<>(
+            "players.find_sender", new SettingType.Toggle(), true
+    );
+    public static final Setting<String> SENDER_PATTERN = new Setting<>(
+            "players.pattern", new SettingType.Pattern(256), ""
+    );
+
     public static final List<SettingsPage> PAGES = List.of(
             new SettingsPage("look", List.of(VISIBLE_SECONDS, BACKGROUND, INDICATORS)),
             new SettingsPage("time", List.of(TIME_ENABLED, TIME_FORMAT, TIME_COLOR)),
+            new SettingsPage("players", List.of(FIND_SENDER, SENDER_PATTERN)),
             new SettingsPage("history", List.of(HISTORY_SIZE, STACK_RANGE, CLEAR_ON_LEAVE))
     );
 

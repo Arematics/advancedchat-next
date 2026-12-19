@@ -2,6 +2,7 @@ package com.arematics.advancedchat.gametest;
 
 import java.util.List;
 import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.message.Sender;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.core.filter.Replacement;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -9,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
 /** Uses the menu of a message in the open chat. Expects the default layout and no filters. */
@@ -57,6 +59,7 @@ class MenuCheck {
         Checks.equal("message is removed", LATER_MESSAGES, context.computeOnClient(mc -> messages().size()));
         checkFilter(name);
         checkScaled();
+        checkRecognizedPlayer(name);
         open.close();
     }
 
@@ -73,6 +76,41 @@ class MenuCheck {
         context.runOnClient(mc -> vanilla(mc).addServerSystemMessage(Component.literal("Later message 1")));
         Checks.equal("new filter works", LATER_MESSAGES, context.computeOnClient(mc -> messages().size()));
         context.runOnClient(mc -> chat.filters().set(List.of()));
+    }
+
+    /** Looks like the chat of a server with an own format. */
+    private void checkRecognizedPlayer(String name) {
+        sendSystem(Component.literal("[VIP] " + name + " [Team] » hello"));
+        Checks.equal("player in a server message", name, sender());
+        sendSystem(Component.literal(name + " joined the game"));
+        Checks.equal("joining is no message", null, sender());
+
+        Component nickname = Component.literal("Nicky").withStyle(style -> style
+                .withClickEvent(new ClickEvent.SuggestCommand("/msg Remote_1 ")));
+        sendSystem(Component.literal("[Lobby] ").append(nickname).append(": hello from afar"));
+        Checks.equal("nickname with a link", "Remote_1", sender());
+        Component shownName = context.computeOnClient(mc -> mc.player.getDisplayName());
+        sendSystem(Component.literal("").append(shownName).append(": hi"));
+        Checks.equal("name with the hover text of the game", name, sender());
+
+        sendSystem(Component.literal(name + ": newest"));
+        int y = screenHeight() - BOTTOM_MARGIN - LINE_HEIGHT / 2;
+        open.rightClickAt(20, y);
+        context.takeScreenshot("menu-recognized");
+        // Opens upwards: copy, reply, filter, remove
+        open.clickAt(28, y - 2 * ENTRY_HEIGHT - ENTRY_HEIGHT / 2);
+        Checks.equal("reply to a recognized player", "/msg " + name + " ", open.input());
+    }
+
+    private void sendSystem(Component message) {
+        context.runOnClient(mc -> vanilla(mc).addServerSystemMessage(message));
+    }
+
+    private String sender() {
+        return context.computeOnClient(mc -> {
+            Sender sender = messages().getLast().sender();
+            return sender == null ? null : sender.name();
+        });
     }
 
     private void checkScaled() {

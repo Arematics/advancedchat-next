@@ -52,7 +52,18 @@ A right click on a message opens `MessageMenu`. It is drawn by `ChatLayout` and 
 
 - It writes into the input through `ChatDisplay.startInput`, because the input belongs to vanilla.
 - Removing a message only affects the own history, the server does not notice it.
-- Replying needs a known sender. Many servers send player messages as their own, then the entry is missing.
+- Replying needs a known sender.
+
+## Senders are recognized, not trusted
+
+Many servers send the messages of players as their own. `SenderFinder` runs before the filters and looks for a name
+directly before a separator such as ":" or "»". Only tags in brackets may be in between.
+
+- The player list decides what a name is. A text that starts a private message or shows a player when hovered also
+  counts, which covers nicknames and players on other servers of a network.
+- `ChatMessage.source` stays as received, since the chat options of the game depend on it. Use `isFromPlayer` to ask
+  whether a player wrote the message.
+- A server can make any text look like a message of a player. Use the result for comfort, never for a security decision.
 
 ## Filters work on the shown text
 

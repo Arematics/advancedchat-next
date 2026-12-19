@@ -163,6 +163,9 @@ class FiltersTest {
         assertEquals("a", shown(fromAlex, when(FilterSource.SERVER, "", "")));
         assertEquals("a", shown(fromAlex, when(FilterSource.ANYONE, "Steve", "")));
         assertEquals("a", shown(message("a"), when(FilterSource.ANYONE, "Alex", "")));
+        ChatMessage recognized = message("a").withSender(new Sender(null, "Alex"));
+        assertEquals("b", shown(recognized, when(FilterSource.PLAYERS, "", "")));
+        assertEquals("a", shown(recognized, when(FilterSource.SERVER, "", "")));
         server = "";
         assertEquals("a", shown(fromAlex, when(FilterSource.ANYONE, "", "example.com")));
     }

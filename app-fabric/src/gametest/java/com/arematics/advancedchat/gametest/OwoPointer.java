@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.gametest;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.owo.ui.base.BaseOwoScreen;
@@ -64,7 +65,12 @@ class OwoPointer {
     void scrollTo(String id) {
         for (int turn = 0; turn < MAX_TURNS; turn++) {
             int direction = context.computeOnClient(mc -> directionTo(id));
-            if (direction == 0) return;
+            if (direction == 0) {
+                // A click while the list still glides would miss
+                context.waitFor(mc -> Math.abs(remainingWay(listAround(id))) < 1);
+                context.waitTick();
+                return;
+            }
 
             int[] list = context.computeOnClient(mc -> point(listAround(id), 0.01, 0.5));
             moveTo(list);
@@ -101,12 +107,28 @@ class OwoPointer {
         };
     }
 
-    /** @return where to turn the wheel, or 0 if the element is visible */
+    /** @return where to turn the wheel, or 0 if the element is visible once the list stands still */
     private int directionTo(String id) {
         UIComponent element = find(id);
         ScrollContainer<?> list = listAround(id);
-        if (element.y() < list.y()) return 1;
-        return element.y() + element.height() > list.y() + list.height() ? -1 : 0;
+        double y = element.y() - remainingWay(list);
+        if (y < list.y()) return 1;
+        return y + element.height() > list.y() + list.height() ? -1 : 0;
+    }
+
+    /** Lists glide to their new position. */
+    private double remainingWay(ScrollContainer<?> list) {
+        return position(list, "scrollOffset") - position(list, "currentScrollPosition");
+    }
+
+    private double position(ScrollContainer<?> list, String name) {
+        try {
+            Field field = ScrollContainer.class.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.getDouble(list);
+        } catch (ReflectiveOperationException exception) {
+            throw new AssertionError("owo changed how lists scroll", exception);
+        }
     }
 
     private ScrollContainer<?> listAround(String id) {

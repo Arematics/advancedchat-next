@@ -86,7 +86,7 @@
   "advancedchat.filter.exact_case": "Match case",
   "advancedchat.filter.exact_case.description": "Distinguish upper and lower case",
   "advancedchat.filter.source": "Messages from",
-  "advancedchat.filter.source.description": "Many servers send player messages as their own",
+  "advancedchat.filter.source.description": "Players are recognized on most servers",
   "advancedchat.filter.source.anyone": "Anyone",
   "advancedchat.filter.source.players": "Players",
   "advancedchat.filter.source.server": "The server",
@@ -149,5 +149,12 @@
   "advancedchat.menu.copy_original": "Copy original",
   "advancedchat.menu.reply": "Reply to %s",
   "advancedchat.menu.filter": "Create filter",
-  "advancedchat.menu.remove": "Remove for me"
+  "advancedchat.menu.remove": "Remove for me",
+  "advancedchat.page.players": "Players",
+  "advancedchat.settings.mistake": "Mistake",
+  "advancedchat.setting.players.find_sender": "Recognize players",
+  "advancedchat.setting.players.find_sender.description": "Also if the server sends their messages as its own",
+  "advancedchat.setting.players.pattern": "Own pattern",
+  "advancedchat.setting.players.pattern.description": "For unusual servers. The first group is the name",
+  "advancedchat.setting.players.pattern.hint": "None"
 }

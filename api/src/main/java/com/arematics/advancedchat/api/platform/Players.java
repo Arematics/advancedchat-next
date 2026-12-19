@@ -1,0 +1,16 @@
+package com.arematics.advancedchat.api.platform;
+
+import com.arematics.advancedchat.api.message.Sender;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/** What the client knows about the players of the current server. Call only on the main thread. */
+public interface Players {
+
+    /** @return the player in the player list with exactly this name, or null */
+    @Nullable Sender online(@NotNull String name);
+
+    /** @return the player a text belongs to, such as a name that starts a private message when clicked, or null */
+    @Nullable Sender linked(@NotNull NativeHandle handle);
+
+}

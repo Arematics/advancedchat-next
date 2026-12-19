@@ -37,14 +37,14 @@ public record FilterCondition(
     }
 
     boolean acceptsOrigin(@NotNull ChatMessage message, @NotNull String address) {
-        return acceptsSource(message.source()) && acceptsSender(message) && contains(address, server);
+        return acceptsSource(message) && acceptsSender(message) && contains(address, server);
     }
 
-    private boolean acceptsSource(MessageSource actual) {
+    private boolean acceptsSource(ChatMessage message) {
         return switch (source) {
             case ANYONE -> true;
-            case PLAYERS -> actual == MessageSource.PLAYER;
-            case SERVER -> actual == MessageSource.SERVER;
+            case PLAYERS -> message.isFromPlayer();
+            case SERVER -> message.source() == MessageSource.SERVER && !message.isFromPlayer();
         };
     }
 

@@ -34,6 +34,7 @@ public class SettingsScreen implements UiHandler {
     private static final int MAX_SEARCH_LENGTH = 50;
 
     private static final TextStyle SELECTED = TextStyle.EMPTY.withColor(0xFFAA00);
+    private static final TextStyle MISTAKE = TextStyle.EMPTY.withColor(0xFF5555);
     private static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(0xAAAAAA);
 
     private final List<SettingsPage> pages;
@@ -101,7 +102,13 @@ public class SettingsScreen implements UiHandler {
             return;
         }
         find(id).ifPresent(setting -> {
-            settings.set(Layer.USER, setting, value);
+            try {
+                settings.set(Layer.USER, setting, value);
+            } catch (IllegalArgumentException exception) {
+                // Half typed patterns are normal, the last correct one stays
+                view.replace(STATUS + id, new UiNode.Label(ChatText.of(text("settings.mistake"), MISTAKE)));
+                return;
+            }
             // The control itself stays untouched, otherwise a slider would be lost while it is dragged
             view.replace(STATUS + id, status(setting));
             changed();
@@ -197,6 +204,8 @@ public class SettingsScreen implements UiHandler {
             case SettingType.Number number ->
                     new UiNode.Slider(key, number.min(), number.max(), number.step(), number.parse(value));
             case SettingType.Color color -> new UiNode.ColorPicker(key, color.parse(value));
+            case SettingType.Pattern pattern ->
+                    new UiNode.TextInput(key, value, pattern.maxLength(), text("setting." + key + ".hint"));
             case SettingType.Choice choice -> new UiNode.Choice(key, choice.options(), value);
         };
     }

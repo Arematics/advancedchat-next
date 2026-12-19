@@ -62,6 +62,17 @@ public record ChatMessage(
         return copy(display, channel, background, count);
     }
 
+    public @NotNull ChatMessage withSender(@NotNull Sender sender) {
+        return new ChatMessage(
+                id, original, display, source, receivedAt, sender, signature, indicator, channel, background, count
+        );
+    }
+
+    /** Many servers send the messages of players as their own, so the source alone does not tell. */
+    public boolean isFromPlayer() {
+        return sender != null || source == MessageSource.PLAYER;
+    }
+
     /** Merges an equal message into this one. The newer time counts, so the message becomes visible again. */
     public @NotNull ChatMessage withRepeat(@NotNull ChatMessage repeat) {
         return new ChatMessage(

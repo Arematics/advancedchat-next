@@ -41,8 +41,8 @@ public class TabFilter implements Predicate<ChatMessage> {
     private Predicate<ChatMessage> create(ChatTab tab) {
         return switch (tab.match()) {
             case ALL -> message -> true;
-            case PLAYERS -> message -> message.source() == MessageSource.PLAYER;
-            case SERVER -> message -> message.source() == MessageSource.SERVER;
+            case PLAYERS -> ChatMessage::isFromPlayer;
+            case SERVER -> message -> message.source() == MessageSource.SERVER && !message.isFromPlayer();
             case CONTAINS -> contains(tab.text().toLowerCase(Locale.ROOT));
             case REGEX -> regex(Pattern.compile(tab.text()));
         };

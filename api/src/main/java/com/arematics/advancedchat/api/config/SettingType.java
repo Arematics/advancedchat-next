@@ -54,6 +54,18 @@ public sealed interface SettingType<T> {
 
     }
 
+    /** Regular expression, an empty one means none. */
+    record Pattern(int maxLength) implements SettingType<String> {
+
+        @Override
+        public @NotNull String parse(@NotNull String text) {
+            if (text.length() > maxLength) throw new IllegalArgumentException("Too long");
+            java.util.regex.Pattern.compile(text);
+            return text;
+        }
+
+    }
+
     record Choice(@NotNull List<String> options) implements SettingType<String> {
 
         public Choice {
