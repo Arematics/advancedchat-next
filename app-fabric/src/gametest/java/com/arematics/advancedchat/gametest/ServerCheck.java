@@ -40,10 +40,15 @@ class ServerCheck {
         checkDecline();
     }
 
+    /** Sends the example setup. */
+    void offer() {
+        send(config("1", "HH:mm"));
+    }
+
     private void checkOffer() {
         Map<String, String> before = ownSettings();
         context.setScreen(() -> null);
-        send(config("1", "HH:mm"));
+        offer();
         pointer.waitFor("accept");
         context.takeScreenshot("server-offer");
         Checks.check("nothing is used before accepting", !setting());

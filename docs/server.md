@@ -30,7 +30,7 @@ What the player sees:
 | Command | Effect |
 |---|---|
 | `/acs reload` | Reads the files. Players with a changed setup get the new version. With a mistake in a file nothing changes. |
-| `/acs refresh [player]` | Chooses the setup again, for example after the permissions have changed. |
+| `/acs refresh [player]` | Chooses the setup again, for example after the permissions have changed. The console has to name the player. |
 | `/acs status` | Shows the setups and the players with the mod. |
 
 They need the permission `advancedchat.admin`. Settings are named as in the `settings.json` of the mod, filters and tabs as

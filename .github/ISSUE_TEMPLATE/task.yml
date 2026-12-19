@@ -1,0 +1,37 @@
+name: Task
+description: Work planned by the maintainers, ready to be picked up by AI
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is different afterwards, and for whom? Include why.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ]
+        - [ ] `./gradlew build` and the affected parts in the game pass
+    validations:
+      required: true
+  - type: textarea
+    id: start
+    attributes:
+      label: Where to start
+      description: Modules, classes, earlier issues, decisions that are already made.
+  - type: textarea
+    id: limits
+    attributes:
+      label: Not part of this
+  - type: dropdown
+    id: freedom
+    attributes:
+      label: Open questions
+      options:
+        - Decide yourself and explain it in the pull request
+        - Ask here before building
+    validations:
+      required: true

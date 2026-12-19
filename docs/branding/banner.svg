@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400">
+  <rect width="1280" height="400" rx="28" fill="#141519"/>
+  <g transform="translate(60 28) scale(.67)">
+  <g>
+    <rect x="186" y="92" width="244" height="196" rx="28" fill="#2B2E38"/>
+    <rect x="186" y="92" width="244" height="196" rx="28" fill="none" stroke="#3D414F" stroke-width="6"/>
+    <path d="M110 164 h232 a32 32 0 0 1 32 32 v140 a32 32 0 0 1 -32 32 H190 l-56 52 a8 8 0 0 1 -13.500 -6 V368 h-10.500 a32 32 0 0 1 -32 -32 V196 a32 32 0 0 1 32 -32 z" fill="#FFAA00" stroke="#141519" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>
+    <rect x="106" y="192" width="84" height="32" rx="10" fill="#141519"/>
+    <rect x="202" y="192" width="64" height="32" rx="10" fill="#141519" opacity=".28"/>
+    <rect x="106" y="250" width="240" height="20" rx="10" fill="#141519"/>
+    <rect x="106" y="286" width="172" height="20" rx="10" fill="#141519" opacity=".62"/>
+    <rect x="106" y="322" width="208" height="20" rx="10" fill="#141519" opacity=".62"/>
+    <circle cx="374" cy="164" r="44" fill="#141519"/>
+    <circle cx="374" cy="164" r="32" fill="#F1F2F6"/>
+  </g>
+  </g>
+  <text x="430" y="190" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="84" fill="#F1F2F6">AdvancedChat <tspan fill="#FFAA00">Next</tspan></text>
+  <text x="434" y="250" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" fill="#9498A8">Windows, tabs and filters for the Minecraft chat</text>
+</svg>

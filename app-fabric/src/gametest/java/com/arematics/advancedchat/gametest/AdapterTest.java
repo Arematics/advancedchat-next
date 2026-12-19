@@ -54,6 +54,12 @@ public class AdapterTest implements FabricClientGameTest {
             return;
         }
 
+        if (System.getProperty("advancedchat.test.only", "").equals("showcase")) {
+            new Showcase(context, chat).run();
+            Checks.finished();
+            return;
+        }
+
         checkText(context, chat);
         new UiCheck(context, chat).run("title");
         registerCanvasCheck(chat.converter(), chat.textures());

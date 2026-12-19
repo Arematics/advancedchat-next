@@ -1,0 +1,44 @@
+name: Release
+
+# See docs/releasing.md
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag, version and changelog belong together
+        run: scripts/release-notes.sh "${GITHUB_REF_NAME#v}"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the jars
+        run: gh run download "$GITHUB_RUN_ID" --name jars --dir release
+      - name: Publish on GitHub
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          scripts/release-notes.sh "$version" > notes.md
+          case "$version" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$GITHUB_REF_NAME" release/*.jar --verify-tag --title "$version" --notes-file notes.md "$kind"

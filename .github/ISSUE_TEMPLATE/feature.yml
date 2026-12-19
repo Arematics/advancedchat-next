@@ -1,0 +1,55 @@
+name: Idea
+description: Something new or better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem?
+      description: What do you want to do, and what is in the way today?
+      placeholder: I trade and talk to friends at the same time, but ...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How should it work?
+      description: What you would click and see. A sketch is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: It is done when
+      description: Points that can be checked one by one. They become the tests.
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Windows and tabs
+        - Filters
+        - Showing messages
+        - Typing
+        - Settings
+        - Setup or look from a server
+        - Paper plugin
+        - API for other mods or plugins
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Real messages, names of mods that do something similar, or servers where it would help.
+  - type: textarea
+    id: limits
+    attributes:
+      label: What should not change?
+      description: Things that have to stay as they are, or that are not part of this idea.

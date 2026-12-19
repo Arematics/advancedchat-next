@@ -1,0 +1,92 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues here are usually worked on by AI. It cannot see your screen, so exact steps and texts matter most. English or German.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: From opening the game or chat to the problem. One action per line.
+      placeholder: |
+        1. Open the chat
+        2. ⋮ → Move to own window
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens instead?
+      description: Add the exact text of messages. Pictures help, but write down what they show.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Windows and tabs
+        - Filters
+        - Showing messages (colors, time, heads, history)
+        - Typing (suggestions, shortcodes, calculator)
+        - Settings
+        - Setup or look from a server
+        - Paper plugin
+        - Start, crash or other mods
+        - I do not know
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often?
+      options: [Always, Sometimes, Once]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the mod or plugin
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        Minecraft:
+        Fabric Loader / Paper:
+        Operating system:
+        Graphics (OpenGL or Vulkan):
+        Does it also happen with only this mod and Fabric API:
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Raw message
+      description: Only if a certain message is shown, filtered or recognized wrongly. Copy it from the menu of the message.
+      render: text
+  - type: textarea
+    id: files
+    attributes:
+      label: Settings
+      description: If tabs, windows or filters are involved, paste the matching file from config/advancedchat-next.
+      render: json
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: logs/latest.log or the crash report. Remove private messages, addresses and tokens first.
+      render: text

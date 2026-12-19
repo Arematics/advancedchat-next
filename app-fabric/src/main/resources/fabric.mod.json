@@ -3,9 +3,10 @@
   "id": "advancedchat-next",
   "version": "${version}",
   "name": "AdvancedChat Next",
-  "description": "Chat mod with windows, tabs, filters, macros and a chat log. This project is AI-managed.",
+  "description": "Chat mod with windows, tabs and filters. This project is AI-managed.",
   "authors": ["Arematics"],
   "license": "MIT",
+  "icon": "assets/advancedchat-next/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["com.arematics.advancedchat.app.AdvancedChatClient"]

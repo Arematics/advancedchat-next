@@ -7,7 +7,7 @@ subprojects {
     apply(plugin = "java-library")
 
     group = "com.arematics.advancedchat"
-    version = "0.1.0"
+    version = rootProject.property("mod_version").toString()
 
     repositories {
         mavenCentral()
