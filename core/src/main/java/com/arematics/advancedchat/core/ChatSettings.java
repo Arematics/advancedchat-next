@@ -39,10 +39,21 @@ public final class ChatSettings {
             "players.pattern", new SettingType.Pattern(256), ""
     );
 
+    public static final Setting<Boolean> SHORTCODES = new Setting<>(
+            "input.shortcodes", new SettingType.Toggle(), true
+    );
+    public static final Setting<Boolean> MENTIONS = new Setting<>("input.mentions", new SettingType.Toggle(), true);
+    public static final Setting<Boolean> CALCULATOR = new Setting<>("input.calculator", new SettingType.Toggle(), true);
+    /** Off at first, since it would promise colors on servers that do not support them. */
+    public static final Setting<Boolean> COLOR_CODES = new Setting<>(
+            "input.color_codes", new SettingType.Toggle(), false
+    );
+
     public static final List<SettingsPage> PAGES = List.of(
             new SettingsPage("look", List.of(VISIBLE_SECONDS, BACKGROUND, INDICATORS)),
             new SettingsPage("time", List.of(TIME_ENABLED, TIME_FORMAT, TIME_COLOR)),
             new SettingsPage("players", List.of(FIND_SENDER, SENDER_PATTERN)),
+            new SettingsPage("input", List.of(SHORTCODES, MENTIONS, CALCULATOR, COLOR_CODES)),
             new SettingsPage("history", List.of(HISTORY_SIZE, STACK_RANGE, CLEAR_ON_LEAVE))
     );
 

@@ -1,5 +1,7 @@
 package com.arematics.advancedchat.platform;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.arematics.advancedchat.api.message.Sender;
@@ -35,6 +37,14 @@ public class MinecraftPlayers implements Players {
 
         GameProfile profile = player.getProfile();
         return new Sender(profile.id(), profile.name());
+    }
+
+    @Override
+    public @NotNull Collection<String> names() {
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection == null) return List.of();
+
+        return connection.getListedOnlinePlayers().stream().map(player -> player.getProfile().name()).toList();
     }
 
     @Override

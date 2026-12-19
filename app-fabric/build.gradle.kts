@@ -49,8 +49,12 @@ fabricApi {
 // Minecraft draws with OpenGL or Vulkan, so the adapters are tested with both: -Pbackend=opengl|vulkan
 val backend = providers.gradleProperty("backend").orElse("opengl").get()
 
+// For a quick look at one part: -Ponly=filters,input. Names are in AdapterTest.
+val onlyChecks = providers.gradleProperty("only").orElse("").get()
+
 loom.runs.named("clientGameTest") {
     jvmArguments.add("-Dadvancedchat.test.backend=$backend")
+    jvmArguments.add("-Dadvancedchat.test.only=$onlyChecks")
     runDirectory = layout.buildDirectory.dir("run/clientGameTest-$backend")
 }
 

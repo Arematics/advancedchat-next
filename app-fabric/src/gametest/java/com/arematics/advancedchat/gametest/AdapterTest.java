@@ -52,18 +52,25 @@ public class AdapterTest implements FabricClientGameTest {
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            checkMessages(context, chat);
-            checkActions(context, chat);
+            run("messages", () -> checkMessages(context, chat));
+            run("actions", () -> checkActions(context, chat));
             context.takeScreenshot("canvas");
-            new UiCheck(context, chat).run("world");
-            new ChatCheck(context, chat).run();
-            new LayoutCheck(context, chat).run();
-            new FilterCheck(context, chat).run();
-            new MenuCheck(context, chat).run();
-            new SettingsCheck(context, chat).run();
+            run("ui", () -> new UiCheck(context, chat).run("world"));
+            run("chat", () -> new ChatCheck(context, chat).run());
+            run("layout", () -> new LayoutCheck(context, chat).run());
+            run("filters", () -> new FilterCheck(context, chat).run());
+            run("menu", () -> new MenuCheck(context, chat).run());
+            run("input", () -> new InputCheck(context, chat).run());
+            run("settings", () -> new SettingsCheck(context, chat).run());
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());
         Checks.finished();
+    }
+
+    /** Everything runs unless some parts were chosen. */
+    private void run(String name, Runnable check) {
+        String only = System.getProperty("advancedchat.test.only", "");
+        if (only.isEmpty() || List.of(only.split(",")).contains(name)) check.run();
     }
 
     private void checkText(ClientGameTestContext context, AdvancedChat chat) {

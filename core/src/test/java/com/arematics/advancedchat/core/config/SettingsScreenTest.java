@@ -18,11 +18,12 @@ class SettingsScreenTest {
     private final Settings settings = new Settings();
     private final FakeScreens screens = new FakeScreens();
     private boolean closed;
+    private boolean opened;
 
     @BeforeEach
     void setUp() {
         SettingsScreen.open(
-                screens, ChatSettings.PAGES, List.of(), settings, (key, arguments) -> key, new OneWide(), () -> closed = true
+                screens, ChatSettings.PAGES, List.of(new SettingsLink("extra", "input", () -> opened = true)), settings, (key, arguments) -> key, new OneWide(), () -> closed = true
         );
     }
 
@@ -54,6 +55,19 @@ class SettingsScreenTest {
 
         screens.handler().onClick("page:history");
         assertEquals(ChatSettings.PAGES.getLast().settings().size(), optionIds().size());
+    }
+
+    @Test
+    void linkIsShownOnItsPageAndFoundBySearching() {
+        screens.handler().onClick("page:input");
+        assertTrue(screens.replaced().get("options").toString().contains("link:extra"));
+        screens.handler().onClick("page:history");
+        assertFalse(screens.replaced().get("options").toString().contains("link:extra"));
+        screens.handler().onChange("search", "PAGE.EXTRA");
+        assertTrue(screens.replaced().get("options").toString().contains("link:extra"));
+
+        screens.handler().onClick("link:extra");
+        assertTrue(opened);
     }
 
     @Test

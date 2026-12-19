@@ -45,6 +45,7 @@ class FilterCheck {
             chat.openSettings();
         });
         pointer.waitFor("link:filters");
+        context.takeScreenshot("settings-pages");
         pointer.click("link:filters");
         pointer.waitFor("new");
         context.takeScreenshot("filters-empty");

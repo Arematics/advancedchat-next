@@ -6,6 +6,7 @@ import java.util.regex.MatchResult;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextSpan;
 import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.core.ColorCodes;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -14,13 +15,6 @@ import org.jetbrains.annotations.NotNull;
  * Everything that is not understood stays as it is written.
  */
 class ReplacementText {
-
-    private static final String COLOR_CODES = "0123456789abcdef";
-    private static final int[] COLORS = {
-            0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
-            0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF
-    };
-    private static final int HEX_LENGTH = 7;
 
     private final ChatText source;
     private final MatchResult match;
@@ -62,45 +56,21 @@ class ReplacementText {
     private int readCode(String template, int position) {
         if (position + 1 == template.length()) return 0;
 
-        char code = Character.toLowerCase(template.charAt(position + 1));
+        char code = template.charAt(position + 1);
         if (code == '&') {
             literal.append('&');
             return 2;
         }
-        if (code == '#') return readHex(template, position);
+        TextStyle color = ColorCodes.hex(template, position);
+        if (color != null) {
+            setCodes(color);
+            return ColorCodes.HEX_LENGTH;
+        }
 
-        TextStyle changed = apply(code);
+        TextStyle changed = ColorCodes.apply(codes, code);
         if (changed == null) return 0;
         setCodes(changed);
         return 2;
-    }
-
-    private int readHex(String template, int position) {
-        int end = position + 1 + HEX_LENGTH;
-        if (end > template.length()) return 0;
-
-        String hex = template.substring(position + 2, end);
-        if (!hex.matches("[0-9a-fA-F]{6}")) return 0;
-        setCodes(TextStyle.EMPTY.withColor(Integer.parseInt(hex, 16)));
-        return 1 + HEX_LENGTH;
-    }
-
-    private TextStyle apply(char code) {
-        int color = COLOR_CODES.indexOf(code);
-        // Like in Minecraft, a color ends the formats before it
-        if (color >= 0) return TextStyle.EMPTY.withColor(COLORS[color]);
-
-        boolean bold = codes.bold() || code == 'l';
-        boolean italic = codes.italic() || code == 'o';
-        boolean underlined = codes.underlined() || code == 'n';
-        boolean strikethrough = codes.strikethrough() || code == 'm';
-        boolean obfuscated = codes.obfuscated() || code == 'k';
-        return switch (code) {
-            case 'k', 'l', 'm', 'n', 'o' ->
-                    new TextStyle(codes.color(), bold, italic, underlined, strikethrough, obfuscated, null);
-            case 'r' -> TextStyle.EMPTY;
-            default -> null;
-        };
     }
 
     private void setCodes(TextStyle changed) {

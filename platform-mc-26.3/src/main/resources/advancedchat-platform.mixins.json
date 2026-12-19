@@ -7,8 +7,10 @@
     "ChatListenerMixin",
     "ChatScreenMixin",
     "ChatStateMixin",
+    "CommandSuggestionsMixin",
     "NarratorInvoker",
-    "ScreenInvoker"
+    "ScreenInvoker",
+    "SuggestionsListMixin"
   ],
   "injectors": {
     "defaultRequire": 1

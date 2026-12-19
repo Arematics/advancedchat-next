@@ -65,6 +65,18 @@ directly before a separator such as ":" or "»". Only tags in brackets may be in
   whether a player wrote the message.
 - A server can make any text look like a message of a player. Use the result for comfort, never for a security decision.
 
+## The input stays the one of the game
+
+`InputAssistant` only offers text. `InputAdapter` puts it into the suggestion list of the game, so keys, mouse, narration
+and the option to turn suggestions off work as usual. Commands are left to the game completely.
+
+- A `SuggestionSource` is asked for every typed letter on the main thread. One that fails is not asked again.
+- An open list takes the arrow keys, which normally bring back earlier messages. It only opens by itself for text that
+  clearly asks for it, everything else waits for the tab key.
+- Completely typed shortcodes are replaced at once, so the player always sees what will be sent.
+- `Calculation` has its own small parser. Results that are not exact or too large are not offered.
+- Color codes keep all letters and their width, otherwise the cursor would be drawn at the wrong place.
+
 ## Filters work on the shown text
 
 `Filters` is an ordinary step of the `MessagePipeline`. The filters are plain data in

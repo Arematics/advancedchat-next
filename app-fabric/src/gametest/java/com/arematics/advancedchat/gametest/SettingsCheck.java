@@ -212,6 +212,16 @@ class SettingsCheck {
         context.takeScreenshot("settings-german-history");
         pointer.click("reset:history.stack_range");
 
+        pointer.click("page:input");
+        pointer.waitFor("link:shortcodes");
+        context.takeScreenshot("settings-german-input");
+        pointer.scrollTo("link:shortcodes");
+        pointer.click("link:shortcodes");
+        pointer.waitFor("defaults");
+        context.takeScreenshot("shortcodes-german");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+
+        pointer.waitFor("link:filters");
         pointer.click("link:filters");
         pointer.waitFor("new");
         pointer.click("new");

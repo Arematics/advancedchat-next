@@ -4,6 +4,7 @@ import java.util.function.Predicate;
 import com.arematics.advancedchat.api.message.Sender;
 import com.arematics.advancedchat.platform.ChatHook;
 import com.arematics.advancedchat.platform.ChatOverlay;
+import com.arematics.advancedchat.platform.InputAdapter;
 import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.StateHook;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -35,12 +36,20 @@ public class ChatComponentMixin implements ChatHook {
     @Unique
     private @Nullable ChatOverlay advancedchat$overlay;
 
+    @Unique
+    private @Nullable InputAdapter advancedchat$input;
+
     @Shadow
     private Predicate<GuiMessage> visibleMessageFilter;
 
     @Override
-    public void advancedchat$connect(@NotNull MessageReader reader, @NotNull ChatOverlay overlay) {
+    public void advancedchat$connect(
+            @NotNull MessageReader reader,
+            @NotNull ChatOverlay overlay,
+            @NotNull InputAdapter input
+    ) {
         advancedchat$reader = reader;
+        advancedchat$input = input;
         advancedchat$overlay = overlay;
         overlay.showOnly(visibleMessageFilter);
     }
@@ -48,6 +57,11 @@ public class ChatComponentMixin implements ChatHook {
     @Override
     public @Nullable ChatOverlay advancedchat$overlay() {
         return advancedchat$overlay;
+    }
+
+    @Override
+    public @Nullable InputAdapter advancedchat$input() {
+        return advancedchat$input;
     }
 
     @Override

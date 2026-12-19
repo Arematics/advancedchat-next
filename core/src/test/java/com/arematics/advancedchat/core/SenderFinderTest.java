@@ -132,6 +132,11 @@ class SenderFinderTest {
     private static class KnownPlayers implements Players {
 
         @Override
+        public List<String> names() {
+            return List.of("Alex", "Steve");
+        }
+
+        @Override
         public Sender online(String name) {
             return List.of("Alex", "Steve").contains(name) ? new Sender(new UUID(0, 0), name) : null;
         }

@@ -26,6 +26,12 @@ Filters change new messages and tell you about them. They are opened from the se
 - Sub-filters work only on the found text. A filter can be copied to the clipboard and pasted by others.
 - Every screen has an input to try filters out.
 
+The chat input helps while typing, using the suggestion list of the game:
+
+- `:heart:` becomes ❤. A colon and the tab key list all shortcodes, own ones can be added in the settings.
+- `3*64=` offers the result, `[3*64]` is replaced by it.
+- `@` offers players. Color codes such as `&a` can be shown in their color.
+
 A right click on a message opens a menu: copy it, reply to its player, create a filter from it or remove it for yourself.
 
 There are no macros, chat log or themes yet.
@@ -69,6 +75,8 @@ The same tests against the jar players install:
 ```bash
 ./gradlew :app-fabric:runReleaseJarTest
 ```
+
+`-Ponly=filters,input` runs only some parts of `runClientGameTest` while working on them.
 
 ## Credits and license
 

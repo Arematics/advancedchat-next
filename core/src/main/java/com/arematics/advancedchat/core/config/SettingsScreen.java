@@ -155,9 +155,11 @@ public class SettingsScreen implements UiHandler {
                 )),
                 new UiNode.Group(Direction.ROW, false, List.of(
                         new UiNode.Sized(PAGES_WIDTH, new UiNode.Slot("pages", pageList())),
-                        new UiNode.Slot("options", options())
-                )),
-                new UiNode.Drawing(ChatPreview.LINES * ChatPreview.LINE_HEIGHT, preview)
+                        new UiNode.Group(Direction.COLUMN, false, List.of(
+                                new UiNode.Slot("options", options()),
+                                new UiNode.Drawing(ChatPreview.LINES * ChatPreview.LINE_HEIGHT, preview)
+                        ))
+                ))
         ));
     }
 
@@ -176,13 +178,18 @@ public class SettingsScreen implements UiHandler {
             TextStyle style = search.isEmpty() && candidate == page ? SELECTED : TextStyle.EMPTY;
             buttons.add(new UiNode.Button(PAGE + candidate.id(), ChatText.of(text("page." + candidate.id()), style)));
         });
-        links.forEach(link -> buttons.add(new UiNode.Button(LINK + link.id(), ChatText.of(text("page." + link.id())))));
+        links.stream()
+                .filter(link -> link.page() == null)
+                .forEach(link -> buttons.add(
+                        new UiNode.Button(LINK + link.id(), ChatText.of(text("page." + link.id())))
+                ));
         return new UiNode.Group(Direction.COLUMN, true, buttons);
     }
 
     private UiNode options() {
         List<UiNode> rows = new ArrayList<>();
         visible().forEach(setting -> rows.add(new UiNode.Slot(ROW + setting.key(), row(setting))));
+        links.stream().filter(this::isVisible).forEach(link -> rows.add(row(link)));
         if (rows.isEmpty()) rows.add(new UiNode.Label(ChatText.of(text("settings.nothing_found"), DESCRIPTION)));
         return new UiNode.Group(Direction.COLUMN, true, rows);
     }
@@ -194,6 +201,22 @@ public class SettingsScreen implements UiHandler {
                 control(setting),
                 new UiNode.Sized(STATUS_WIDTH, new UiNode.Slot(STATUS + setting.key(), status(setting)))
         ));
+    }
+
+    private UiNode row(SettingsLink link) {
+        ChatText label = ChatText.of(text("page." + link.id()) + "\n")
+                .append(ChatText.of(text("page." + link.id() + ".description"), DESCRIPTION));
+        return new UiNode.Group(Direction.ROW, false, List.of(
+                new UiNode.Label(label),
+                new UiNode.Button(LINK + link.id(), ChatText.of(text("settings.open")))
+        ));
+    }
+
+    private boolean isVisible(SettingsLink link) {
+        if (link.page() == null) return false;
+        if (search.isEmpty()) return link.page().equals(page.id());
+
+        return matches(text("page." + link.id()) + " " + text("page." + link.id() + ".description"));
     }
 
     private UiNode control(Setting<?> setting) {
@@ -223,10 +246,11 @@ public class SettingsScreen implements UiHandler {
     private List<Setting<?>> visible() {
         if (search.isEmpty()) return page.settings();
 
-        String wanted = search.toLowerCase(Locale.ROOT);
-        return all().stream()
-                .filter(setting -> (name(setting) + " " + description(setting)).toLowerCase(Locale.ROOT).contains(wanted))
-                .toList();
+        return all().stream().filter(setting -> matches(name(setting) + " " + description(setting))).toList();
+    }
+
+    private boolean matches(String text) {
+        return text.toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT));
     }
 
     private Optional<Setting<?>> find(String key) {

@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.Notifier;
+import com.arematics.advancedchat.api.platform.Players;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.core.ChatSettings;
@@ -31,12 +32,20 @@ import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.LayoutActions;
 import com.arematics.advancedchat.core.layout.LayoutFile;
 import com.arematics.advancedchat.core.layout.TabEditor;
+import com.arematics.advancedchat.core.input.Calculator;
+import com.arematics.advancedchat.core.input.InputAssistant;
+import com.arematics.advancedchat.core.input.Mentions;
+import com.arematics.advancedchat.core.input.Shortcode;
+import com.arematics.advancedchat.core.input.ShortcodeFile;
+import com.arematics.advancedchat.core.input.ShortcodeScreen;
+import com.arematics.advancedchat.core.input.Shortcodes;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import com.arematics.advancedchat.core.menu.MessageActions;
 import com.arematics.advancedchat.platform.ChatHook;
 import com.arematics.advancedchat.platform.ChatOverlay;
 import com.arematics.advancedchat.platform.FontMeasurer;
 import com.arematics.advancedchat.platform.GuiCanvas;
+import com.arematics.advancedchat.platform.InputAdapter;
 import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftNotifier;
@@ -64,6 +73,9 @@ public class AdvancedChat {
     private final LayoutFile layoutFile;
     private final ChatLayout layout;
     private final FilterFile filterFile;
+    private final ShortcodeFile shortcodeFile;
+    private final Shortcodes shortcodes;
+    private final InputAssistant input;
     private final SenderFinder senderFinder;
     private final Filters filters;
     private final FilterScreens filterScreens;
@@ -79,6 +91,7 @@ public class AdvancedChat {
         this.settingsFile = new SettingsFile(folder.resolve("settings.json"));
         this.layoutFile = new LayoutFile(folder.resolve("layout.json"));
         this.filterFile = new FilterFile(folder.resolve("filters.json"));
+        this.shortcodeFile = new ShortcodeFile(folder.resolve("shortcodes.json"));
         loadSettings();
 
         this.pipeline = new MessagePipeline((id, exception) -> logger.error("Processor {} failed", id, exception));
@@ -93,7 +106,8 @@ public class AdvancedChat {
         this.layout = new ChatLayout(
                 history, measurer, InstantSource.system(), ChatStyle.of(settings), loadLayout(), new Actions()
         );
-        this.senderFinder = new SenderFinder(new MinecraftPlayers(minecraft));
+        Players players = new MinecraftPlayers(minecraft);
+        this.senderFinder = new SenderFinder(players);
         Notifier notifier = new MinecraftNotifier(minecraft, converter);
         this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
         this.filterScreens = new FilterScreens(screens, filters, history, I18n::get, measurer, actions, notifier, this::saveFilters);
@@ -106,25 +120,60 @@ public class AdvancedChat {
         pipeline.register("sender", SENDER_ORDER, senderFinder);
         configureSenderFinder();
 
+        this.shortcodes = new Shortcodes(loadShortcodes());
+        this.input = new InputAssistant(
+                shortcodes,
+                () -> settings.get(ChatSettings.SHORTCODES),
+                () -> settings.get(ChatSettings.COLOR_CODES),
+                (id, exception) -> logger.error("Suggestions {} failed", id, exception)
+        );
+        input.register("mentions", () -> settings.get(ChatSettings.MENTIONS), new Mentions(players));
+        input.register("calculator", () -> settings.get(ChatSettings.CALCULATOR), new Calculator());
+
         MessageIntake intake = new MessageIntake(
                 pipeline, history, () -> settings.get(ChatSettings.CLEAR_ON_LEAVE)
         );
         ChatHook chat = (ChatHook) minecraft.gui.hud.getChat();
         chat.advancedchat$connect(
                 new MessageReader(minecraft, intake, converter),
-                overlay
+                overlay,
+                new InputAdapter(input, converter)
         );
     }
 
     public void openSettings() {
         SettingsScreen.open(
-                screens, ChatSettings.PAGES, List.of(new SettingsLink("filters", this::openFilters)),
+                screens, ChatSettings.PAGES,
+                List.of(
+                        new SettingsLink("filters", null, this::openFilters),
+                        new SettingsLink("shortcodes", "input", this::openShortcodes)
+                ),
                 settings, I18n::get, measurer, this::applySettings
         );
     }
 
     public void openFilters() {
         filterScreens.open();
+    }
+
+    public void openShortcodes() {
+        ShortcodeScreen.open(screens, I18n::get, shortcodes.list(), changed -> {
+            shortcodes.set(changed);
+            try {
+                shortcodeFile.write(changed);
+            } catch (IOException exception) {
+                logger.error("Could not save the shortcodes", exception);
+            }
+        });
+    }
+
+    private List<Shortcode> loadShortcodes() {
+        try {
+            return shortcodeFile.read();
+        } catch (IOException exception) {
+            logger.error("Could not read the shortcodes, using the defaults", exception);
+            return Shortcode.DEFAULTS;
+        }
     }
 
     private void loadSettings() {
@@ -181,6 +230,10 @@ public class AdvancedChat {
 
     private void configureSenderFinder() {
         senderFinder.configure(settings.get(ChatSettings.FIND_SENDER), settings.get(ChatSettings.SENDER_PATTERN));
+    }
+
+    public @NotNull Shortcodes shortcodes() {
+        return shortcodes;
     }
 
     public @NotNull Filters filters() {

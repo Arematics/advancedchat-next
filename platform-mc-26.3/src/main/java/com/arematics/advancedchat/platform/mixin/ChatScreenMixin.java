@@ -2,6 +2,7 @@ package com.arematics.advancedchat.platform.mixin;
 
 import com.arematics.advancedchat.platform.ChatHook;
 import com.arematics.advancedchat.platform.ChatOverlay;
+import com.arematics.advancedchat.platform.InputAdapter;
 import com.arematics.advancedchat.platform.InputCounter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,6 +33,15 @@ public class ChatScreenMixin {
     private void advancedchat$onOpen(CallbackInfo info) {
         ChatOverlay overlay = advancedchat$overlay();
         if (overlay != null) overlay.startInput(input);
+
+        InputAdapter adapter = advancedchat$adapter();
+        if (adapter != null) adapter.decorate(input);
+    }
+
+    @Inject(method = "onEdited", at = @At("TAIL"))
+    private void advancedchat$onEdited(String value, CallbackInfo info) {
+        InputAdapter adapter = advancedchat$adapter();
+        if (adapter != null) adapter.complete(input);
     }
 
     // Command suggestions are drawn in front, so they get the click first
@@ -53,6 +63,11 @@ public class ChatScreenMixin {
     @Unique
     private @Nullable ChatOverlay advancedchat$overlay() {
         return ((ChatHook) Minecraft.getInstance().gui.hud.getChat()).advancedchat$overlay();
+    }
+
+    @Unique
+    private @Nullable InputAdapter advancedchat$adapter() {
+        return ((ChatHook) Minecraft.getInstance().gui.hud.getChat()).advancedchat$input();
     }
 
 }
