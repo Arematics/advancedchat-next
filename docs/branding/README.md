@@ -5,7 +5,7 @@ A glowing chat bubble made of blocks. It belongs to Minecraft at first sight, an
 | File | For |
 |---|---|
 | `logo.svg`, `logo.png` (512 px) | Icon of the mod, the plugin and the repository |
-| `mark.svg` | The bubble alone, on dark backgrounds |
+| `mark.svg`, `mark.png` (1024 px) | The bubble alone with a transparent background |
 | `banner.png` (2560 px) | Top of the README. The windows in it are cut out of `docs/images/windows.webp`. |
 
 | Color | Value | Use |
