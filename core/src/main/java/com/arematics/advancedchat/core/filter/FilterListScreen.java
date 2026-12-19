@@ -32,29 +32,36 @@ class FilterListScreen implements UiHandler {
     private final FilterTest test;
     private final Consumer<List<ChatFilter>> onChange;
     private final List<ChatFilter> filters;
+    private final boolean topLevel;
     private UiView view;
 
     private FilterListScreen(
             FilterScreens context,
             List<ChatFilter> filters,
+            boolean topLevel,
             Consumer<List<ChatFilter>> onChange
     ) {
         this.context = context;
         this.form = context.form();
         this.test = new FilterTest(context, context.sample());
         this.onChange = onChange;
+        this.topLevel = topLevel;
         this.filters = new ArrayList<>(filters);
         test.run(filters);
     }
 
-    /** @param onChange gets all filters of this screen after every change */
+    /**
+     * @param topLevel false for the sub-filters of another one
+     * @param onChange gets all filters of this screen after every change
+     */
     static void open(
             @NotNull FilterScreens context,
             @NotNull String title,
             @NotNull List<ChatFilter> filters,
+            boolean topLevel,
             @NotNull Consumer<List<ChatFilter>> onChange
     ) {
-        FilterListScreen screen = new FilterListScreen(context, filters, onChange);
+        FilterListScreen screen = new FilterListScreen(context, filters, topLevel, onChange);
         screen.view = context.screens().open(ChatText.of(title), screen.content(), screen);
     }
 
@@ -105,7 +112,7 @@ class FilterListScreen implements UiHandler {
     }
 
     private void edit(ChatFilter filter) {
-        FilterEditor.open(context, filter, context.sample(), this::replace, () -> {
+        FilterEditor.open(context, filter, context.sample(), topLevel, this::replace, () -> {
             filters.remove(indexOf(filter.id()));
             changed();
             view.replace(LIST, list());
@@ -186,7 +193,10 @@ class FilterListScreen implements UiHandler {
         FilterCondition condition = filter.condition();
         String searched = condition.match().needsText() ? condition.text() : form.name("match", condition.match());
         if (searched.isEmpty()) return ChatText.of(form.text("unfinished"), Form.WARNING);
-        return ChatText.of(form.text("hits", searched, context.filters().hits(filter.id())), Form.DESCRIPTION);
+
+        String found = form.text("hits", searched, context.filters().hits(filter.id()));
+        String tab = topLevel ? context.tabs().tabOf(filter) : null;
+        return ChatText.of(tab == null ? found : found + " · " + form.text("tab.used", tab), Form.DESCRIPTION);
     }
 
     private ChatFilter find(String id) {

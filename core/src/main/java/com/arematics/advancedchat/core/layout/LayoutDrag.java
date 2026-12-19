@@ -3,7 +3,9 @@ package com.arematics.advancedchat.core.layout;
 import java.util.List;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.ChatFrame;
-import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.platform.TextMeasurer;
+import com.arematics.advancedchat.api.text.TextStyle;
+import com.arematics.advancedchat.api.ui.UiTheme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,9 +14,8 @@ class LayoutDrag {
 
     /** A click with a shaky hand must not move anything. */
     private static final int THRESHOLD = 4;
-    private static final int LABEL_BACKGROUND = 0xD0303038;
     private static final int LABEL_PADDING = 4;
-    private static final int LABEL_WIDTH = 80;
+    private static final int LABEL_HEIGHT = 13;
 
     private final Kind kind;
     private final @Nullable String tab;
@@ -79,14 +80,18 @@ class LayoutDrag {
         return Placement.of(bounds, screenWidth, frame.screenHeight());
     }
 
-    void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame) {
-        if (!started || tab == null) return;
-
+    /** The held tab at the mouse. */
+    void draw(
+            @NotNull Canvas canvas,
+            @NotNull ChatFrame frame,
+            @NotNull TextMeasurer measurer,
+            @NotNull UiTheme theme
+    ) {
         int x = frame.pointerX() + LABEL_PADDING;
         int y = frame.pointerY();
-        canvas.fill(x, y, LABEL_WIDTH, TabBar.HEIGHT, LABEL_BACKGROUND);
-        canvas.clipped(x, y, LABEL_WIDTH, TabBar.HEIGHT, () ->
-                canvas.text(ChatText.of(name), x + LABEL_PADDING, y + 2, 0xFFFFFFFF));
+        int width = measurer.width(name, TextStyle.EMPTY) + 2 * LABEL_PADDING;
+        canvas.box(x, y, width, LABEL_HEIGHT, LABEL_PADDING, theme.accent());
+        canvas.label(name, x + LABEL_PADDING, y + 3, theme.onAccent());
     }
 
     private Bounds resized(int byX, int byY, int screenWidth) {

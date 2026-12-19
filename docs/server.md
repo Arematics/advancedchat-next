@@ -36,6 +36,11 @@ What the player sees:
 They need the permission `advancedchat.admin`. Settings are named as in the `settings.json` of the mod, filters and tabs as
 in the examples. What a version of the mod does not know is left out.
 
+### Tabs
+
+`match` decides what a tab shows: `all`, `players`, `server`, `contains` and `regex` (with `text`), or `filter` with the
+names of filters of the same setup, for example `filters: ["Reports"]`.
+
 ## Look
 
 With the setup the chat and its settings take over the look of the server: the tab bars, the message menu and all screens of

@@ -1,6 +1,7 @@
 package com.arematics.advancedchat.core.layout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,6 +53,16 @@ class LayoutTest {
     }
 
     @Test
+    void filesOfEarlierVersionsHaveNoFilters(@TempDir Path folder) throws IOException {
+        Path file = folder.resolve("layout.json");
+        new LayoutFile(file).write(Layout.of(tab("a")));
+        Files.writeString(file, Files.readString(file).replaceAll(",\\s*\"filters\":\\s*\\[\\s*]", ""));
+        assertFalse(Files.readString(file).contains("filters"));
+
+        assertEquals(List.of(), new LayoutFile(file).read().tab("a").filters());
+    }
+
+    @Test
     void theLastTabStays() {
         Layout single = layout.remove("b").remove("c");
 
@@ -74,7 +85,7 @@ class LayoutTest {
         assertNull(file.read());
 
         Layout stored = layout.detach("c", PLACE)
-                .update(new ChatTab("b", "Händler", TabMatch.REGEX, "^\\[Shop]", "/shop ", true));
+                .update(new ChatTab("b", "Händler", TabMatch.REGEX, "^\\[Shop]", "/shop ", true, List.of("shop")));
         file.write(stored);
         assertEquals(stored, file.read());
 
@@ -98,7 +109,7 @@ class LayoutTest {
     }
 
     static ChatTab tab(String id) {
-        return new ChatTab(id, id, TabMatch.ALL, "", "", false);
+        return new ChatTab(id, id, TabMatch.ALL, "", "", false, List.of());
     }
 
 }

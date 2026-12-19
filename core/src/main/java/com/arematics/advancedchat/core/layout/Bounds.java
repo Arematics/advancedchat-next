@@ -15,6 +15,10 @@ record Bounds(int x, int y, int width, int height) {
         return width * height;
     }
 
+    boolean overlaps(Bounds other) {
+        return x < other.right() && other.x < right() && y < other.bottom() && other.y < bottom();
+    }
+
     boolean contains(int pointX, int pointY) {
         return pointX >= x && pointX < right() && pointY >= y && pointY < bottom();
     }

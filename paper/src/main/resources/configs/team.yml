@@ -9,7 +9,8 @@ settings:
   time.enabled: true
   time.format: "HH:mm"
 
-# match: all, players, server, contains or regex
+# match: all, players, server, contains, regex or filter
+# filters: names of filters below, for match: filter
 # startInput: what the chat starts with while the tab is open
 # exclusive: whether the messages are hidden in other tabs
 tabs:
@@ -19,6 +20,10 @@ tabs:
     text: "[Team]"
     startInput: ""
     exclusive: false
+  - id: reports
+    name: "Reports"
+    match: filter
+    filters: ["Reports"]
 
 # condition.match: contains, regex or any; condition.source: anyone, players or server
 # action.replacement: keep, hide, found_text, whole_message, rainbow, ...; action.notice: none, action_bar or toast

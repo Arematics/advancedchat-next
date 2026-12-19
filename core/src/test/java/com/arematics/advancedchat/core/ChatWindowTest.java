@@ -64,7 +64,8 @@ class ChatWindowTest {
         window.scroll(1);
 
         add("e", "f");
-        assertEquals(List.of("a", "b", "c", "↓ 2"), shown());
+        assertEquals(List.of("a", "b", "c"), shown());
+        assertEquals(2, window.unread());
 
         window.scrollToEnd();
         assertEquals(List.of("d", "e", "f"), shown());

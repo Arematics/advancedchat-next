@@ -27,6 +27,10 @@ class ClickCanvas implements Canvas {
     }
 
     @Override
+    public void label(@NotNull String text, int x, int y, int argb) {
+    }
+
+    @Override
     public void fill(int x, int y, int width, int height, int argb) {
     }
 

@@ -25,6 +25,7 @@ class FilterScreensTest {
     private final FakeClient client = new FakeClient();
     private final Filters filters = new Filters(List.of(), () -> "", client, () -> Instant.EPOCH);
     private final MessageHistory history = new MessageHistory(10, 0);
+    private final FakeTabs tabs = new FakeTabs();
     private List<ChatFilter> stored = List.of();
     private FilterScreens context;
 
@@ -32,7 +33,7 @@ class FilterScreensTest {
     void setUp() {
         history.add(FilterScreens.message("hello world"));
         context = new FilterScreens(
-                screens, filters, history, (key, arguments) -> key, new FixedWidth(), client, client,
+                screens, filters, history, (key, arguments) -> key, new FixedWidth(), client, client, tabs,
                 changed -> stored = changed
         );
         context.open();
@@ -120,15 +121,19 @@ class FilterScreensTest {
     }
 
     @Test
-    void filterFromAMessageIsOnlyKeptIfItDoesSomething() {
-        context.openNew(FilterScreens.message("buy now"));
+    void filterFromAMessageIsAlwaysKept() {
+        context.openNew(FilterScreens.message("sell now"));
         screens.close();
-        assertTrue(filters.list().isEmpty());
+        assertEquals(List.of("sell now"), names());
+        assertEquals(1, client.toasts);
+        context.openNew(FilterScreens.message("unwanted"));
+        screens.handler().onClick("delete");
+        assertEquals(List.of("sell now"), names());
 
         context.openNew(FilterScreens.message("buy now"));
         change("replacement", "advancedchat.filter.replacement.hide");
         screens.close();
-        assertEquals("buy now", stored.getFirst().condition().text());
+        assertEquals("buy now", stored.getLast().condition().text());
         assertNull(filters.process(FilterScreens.message("Buy now!")));
     }
 
@@ -142,6 +147,21 @@ class FilterScreensTest {
 
         screens.handler().onClick("delete");
         assertTrue(stored.isEmpty());
+    }
+
+    @Test
+    void filterGetsATab() {
+        screens.handler().onClick("new");
+        change("text", "world");
+        screens.handler().onClick("tab");
+        assertEquals(List.of(filters.list().getFirst().id()), tabs.filters);
+        assertEquals("world", tabs.lastName);
+        assertEquals("world", filters.list().getFirst().condition().text());
+        assertTrue(filters.finds(tabs.filters.getFirst(), history.messages().getFirst()));
+
+        screens.close();
+        screens.handler().onChange("enabled:" + tabs.filters.getFirst(), "false");
+        assertFalse(filters.finds(tabs.filters.getFirst(), history.messages().getFirst()));
     }
 
     private void create(String name) {
@@ -162,9 +182,28 @@ class FilterScreensTest {
         return filters.list().stream().map(ChatFilter::name).toList();
     }
 
+    private static class FakeTabs implements FilterTabs {
+
+        private final List<String> filters = new ArrayList<>();
+        private String lastName;
+
+        @Override
+        public String tabOf(ChatFilter filter) {
+            return filters.contains(filter.id()) ? filter.name() : null;
+        }
+
+        @Override
+        public void create(ChatFilter filter, String name) {
+            filters.add(filter.id());
+            lastName = name;
+        }
+
+    }
+
     private static class FakeClient implements ClientActions, Notifier {
 
         private final List<String> sounds = new ArrayList<>();
+        private int toasts;
         private String clipboard = "something else";
 
         @Override
@@ -196,6 +235,7 @@ class FilterScreensTest {
 
         @Override
         public void showToast(ChatText title, ChatText text) {
+            toasts++;
         }
 
         @Override

@@ -1,7 +1,7 @@
 # advancedchat-next
 
-Working title. A new chat mod for Minecraft (Fabric, first target 26.3) with chat windows, tabs, filters, macros, a chat
-log and setups suggested by servers.
+Working title. A new chat mod for Minecraft (Fabric, first target 26.3) with chat windows, tabs, filters and
+setups suggested by servers.
 
 > **AI-managed project.** The code, tests and documentation of this project are written and maintained by AI (Claude)
 > under human direction. Please keep that in mind when you review, use or contribute to it.
@@ -39,7 +39,7 @@ Servers can suggest a chat setup, a different one for every group of players. Yo
 it only counts on that server, and updates arrive automatically or after asking you. The chat and its
 settings can take over the colors and the logo of the server. It needs the plugin, see [docs/server.md](docs/server.md).
 
-There are no macros, chat log or themes yet.
+Macros and a chat log are not planned for the first version.
 
 ## Modules
 

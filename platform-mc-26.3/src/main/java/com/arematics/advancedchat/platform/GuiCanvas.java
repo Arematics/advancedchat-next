@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiGraphicsExtractor.HoveredTextEffects;
 import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.NotNull;
@@ -59,6 +60,13 @@ public class GuiCanvas implements Canvas {
     public void text(@NotNull ChatText text, int x, int y, int argb) {
         ActiveTextCollector.Parameters faded = parameters.withOpacity(ARGB.alpha(argb) / 255f);
         texts.accept(TextAlignment.LEFT, x, y, faded, converter.toComponent(text, argb));
+    }
+
+    @Override
+    public void label(@NotNull String text, int x, int y, int argb) {
+        ActiveTextCollector.Parameters faded = parameters.withOpacity(ARGB.alpha(argb) / 255f);
+        Style style = Style.EMPTY.withColor(argb & 0xFFFFFF).withoutShadow();
+        texts.accept(TextAlignment.LEFT, x, y, faded, Component.literal(text).withStyle(style));
     }
 
     @Override

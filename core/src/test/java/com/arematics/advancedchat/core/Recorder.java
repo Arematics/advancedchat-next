@@ -33,6 +33,11 @@ public class Recorder implements Canvas {
     }
 
     @Override
+    public void label(String text, int x, int y, int argb) {
+        texts.add(text);
+    }
+
+    @Override
     public void indicator(NativeHandle indicator, int x, int y, int width, int height, float opacity) {
     }
 
@@ -85,11 +90,10 @@ public class Recorder implements Canvas {
         return fills;
     }
 
-    /** Lines are drawn from the newest to the oldest, the unread label comes last. */
+    /** Lines are drawn from the newest to the oldest. */
     public List<String> inReadingOrder() {
-        List<String> ordered = new ArrayList<>(texts.stream().filter(text -> !text.startsWith("↓")).toList());
+        List<String> ordered = new ArrayList<>(texts);
         Collections.reverse(ordered);
-        texts.stream().filter(text -> text.startsWith("↓")).forEach(ordered::add);
         return ordered;
     }
 

@@ -42,12 +42,12 @@ public final class ConfigReader {
         Fields fields = new Fields(json);
         String id = fields.id("id");
         String prefix = ServerConfig.ID_PREFIX + id + ":";
+        List<ChatFilter> filters = filters(fields.array("filters", MAX_FILTERS), prefix);
         return new ServerConfig(
                 id, fields.text("revision", MAX_TEXT), fields.text("name", MAX_TEXT),
                 fields.text("description", "", MAX_DESCRIPTION),
                 theme(new Fields(fields.object("theme"))), settings(fields.object("settings")),
-                tabs(fields.array("tabs", MAX_TABS), prefix),
-                filters(fields.array("filters", MAX_FILTERS), prefix)
+                tabs(fields.array("tabs", MAX_TABS), prefix, filters), filters
         );
     }
 
@@ -81,7 +81,7 @@ public final class ConfigReader {
         return values;
     }
 
-    private List<ChatTab> tabs(JsonArray json, String prefix) {
+    private List<ChatTab> tabs(JsonArray json, String prefix, List<ChatFilter> filters) {
         Set<String> ids = new HashSet<>();
         List<ChatTab> tabs = new ArrayList<>();
         for (JsonElement element : json) {
@@ -91,16 +91,35 @@ public final class ConfigReader {
             tabs.add(new ChatTab(
                     prefix + id, tab.text("name", MAX_TEXT),
                     tab.choice("match", TabMatch.class, TabMatch.ALL), tab.text("text", "", MAX_TEXT),
-                    tab.text("startInput", "", MAX_TEXT), tab.flag("exclusive", false)
+                    tab.text("startInput", "", MAX_TEXT), tab.flag("exclusive", false),
+                    filterIds(tab.array("filters", MAX_FILTERS), filters)
             ));
         }
         return tabs;
     }
 
+    /** Servers refer to filters by their names. */
+    private List<String> filterIds(JsonArray names, List<ChatFilter> filters) {
+        List<String> ids = new ArrayList<>();
+        for (JsonElement element : names) {
+            String name = element.getAsString();
+            ids.add(filters.stream()
+                            .filter(filter -> filter.name().equals(name))
+                            .map(ChatFilter::id)
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalArgumentException("There is no filter named " + name)));
+        }
+        return ids;
+    }
+
     private List<ChatFilter> filters(JsonArray json, String prefix) {
+        Set<String> names = new HashSet<>();
         List<ChatFilter> filters = new ArrayList<>();
         for (int index = 0; index < json.size(); index++) {
-            JsonObject filter = complete(json.get(index).deepCopy(), prefix + index);
+            JsonElement filter = json.get(index).deepCopy();
+            String name = new Fields(filter).text("name", "", MAX_TEXT);
+            // A name stays the same when the server inserts another filter, so tabs do not lose theirs
+            complete(filter, prefix + (name.isEmpty() || !names.add(name) ? "#" + index : name));
             filters.add(new Gson().fromJson(filter, ChatFilter.class));
         }
         return filters;

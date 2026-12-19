@@ -243,6 +243,20 @@ class ServerLinkTest implements ServerConfigs.Listener {
         assertNull(used);
     }
 
+    @Test
+    void tabsReferToFiltersByName() {
+        String tab = "{\"id\":\"shops\",\"name\":\"Shops\",\"match\":\"filter\",\"filters\":[\"%s\"]},{\"id\":\"chat\"";
+        configs.join(SERVER);
+        link.receive(config("team", "1", "true").replace("{\"id\":\"chat\"", tab.formatted("Nothing")));
+        assertEquals(1, problems.size());
+        assertNull(configs.latest());
+
+        link.receive(config("team", "1", "true").replace("{\"id\":\"chat\"", tab.formatted("Shop")));
+        configs.accept(configs.latest(), true, false);
+        List<String> filters = used.layout().tab("server:team:shops").filters();
+        assertEquals(List.of(used.config().filters().getFirst().id()), filters);
+    }
+
     private void openScreen() {
         ConfigScreen.open(screens, configs, (key, arguments) -> key, true);
     }

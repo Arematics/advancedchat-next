@@ -46,9 +46,14 @@ class CompiledFilter {
     }
 
     boolean matches(@NotNull ChatMessage message, @NotNull String server) {
+        // A filter may look for what another one has made of the message
         return search != null
                && filter.condition().acceptsOrigin(message, server)
-               && search.matches(message.original().plain());
+               && (search.matches(message.original().plain()) || search.matches(message.display().plain()));
+    }
+
+    @NotNull ChatFilter filter() {
+        return filter;
     }
 
     /** @param applied gets this filter and its children if they have found something */

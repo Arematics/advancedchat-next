@@ -29,8 +29,12 @@ import net.minecraft.network.chat.Component;
 /** Arranges tabs and windows with the real mouse. Expects the default layout and the default chat options. */
 class LayoutCheck {
 
-    private static final int BAR_HEIGHT = 12;
-    private static final int TAB_PADDING = 8;
+    private static final int BAR_HEIGHT = 16;
+    private static final int TAB_PADDING = 10;
+    private static final int TAB_GAP = 2;
+    private static final int BUTTON_WIDTH = 12;
+    private static final int ENTRY_HEIGHT = 14;
+    private static final int MENU_MARGIN = 3;
 
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
@@ -61,6 +65,8 @@ class LayoutCheck {
     private void checkCreating() {
         open.open();
         open.clickAt(tabX(1) + 5, vanillaBar());
+        context.takeScreenshot("tabs-plus");
+        choose(tabX(1) + 5, vanillaBar(), 0);
         pointer.waitFor("name");
         pointer.click("name");
         context.getInput().pressKey(InputConstants.KEY_END);
@@ -68,7 +74,7 @@ class LayoutCheck {
             context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
         }
         context.getInput().typeChars("Trade");
-        pointer.chooseLastOption("match");
+        pointer.choose("match", TabMatch.REGEX.ordinal());
         pointer.waitFor("text");
         pointer.click("text");
         context.getInput().typeChars("([");
@@ -86,7 +92,7 @@ class LayoutCheck {
 
         ChatTab tab = layout().tabs().getLast();
         Checks.equal("tab is created in the editor", new ChatTab(
-                tab.id(), "Trade", TabMatch.REGEX, "^Trade:", "/me trades ", false
+                tab.id(), "Trade", TabMatch.REGEX, "^Trade:", "/me trades ", false, List.of()
         ), tab);
         Checks.equal("layout is stored", layout(), stored());
     }
@@ -112,13 +118,15 @@ class LayoutCheck {
         Checks.equal("tab is pulled out of the window", 2, layout().windows().size());
         Placement detached = window().placement();
 
+        checkMenu();
+
         // The empty part of the bar is just right of the plus
         int[] bar = detachedBar();
         drag(bar[0] + 80, bar[1], bar[0] + 80 + 30, bar[1] + 20);
         Checks.check("window is moved", window().placement().y() > detached.y());
 
         bar = detachedBar();
-        int right = bar[0] + window().placement().width() - 3;
+        int right = bar[0] + window().placement().width() - 4;
         drag(right, bar[1], right - 150, bar[1] + 60);
         Checks.check("window is resized", window().placement().width() < detached.width()
                                           && window().placement().height() < detached.height());
@@ -132,6 +140,29 @@ class LayoutCheck {
         context.takeScreenshot("windows-large");
         context.getInput().resizeWindow(854, 480);
         context.waitTick();
+    }
+
+    /** Takes the same way back and forth without dragging. */
+    private void checkMenu() {
+        Layout before = layout();
+        int[] bar = detachedBar();
+        int dots = bar[0] + window().placement().width() - 2 * BUTTON_WIDTH + 5;
+        open.clickAt(dots, bar[1]);
+        context.takeScreenshot("windows-menu");
+        choose(dots, bar[1], 1);
+        Checks.equal("menu brings the tab back", 1, layout().windows().size());
+        open.rightClickAt(tabX(1) + 5, vanillaBar());
+        context.takeScreenshot("tabs-menu");
+        choose(tabX(1) + 5, vanillaBar(), 1);
+        Checks.equal("menu gives the tab an own window", 2, layout().windows().size());
+        context.takeScreenshot("windows-detached");
+        context.runOnClient(mc -> chat.layout().setLayout(before));
+        context.waitTick();
+    }
+
+    /** @param entry of the menu opened by the click at this point */
+    private void choose(int x, int y, int entry) {
+        open.clickAt(x + MENU_MARGIN + 5, y + MENU_MARGIN + entry * ENTRY_HEIGHT + ENTRY_HEIGHT / 2);
     }
 
     private void checkClicks() {
@@ -171,8 +202,8 @@ class LayoutCheck {
     private void checkDeleting() {
         open.open();
         int[] bar = detachedBar();
-        open.moveTo(bar[0] + 5, bar[1]);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        open.rightClickAt(bar[0] + 5, bar[1]);
+        choose(bar[0] + 5, bar[1], 0);
         pointer.waitFor("delete");
         context.getInput().resizeWindow(1600, 900);
         context.waitTick();
@@ -188,7 +219,7 @@ class LayoutCheck {
 
     private void checkLoad() {
         List<ChatTab> tabs = IntStream.range(0, 8).mapToObj(index -> new ChatTab(
-                "load-" + index, "Load " + index, TabMatch.REGEX, "message .*" + index, "", false
+                "load-" + index, "Load " + index, TabMatch.REGEX, "message .*" + index, "", false, List.of()
         )).toList();
         List<WindowState> windows = new ArrayList<>();
         tabs.forEach(tab -> windows.add(new WindowState(
@@ -283,9 +314,9 @@ class LayoutCheck {
 
     /** @return left edge of a tab in the first window, or of the plus after the last one */
     private int tabX(int position) {
-        return context.computeOnClient(mc -> chat.layout().layout().tabs().stream()
+        return TAB_GAP + context.computeOnClient(mc -> chat.layout().layout().tabs().stream()
                 .limit(position)
-                .mapToInt(tab -> mc.font.width(nameOf(tab)) + TAB_PADDING + 1)
+                .mapToInt(tab -> mc.font.width(nameOf(tab)) + TAB_PADDING + TAB_GAP)
                 .sum());
     }
 

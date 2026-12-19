@@ -1,5 +1,7 @@
 package com.arematics.advancedchat.api.platform;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Where and how chat lines are drawn. The canvas origin is the left edge of the text.
  *
@@ -22,5 +24,9 @@ public record ChatArea(
         float backgroundOpacity,
         boolean focused
 ) {
+
+    public @NotNull ChatArea withBackgroundOpacity(float opacity) {
+        return new ChatArea(width, bottom, lines, lineHeight, textOffset, textOpacity, opacity, focused);
+    }
 
 }

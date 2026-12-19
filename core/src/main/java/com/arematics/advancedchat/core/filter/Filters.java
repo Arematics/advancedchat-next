@@ -49,6 +49,16 @@ public class Filters implements MessageProcessor {
         return filters;
     }
 
+    /** @return also those of the current server */
+    public @NotNull List<ChatFilter> all() {
+        return Stream.concat(serverFilters.stream(), filters.stream()).toList();
+    }
+
+    /** @return false for a filter that is turned off or does not exist */
+    public boolean finds(@NotNull String id, @NotNull ChatMessage message) {
+        return run.finds(id, message, server());
+    }
+
     /** Takes effect for new messages. */
     public void set(@NotNull List<ChatFilter> filters) {
         this.filters = List.copyOf(filters);
@@ -62,7 +72,7 @@ public class Filters implements MessageProcessor {
     }
 
     private void refresh() {
-        run = new FilterRun(Stream.concat(serverFilters.stream(), filters.stream()).toList());
+        run = new FilterRun(all());
     }
 
     /** @return how many messages a filter has found since the start of the game */

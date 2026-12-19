@@ -14,11 +14,14 @@ import com.arematics.advancedchat.core.filter.FilterMatch;
 import com.arematics.advancedchat.core.filter.FilterSource;
 import com.arematics.advancedchat.core.filter.Notice;
 import com.arematics.advancedchat.core.filter.Replacement;
+import com.arematics.advancedchat.core.layout.Layout;
+import com.arematics.advancedchat.core.layout.TabEditor;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
@@ -51,10 +54,12 @@ class FilterCheck {
         context.takeScreenshot("filters-empty");
 
         checkCreating();
+        checkTab();
         checkSubFilter();
         checkList();
         closeScreens();
         checkMessage();
+        checkTabContent();
         checkHiding();
         checkLoad();
         context.runOnClient(mc -> {
@@ -93,6 +98,43 @@ class FilterCheck {
         context.takeScreenshot("filter-editor-end");
         Checks.equal("trying out shows nothing outside", List.of(), filters().stream()
                 .filter(filter -> chat.filters().hits(filter.id()) > 0).toList());
+    }
+
+    private void checkTab() {
+        pointer.scrollTo("tab");
+        pointer.click("tab");
+        pointer.waitForNo("tab");
+        context.takeScreenshot("filter-tab-created");
+        String id = filters().getFirst().id();
+        Layout layout = context.computeOnClient(mc -> chat.layout().layout());
+        Checks.equal("filter has an own tab", List.of(id), layout.tabs().getLast().filters());
+    }
+
+    /** Expects one message the filter finds and others it does not. */
+    private void checkTabContent() {
+        OpenChat open = new OpenChat(context);
+        Layout before = context.computeOnClient(mc -> chat.layout().layout());
+        send(Component.literal("Something else"));
+        context.runOnClient(mc -> chat.layout().detach(before.tabs().getLast().id()));
+        open.open();
+        context.takeScreenshot("filter-tab");
+        open.close();
+
+        String tab = before.tabs().getLast().id();
+        context.runOnClient(mc -> TabEditor.open(
+                chat.screens(), chat.layout(), chat.history(), chat.filters(), chat::openFilters, I18n::get,
+                chat.measurer(), tab
+        ));
+        pointer.waitFor("manage_filters");
+        context.takeScreenshot("tab-filters");
+        String toggle = "filter:" + filters().getFirst().id();
+        pointer.scrollTo(toggle);
+        pointer.click(toggle);
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitFor(mc -> mc.gui.screen() == null);
+        Checks.equal("filter can be removed from the tab", List.of(), context.computeOnClient(mc ->
+                chat.layout().layout().tab(tab).filters()));
+        context.runOnClient(mc -> chat.layout().setLayout(before.remove(tab)));
     }
 
     private void checkSubFilter() {

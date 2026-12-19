@@ -14,7 +14,17 @@ public interface LayoutActions {
     /** Opens the editor of a tab and its window. */
     void edit(@NotNull String tab);
 
+    void openFilters();
+
+    void openSettings();
+
+    /** @return whether the filter with this id finds the message */
+    boolean finds(@NotNull String filter, @NotNull ChatMessage message);
+
     @NotNull ChatTab createTab();
+
+    /** @return a text in the language of the game */
+    @NotNull String text(@NotNull String key);
 
     /** @return the name to show, also for a tab without an own one */
     @NotNull String nameOf(@NotNull ChatTab tab);

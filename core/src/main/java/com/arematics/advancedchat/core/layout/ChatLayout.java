@@ -16,6 +16,7 @@ import java.util.stream.IntStream;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import com.arematics.advancedchat.api.platform.Canvas;
+import com.arematics.advancedchat.api.platform.ChatArea;
 import com.arematics.advancedchat.api.platform.ChatDisplay;
 import com.arematics.advancedchat.api.platform.ChatFrame;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
@@ -24,6 +25,7 @@ import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.ChatWindow;
 import com.arematics.advancedchat.core.HistoryListener;
 import com.arematics.advancedchat.core.MessageHistory;
+import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,14 +34,21 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     /** Small enough not to cover the window the tab comes from. */
     private static final int NEW_WIDTH = 200;
-    private static final int NEW_HEIGHT = 102;
+    private static final int NEW_HEIGHT = 106;
+    private static final int MIN_NEW_WIDTH = 90;
 
-    private static final int SIZE_COLOR = 0x28000000;
+    /** A window has to be visible while it can be moved, even if the background is turned off. */
+    private static final float MIN_OPACITY = 0.3f;
+    /** Text of a window behind must not mix with the one in front. */
+    private static final float COVERING_OPACITY = 0.9f;
+    private static final int DROP_OPACITY = 0x50000000;
+    private static final int JUMP_MARGIN = 4;
 
     private final MessageHistory history;
     private final TextMeasurer measurer;
     private final InstantSource clock;
     private final LayoutActions actions;
+    private final TabMenu tabMenu;
     private final Map<String, TabView> views = new HashMap<>();
     private Layout layout;
     private ChatStyle style;
@@ -48,7 +57,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     private String current;
     private @Nullable ChatFrame frame;
     private @Nullable LayoutDrag drag;
-    private @Nullable MessageMenu menu;
+    private @Nullable ChatMenu menu;
     private @Nullable String command;
 
     public ChatLayout(
@@ -65,6 +74,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         this.style = style;
         this.layout = layout;
         this.actions = actions;
+        this.tabMenu = new TabMenu(this, actions);
         this.current = layout.windows().getFirst().active();
         updateFilters();
         updateActive();
@@ -86,6 +96,50 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         actions.save(layout);
     }
 
+    /** Needed when the filters have changed, tabs can depend on them. */
+    public void refreshTabs() {
+        updateFilters();
+    }
+
+    /** Adds a new tab to the window of another one and shows it. */
+    @NotNull String create(@NotNull String neighbor) {
+        ChatTab created = actions.createTab();
+        add(created, neighbor);
+        return created.id();
+    }
+
+    /** Adds a tab to the window the player has used last and shows it. */
+    public void add(@NotNull ChatTab tab) {
+        add(tab, current);
+    }
+
+    private void add(ChatTab tab, String neighbor) {
+        setLayout(layout.add(tab, layout.windowOf(neighbor)));
+        select(tab.id());
+    }
+
+    /** Gives a tab its own window where there is room. */
+    public void detach(@NotNull String tab) {
+        if (frame == null) return;
+
+        List<Bounds> windows = layout.windows().stream().map(window -> WindowView.of(window, frame).bounds()).toList();
+        Bounds source = windows.get(layout.windowOf(tab));
+        int bottom = frame.screenHeight() - Placement.BOTTOM_MARGIN;
+        int width = Math.min(source.width(), NEW_WIDTH);
+        int beside = frame.screenWidth() - source.right();
+        if (beside >= MIN_NEW_WIDTH) width = Math.min(width, beside);
+        Bounds place = FreePlace.find(
+                windows, width, Math.min(source.height(), NEW_HEIGHT), frame.screenWidth(), bottom
+        );
+        setLayout(layout.detach(tab, Placement.of(place, frame.screenWidth(), frame.screenHeight())));
+        select(tab);
+    }
+
+    void joinFirstWindow(@NotNull String tab) {
+        setLayout(layout.move(tab, 0, Integer.MAX_VALUE));
+        select(tab);
+    }
+
     public void setStyle(@NotNull ChatStyle style) {
         this.style = style;
         views.values().forEach(view -> view.content().setStyle(style));
@@ -105,25 +159,75 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         }
 
         int pointed = focused && drag == null && menu == null ? windowAt(frame.pointerX(), frame.pointerY()) : -1;
+        List<Bounds> behind = new ArrayList<>();
         for (int index : backToFront()) {
             WindowState window = layout.windows().get(index);
             WindowView view = WindowView.of(window, frame);
             ChatWindow content = views.get(window.active()).content();
             double left = view.bounds().x() + WindowView.INDENT * view.scale();
-            if (focused) showSize(canvas, view.bounds());
-            canvas.layer(left, view.bottom(), view.scale(), index == pointed, layer -> content.draw(layer, view.area()));
+            ChatArea area = focused ? view.area().withBackgroundOpacity(0) : view.area();
+            boolean covering = behind.stream().anyMatch(view.bounds()::overlaps);
+            behind.add(view.bounds());
+            if (focused) drawBackground(canvas, view, covering ? COVERING_OPACITY : MIN_OPACITY);
+            canvas.layer(left, view.bottom(), view.scale(), index == pointed, layer -> content.draw(layer, area));
             if (focused) {
-                bar(window, view).draw(canvas, window.active().equals(current));
+                boolean isPointed = index == pointed;
+                bar(window, view).draw(
+                        canvas, window.active().equals(current),
+                        isPointed ? frame.pointerX() : -1, isPointed ? frame.pointerY() : -1
+                );
+                drawJump(canvas, view, content);
                 drawBorder(canvas, view.bounds());
             }
         }
-        if (drag != null) drag.draw(canvas, frame);
+        if (drag != null && drag.started() && drag.tab() != null) {
+            drawDrop(canvas, drag.tab(), frame.pointerX(), frame.pointerY());
+            drag.draw(canvas, frame, measurer, theme);
+        }
         if (menu != null) menu.draw(canvas, frame, theme);
     }
 
-    /** A window with few messages would otherwise look smaller than it is. */
-    private void showSize(Canvas canvas, Bounds bounds) {
-        canvas.fill(bounds.x(), bounds.y() + TabBar.HEIGHT, bounds.width(), bounds.height() - TabBar.HEIGHT, SIZE_COLOR);
+    /** One surface instead of one per line, so a window with few messages does not look smaller than it is. */
+    private void drawBackground(Canvas canvas, WindowView view, float minOpacity) {
+        Bounds bounds = view.bounds();
+        int alpha = Math.round(255 * Math.max(minOpacity, view.area().backgroundOpacity()));
+        canvas.fill(
+                bounds.x(), bounds.y() + TabBar.HEIGHT, bounds.width(), bounds.height() - TabBar.HEIGHT,
+                alpha << 24 | style.background()
+        );
+    }
+
+    private void drawJump(Canvas canvas, WindowView view, ChatWindow content) {
+        if (!content.isScrolled()) return;
+
+        Bounds place = jumpPlace(view, content);
+        jump(content).draw(canvas, place.x(), place.y(), theme);
+    }
+
+    private Chip jump(ChatWindow content) {
+        return Chip.of(content.unread() == 0 ? "↓" : "↓ " + Chip.countText(content.unread()), measurer);
+    }
+
+    private Bounds jumpPlace(WindowView view, ChatWindow content) {
+        int width = jump(content).width();
+        return new Bounds(
+                view.bounds().right() - width - 2 * JUMP_MARGIN, view.bounds().bottom() - Chip.HEIGHT - JUMP_MARGIN,
+                width, Chip.HEIGHT
+        );
+    }
+
+    /** Shows what happens to a held tab if it is released now. */
+    private void drawDrop(Canvas canvas, String tab, int x, int y) {
+        TabBar bar = barAt(x, y);
+        if (bar != null) {
+            bar.drawDrop(canvas, x, tab);
+            return;
+        }
+
+        Bounds place = Placement.of(dropPlace(x, y), frame.screenWidth(), frame.screenHeight())
+                .bounds(frame.screenWidth(), frame.screenHeight());
+        canvas.fill(place.x(), place.y(), place.width(), place.height(), DROP_OPACITY | theme.accent() & 0xFFFFFF);
+        drawFrame(canvas, place, theme.accent());
     }
 
     @Override
@@ -159,13 +263,22 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         WindowView view = WindowView.of(window, frame);
         TabBar bar = bar(window, view);
         if (!bar.contains(x, y)) {
+            ChatWindow content = views.get(window.active()).content();
+            if (primary && content.isScrolled() && jumpPlace(view, content).contains(x, y)) {
+                content.scrollToEnd();
+                return true;
+            }
             if (!primary) return openMenu(window, view, x, y);
             select(window.active());
             return false;
         }
         String tab = bar.tabAt(x, y);
-        if (!primary) {
-            actions.edit(tab == null ? window.active() : tab);
+        if (!primary || bar.isMenu(x, y)) {
+            openMenu(tabMenu.ofTab(tab == null ? window.active() : tab), x, y);
+            return true;
+        }
+        if (bar.isAdd(x, y)) {
+            openMenu(tabMenu.ofNew(window.active()), x, y);
             return true;
         }
         pressBar(bar, window, tab, x, y);
@@ -230,14 +343,18 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         ChatMessage message = content.messageAt(view.area(), (y + 0.5 - view.bottom()) / view.scale());
         if (message == null) return false;
 
-        menu = new MessageMenu(message, actions.menuOf(message, text -> command = text), x, y, measurer);
+        menu = new ChatMenu(message, actions.menuOf(message, text -> command = text), x, y, measurer);
         content.mark(message);
         return true;
     }
 
+    private void openMenu(List<MenuEntry> entries, int x, int y) {
+        menu = new ChatMenu(null, entries, x, y, measurer);
+    }
+
     /** @return false if the click belongs to what is below, so a right click opens the next menu at once */
     private boolean pressMenu(int x, int y, boolean primary) {
-        MessageMenu pressed = menu;
+        ChatMenu pressed = menu;
         boolean inside = pressed.contains(x, y, frame);
         if (inside && !primary) return true;
 
@@ -254,14 +371,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     }
 
     private void pressBar(TabBar bar, WindowState window, @Nullable String tab, int x, int y) {
-        if (bar.isAdd(x, y)) {
-            ChatTab created = actions.createTab();
-            setLayout(layout.add(created, layout.windowOf(window.active())));
-            select(created.id());
-            actions.edit(created.id());
-            return;
-        }
-
         select(tab == null ? window.active() : tab);
         if (currentWindow().locked()) return;
 
@@ -287,30 +396,38 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     /** On a tab bar the tab joins that window, everywhere else it gets its own one. */
     private void drop(String tab, int x, int y) {
-        int target = windowAt(x, y);
-        if (target >= 0) {
-            WindowState window = layout.windows().get(target);
-            TabBar bar = bar(window, WindowView.of(window, frame));
-            if (bar.contains(x, y)) {
-                setLayout(layout.move(tab, target, bar.positionAt(x, tab)));
-                return;
-            }
+        TabBar bar = barAt(x, y);
+        if (bar != null) {
+            setLayout(layout.move(tab, windowAt(x, y), bar.positionAt(x, tab)));
+            return;
         }
+        setLayout(layout.detach(tab, Placement.of(dropPlace(x, y), frame.screenWidth(), frame.screenHeight())));
+    }
 
+    private @Nullable TabBar barAt(int x, int y) {
+        int index = windowAt(x, y);
+        if (index < 0) return null;
+
+        WindowState window = layout.windows().get(index);
+        TabBar bar = bar(window, WindowView.of(window, frame));
+        return bar.contains(x, y) ? bar : null;
+    }
+
+    private Bounds dropPlace(int x, int y) {
         Bounds source = WindowView.of(currentWindow(), frame).bounds();
         boolean moved = currentWindow().tabs().size() == 1;
-        Bounds bounds = new Bounds(
+        return new Bounds(
                 x - TabBar.HEIGHT, y - TabBar.HEIGHT / 2,
                 moved ? source.width() : Math.min(source.width(), NEW_WIDTH),
                 moved ? source.height() : Math.min(source.height(), NEW_HEIGHT)
         );
-        setLayout(layout.detach(tab, Placement.of(bounds, frame.screenWidth(), frame.screenHeight())));
     }
 
     private void drawBorder(Canvas canvas, Bounds bounds) {
-        if (theme.border() == null) return;
+        if (theme.border() != null) drawFrame(canvas, bounds, theme.border());
+    }
 
-        int color = theme.border();
+    private void drawFrame(Canvas canvas, Bounds bounds, int color) {
         // The newest line ends right at the bottom, so that side is below the window
         canvas.fill(bounds.x(), bounds.y(), bounds.width(), 1, color);
         canvas.fill(bounds.x(), bounds.y() + bounds.height(), bounds.width(), 1, color);
@@ -356,7 +473,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
 
     private void updateFilters() {
         Map<String, TabFilter> filters = new HashMap<>();
-        layout.tabs().forEach(tab -> filters.put(tab.id(), new TabFilter(tab)));
+        layout.tabs().forEach(tab -> filters.put(tab.id(), new TabFilter(tab, actions::finds)));
         List<TabFilter> exclusive = layout.tabs().stream()
                 .filter(ChatTab::exclusive)
                 .map(tab -> filters.get(tab.id()))

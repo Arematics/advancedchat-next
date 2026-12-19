@@ -30,12 +30,10 @@ public class ChatWindow implements HistoryListener {
 
     private static final int WHITE = 0xFFFFFF;
     private static final int SCROLLBAR_COLOR = 0xB0FFFFFF;
-    private static final int UNREAD_COLOR = 0xFFFFAA00;
     private static final int MARK_COLOR = 0x40FFFFFF;
     private static final TextStyle COUNT_STYLE = TextStyle.EMPTY.withColor(0xAAAAAA);
 
     private final MessageHistory history;
-    private final TextMeasurer measurer;
     private final LineWrapper wrapper;
     private final InstantSource clock;
     private final List<Line> lines = new ArrayList<>();
@@ -55,7 +53,6 @@ public class ChatWindow implements HistoryListener {
     ) {
         this.style = style;
         this.history = history;
-        this.measurer = measurer;
         this.wrapper = new LineWrapper(measurer);
         this.clock = clock;
     }
@@ -84,9 +81,7 @@ public class ChatWindow implements HistoryListener {
             if (opacity > 0) drawLine(canvas, area, line, area.bottom() - row * area.lineHeight(), opacity);
         }
 
-        if (!area.focused()) return;
-        drawScrollbar(canvas, area);
-        drawUnread(canvas, area);
+        if (area.focused()) drawScrollbar(canvas, area);
     }
 
     /** @return the message at a height on the canvas, or null */
@@ -105,6 +100,15 @@ public class ChatWindow implements HistoryListener {
     public void scroll(int amount) {
         scrolled = Math.clamp(scrolled + (long) amount, 0, Math.max(0, lines.size() - page));
         if (scrolled == 0) unread = 0;
+    }
+
+    public boolean isScrolled() {
+        return scrolled > 0;
+    }
+
+    /** @return messages that arrived below what the player is reading */
+    public int unread() {
+        return unread;
     }
 
     public void scrollToEnd() {
@@ -214,17 +218,8 @@ public class ChatWindow implements HistoryListener {
         int track = page * area.lineHeight();
         int height = Math.max(area.lineHeight(), track * page / lines.size());
         int offset = (track - height) * scrolled / (lines.size() - page);
-        int color = unread > 0 ? UNREAD_COLOR : SCROLLBAR_COLOR;
         int left = width + MARGIN_RIGHT - SCROLLBAR_WIDTH;
-        canvas.fill(left, area.bottom() - offset - height, SCROLLBAR_WIDTH, height, color);
-    }
-
-    private void drawUnread(Canvas canvas, ChatArea area) {
-        if (unread == 0) return;
-
-        String label = "↓ " + unread;
-        int left = width + MARGIN_RIGHT - SCROLLBAR_WIDTH - measurer.width(label, TextStyle.EMPTY);
-        canvas.text(ChatText.of(label), left, area.bottom() + 2, UNREAD_COLOR);
+        canvas.fill(left, area.bottom() - offset - height, SCROLLBAR_WIDTH, height, SCROLLBAR_COLOR);
     }
 
     private int faded(int argb, float opacity) {

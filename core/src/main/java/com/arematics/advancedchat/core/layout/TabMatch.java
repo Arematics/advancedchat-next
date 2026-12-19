@@ -7,7 +7,9 @@ public enum TabMatch {
     PLAYERS(false),
     SERVER(false),
     CONTAINS(true),
-    REGEX(true);
+    REGEX(true),
+    /** What the chosen filters find, also if they are only there for that. */
+    FILTER(false);
 
     private final boolean needsText;
 

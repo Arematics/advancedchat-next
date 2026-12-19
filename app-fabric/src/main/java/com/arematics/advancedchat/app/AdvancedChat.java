@@ -30,12 +30,6 @@ import com.arematics.advancedchat.core.filter.ChatFilter;
 import com.arematics.advancedchat.core.filter.FilterFile;
 import com.arematics.advancedchat.core.filter.FilterScreens;
 import com.arematics.advancedchat.core.filter.Filters;
-import com.arematics.advancedchat.core.layout.ChatLayout;
-import com.arematics.advancedchat.core.layout.ChatTab;
-import com.arematics.advancedchat.core.layout.Layout;
-import com.arematics.advancedchat.core.layout.LayoutActions;
-import com.arematics.advancedchat.core.layout.LayoutFile;
-import com.arematics.advancedchat.core.layout.TabEditor;
 import com.arematics.advancedchat.core.input.Calculator;
 import com.arematics.advancedchat.core.input.InputAssistant;
 import com.arematics.advancedchat.core.input.Mentions;
@@ -43,6 +37,13 @@ import com.arematics.advancedchat.core.input.Shortcode;
 import com.arematics.advancedchat.core.input.ShortcodeFile;
 import com.arematics.advancedchat.core.input.ShortcodeScreen;
 import com.arematics.advancedchat.core.input.Shortcodes;
+import com.arematics.advancedchat.core.layout.ChatLayout;
+import com.arematics.advancedchat.core.layout.ChatTab;
+import com.arematics.advancedchat.core.layout.Layout;
+import com.arematics.advancedchat.core.layout.LayoutActions;
+import com.arematics.advancedchat.core.layout.LayoutFile;
+import com.arematics.advancedchat.core.layout.LayoutFilterTabs;
+import com.arematics.advancedchat.core.layout.TabEditor;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import com.arematics.advancedchat.core.menu.MessageActions;
 import com.arematics.advancedchat.core.server.ConfigScreen;
@@ -61,8 +62,8 @@ import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftNotifier;
 import com.arematics.advancedchat.platform.MinecraftPlayers;
-import com.arematics.advancedchat.platform.Textures;
 import com.arematics.advancedchat.platform.TextConverter;
+import com.arematics.advancedchat.platform.Textures;
 import com.arematics.advancedchat.ui.OwoUiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
@@ -108,6 +109,7 @@ public class AdvancedChat {
     private UiTheme theme = UiTheme.DEFAULT;
     private @Nullable ServerConfig usedConfig;
     private Runnable settingsRefresh = () -> { };
+    private Runnable tabEditorRefresh = () -> { };
 
     public AdvancedChat(@NotNull Minecraft minecraft, @NotNull Logger logger, @NotNull Path folder) {
         this.minecraft = minecraft;
@@ -132,15 +134,18 @@ public class AdvancedChat {
         this.history = new MessageHistory(
                 settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE)
         );
+        this.notifier = new MinecraftNotifier(minecraft, converter);
+        this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
         this.ownLayout = loadLayout();
         this.layout = new ChatLayout(
                 history, measurer, InstantSource.system(), ChatStyle.of(settings), ownLayout, new Actions()
         );
         Players players = new MinecraftPlayers(minecraft);
         this.senderFinder = new SenderFinder(players);
-        this.notifier = new MinecraftNotifier(minecraft, converter);
-        this.filters = new Filters(loadFilters(), () -> serverAddress(minecraft), notifier, InstantSource.system());
-        this.filterScreens = new FilterScreens(screens, filters, history, I18n::get, measurer, actions, notifier, this::saveFilters);
+        this.filterScreens = new FilterScreens(
+                screens, filters, history, I18n::get, measurer, actions, notifier,
+                new LayoutFilterTabs(layout, I18n::get), this::saveFilters
+        );
         this.messageActions = new MessageActions(actions, history, I18n::get, filterScreens::openNew);
         pipeline.register("filters", FILTER_ORDER, filters);
 
@@ -251,6 +256,8 @@ public class AdvancedChat {
     }
 
     private void saveFilters(List<ChatFilter> changed) {
+        layout.refreshTabs();
+        tabEditorRefresh.run();
         try {
             filterFile.write(changed);
         } catch (IOException exception) {
@@ -371,6 +378,7 @@ public class AdvancedChat {
             settings.load(Layer.USER_ON_SERVER, profile == null ? Map.of() : profile.changes());
             filters.setServerFilters(profile == null ? List.of() : profile.config().filters());
             layout.setLayout(profile == null || profile.layout() == null ? ownLayout : profile.layout());
+            layout.refreshTabs();
             settings.forgetChanges();
             settingsRefresh.run();
             useSettings();
@@ -417,7 +425,29 @@ public class AdvancedChat {
 
         @Override
         public void edit(@NotNull String tab) {
-            TabEditor.open(screens, layout, history, I18n::get, measurer, tab);
+            tabEditorRefresh = TabEditor.open(
+                    screens, layout, history, filters, filterScreens::open, I18n::get, measurer, tab
+            );
+        }
+
+        @Override
+        public void openFilters() {
+            filterScreens.open();
+        }
+
+        @Override
+        public void openSettings() {
+            AdvancedChat.this.openSettings();
+        }
+
+        @Override
+        public boolean finds(@NotNull String filter, @NotNull ChatMessage message) {
+            return filters.finds(filter, message);
+        }
+
+        @Override
+        public @NotNull String text(@NotNull String key) {
+            return I18n.get(key);
         }
 
         @Override

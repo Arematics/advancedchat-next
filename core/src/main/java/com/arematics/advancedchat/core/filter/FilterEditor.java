@@ -35,6 +35,7 @@ class FilterEditor implements UiHandler {
     private static final String SOUND = "sound";
     private static final String NARRATE = "narrate";
     private static final String CHILDREN = "children";
+    private static final String TAB = "tab";
     private static final String SHARE = "share";
     private static final String DELETE = "delete";
 
@@ -43,6 +44,7 @@ class FilterEditor implements UiHandler {
     private static final String COLOR_SLOT = "color_slot";
     private static final String BACKGROUND_SLOT = "background_slot";
     private static final String CHILDREN_SLOT = "children_slot";
+    private static final String TAB_SLOT = "tab_slot";
     private static final String RESULT_SLOT = "result_slot";
 
     private static final int MAX_NAME = 32;
@@ -65,6 +67,7 @@ class FilterEditor implements UiHandler {
     private final Consumer<ChatFilter> onSave;
     private final Runnable onDelete;
     private final String id;
+    private final boolean topLevel;
     private final boolean enabled;
     private UiView view;
     private boolean deleted;
@@ -92,12 +95,14 @@ class FilterEditor implements UiHandler {
             FilterScreens context,
             ChatFilter filter,
             ChatMessage sample,
+            boolean topLevel,
             Consumer<ChatFilter> onSave,
             Runnable onDelete
     ) {
         this.context = context;
         this.form = context.form();
         this.test = new FilterTest(context, sample);
+        this.topLevel = topLevel;
         this.onSave = onSave;
         this.onDelete = onDelete;
         this.id = filter.id();
@@ -107,17 +112,19 @@ class FilterEditor implements UiHandler {
     }
 
     /**
-     * @param sample message to try the filter on
-     * @param onSave may be called several times, since opening the sub-filters saves as well
+     * @param sample   message to try the filter on
+     * @param topLevel false for a sub-filter, only the others can have a tab
+     * @param onSave   may be called several times, since opening the sub-filters or a new tab saves as well
      */
     static void open(
             @NotNull FilterScreens context,
             @NotNull ChatFilter filter,
             @NotNull ChatMessage sample,
+            boolean topLevel,
             @NotNull Consumer<ChatFilter> onSave,
             @NotNull Runnable onDelete
     ) {
-        FilterEditor editor = new FilterEditor(context, filter, sample, onSave, onDelete);
+        FilterEditor editor = new FilterEditor(context, filter, sample, topLevel, onSave, onDelete);
         editor.view = context.screens().open(ChatText.of(editor.form.text("title")), editor.content(), editor);
     }
 
@@ -125,8 +132,14 @@ class FilterEditor implements UiHandler {
     public void onClick(@NotNull String clicked) {
         switch (clicked) {
             case CHILDREN -> FilterListScreen.open(
-                    context, form.text("children.title", name), children, this::setChildren
+                    context, form.text("children.title", name), children, false, this::setChildren
             );
+            case TAB -> {
+                // The tab looks the filter up, so it has to exist
+                onSave.accept(filter());
+                context.tabs().create(filter(), tabName());
+                view.replace(TAB_SLOT, tab());
+            }
             case SHARE -> {
                 context.actions().copyToClipboard(FilterFile.share(filter()));
                 view.replace(RESULT_SLOT, new UiNode.Label(ChatText.of(form.text("shared"), Form.DESCRIPTION)));
@@ -165,6 +178,7 @@ class FilterEditor implements UiHandler {
             case REPLACEMENT -> {
                 replacement = form.chosen(REPLACEMENT, Replacement.class, value);
                 view.replace(REPLACEMENT_SLOT, replacementText());
+                view.replace(TAB_SLOT, tab());
             }
             case COLORED -> {
                 colored = on;
@@ -263,6 +277,7 @@ class FilterEditor implements UiHandler {
                         input(NAME, name, MAX_NAME),
                         form.choice(MATCH, match),
                         new UiNode.Slot(CONDITION_SLOT, condition()),
+                        new UiNode.Slot(TAB_SLOT, tab()),
                         form.choice(SOURCE, source),
                         input(SENDER, sender, MAX_NAME),
                         input(SERVER, server, MAX_TEXT),
@@ -293,6 +308,29 @@ class FilterEditor implements UiHandler {
         return new UiNode.Group(Direction.COLUMN, false, List.of(
                 input(TEXT, text, MAX_TEXT),
                 form.toggle(EXACT_CASE, exactCase)
+        ));
+    }
+
+    private UiNode tab() {
+        if (!topLevel) return Form.NOTHING;
+
+        if (replacement == Replacement.HIDE) return tabHint(form.text("tab.hidden"));
+
+        String tab = context.tabs().tabOf(filter());
+        if (tab == null) return form.row(TAB, new UiNode.Button(TAB, ChatText.of(form.text("tab.create"))));
+        return tabHint(form.text("tab.used", tab));
+    }
+
+    /** The default name would say nothing in a row of tabs. */
+    private String tabName() {
+        boolean unnamed = name.isBlank() || name.equals(form.text("new.name"));
+        if (!unnamed || text.isBlank()) return name;
+        return text.substring(0, Math.min(MAX_NAME, text.length()));
+    }
+
+    private UiNode tabHint(String hint) {
+        return new UiNode.Card(new UiNode.Label(
+                ChatText.of(form.text(TAB) + "\n").append(ChatText.of(hint, Form.DESCRIPTION))
         ));
     }
 

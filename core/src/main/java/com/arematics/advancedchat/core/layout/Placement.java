@@ -17,7 +17,7 @@ public record Placement(double x, double y, int width, int height) {
     static final int MIN_HEIGHT = 27;
 
     /** Keeps the input line free. */
-    private static final int BOTTOM_MARGIN = 16;
+    static final int BOTTOM_MARGIN = 16;
 
     public Placement {
         x = Math.clamp(x, 0, 1);

@@ -43,11 +43,13 @@ hand is repaired the same way. It is stored in `config/advancedchat-next/layout.
 - Positions are shares of the free room, so a window at an edge stays there when the size of the game changes.
 - Smaller windows are always in front. Otherwise a large one could hide them without a way to get them back.
 - Only the window under the mouse reacts, so covered text cannot be clicked.
+- Everything dragging can do is also in the menu of the window, because nobody finds dragging by accident. `FreePlace`
+  looks for room for windows opened that way.
 - Hidden tabs do not wrap lines. They only count unread messages until they are shown.
 
-## The message menu is part of the chat
+## The menus are part of the chat
 
-A right click on a message opens `MessageMenu`. It is drawn by `ChatLayout` and is not a screen, so the typed text stays.
+A right click on a message opens a `ChatMenu`, as do the buttons of a window and a right click on a tab (`TabMenu`). It is drawn by `ChatLayout` and is not a screen, so the typed text stays.
 `MessageActions` decides what it offers. While it is open nothing below it reacts to the mouse.
 
 - It writes into the input through `ChatDisplay.startInput`, because the input belongs to vanilla.
@@ -94,7 +96,10 @@ for players known only by name.
 `Filters` is an ordinary step of the `MessagePipeline`. The filters are plain data in
 `config/advancedchat-next/filters.json`, each one works on the result of the one before.
 
-- The original text stays, so tabs and stacking do not depend on filters. Tabs search the original text.
+- The original text stays, so stacking does not depend on filters. Tabs search the original text.
+- Tabs can refer to filters by id (`TabMatch.FILTER`). They ask `Filters.finds` for every message, also for old ones, so a
+  new filter fills its tab at once. The filter does not need to change anything. Hidden messages never reach the history
+  and therefore no tab; a tab that is exclusive does what is meant there.
 - New text takes over the click action of the text it replaces. Color codes are read only from the filter, never from the
   message.
 - `PatternSearch` limits the effort of every pattern, also in tabs. It counts steps instead of time, so the result does

@@ -1,6 +1,7 @@
 package com.arematics.advancedchat.core.layout;
 
 import java.util.Locale;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -15,11 +16,12 @@ public class TabFilter implements Predicate<ChatMessage> {
     private final Predicate<ChatMessage> condition;
     private final boolean valid;
 
-    public TabFilter(@NotNull ChatTab tab) {
+    /** @param found tells whether the filter with this id finds a message */
+    public TabFilter(@NotNull ChatTab tab, @NotNull BiPredicate<String, ChatMessage> found) {
         Predicate<ChatMessage> created;
         boolean understood = true;
         try {
-            created = create(tab);
+            created = create(tab, found);
         } catch (PatternSyntaxException exception) {
             created = message -> false;
             understood = false;
@@ -38,13 +40,14 @@ public class TabFilter implements Predicate<ChatMessage> {
         return valid;
     }
 
-    private Predicate<ChatMessage> create(ChatTab tab) {
+    private Predicate<ChatMessage> create(ChatTab tab, BiPredicate<String, ChatMessage> found) {
         return switch (tab.match()) {
             case ALL -> message -> true;
             case PLAYERS -> ChatMessage::isFromPlayer;
             case SERVER -> message -> message.source() == MessageSource.SERVER && !message.isFromPlayer();
             case CONTAINS -> contains(tab.text().toLowerCase(Locale.ROOT));
             case REGEX -> regex(Pattern.compile(tab.text()));
+            case FILTER -> message -> tab.filters().stream().anyMatch(filter -> found.test(filter, message));
         };
     }
 

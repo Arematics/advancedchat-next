@@ -11,9 +11,10 @@ import com.arematics.advancedchat.api.ui.Palette;
 import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-/** Menu next to the mouse for one message. Part of the chat and not a screen, so the typed text stays. */
-class MessageMenu {
+/** Menu next to the mouse for a message or a tab. Part of the chat and not a screen, so the typed text stays. */
+class ChatMenu {
 
     static final int ENTRY_HEIGHT = 14;
 
@@ -26,14 +27,15 @@ class MessageMenu {
     private static final int MARGIN = 3;
     private static final int RADIUS = 4;
 
-    private final ChatMessage message;
+    private final @Nullable ChatMessage message;
     private final List<MenuEntry> entries;
     private final int x;
     private final int y;
     private final int width;
 
-    MessageMenu(
-            @NotNull ChatMessage message,
+    /** @param message the one it is for, or null */
+    ChatMenu(
+            @Nullable ChatMessage message,
             @NotNull List<MenuEntry> entries,
             int x,
             int y,
@@ -49,7 +51,7 @@ class MessageMenu {
     }
 
     boolean belongsTo(@NotNull ChatMessage other) {
-        return message.id().equals(other.id());
+        return message != null && message.id().equals(other.id());
     }
 
     void draw(@NotNull Canvas canvas, @NotNull ChatFrame frame, @NotNull UiTheme theme) {

@@ -29,24 +29,29 @@ public record FilterScreens(
         @NotNull TextMeasurer measurer,
         @NotNull ClientActions actions,
         @NotNull Notifier notifier,
+        @NotNull FilterTabs tabs,
         @NotNull Consumer<List<ChatFilter>> store
 ) {
 
+    private static final int MAX_NAME = 24;
+
     public void open() {
-        FilterListScreen.open(this, form().text("list.title"), filters.list(), this::apply);
+        FilterListScreen.open(this, form().text("list.title"), filters.list(), true, this::apply);
     }
 
-    /** Edits a new filter that finds this message. It is only kept if the player gives it something to do. */
+    /** Edits a new filter that finds this message. It is kept even if it changes nothing, a tab can still use it. */
     public void openNew(@NotNull ChatMessage message) {
         // New filters come last, so they get the text as it is shown now
-        ChatFilter created = ChatFilter.create(form().text("new.name"), message.display().plain());
-        FilterEditor.open(this, created, message, saved -> {
+        String text = message.display().plain();
+        ChatFilter created = ChatFilter.create(text.substring(0, Math.min(MAX_NAME, text.length())), text);
+        FilterEditor.open(this, created, message, true, saved -> {
             List<ChatFilter> changed = new ArrayList<>(filters.list());
             int index = changed.stream().map(ChatFilter::id).toList().indexOf(saved.id());
             if (index >= 0) {
                 changed.set(index, saved);
-            } else if (!saved.equals(created)) {
+            } else {
                 changed.add(saved);
+                notifier.showToast(ChatText.of(form().text("saved")), ChatText.of(form().text("saved.where")));
             }
             apply(changed);
         }, () -> apply(filters.list().stream().filter(filter -> !filter.id().equals(created.id())).toList()));

@@ -36,6 +36,13 @@ class FilterRun {
         return current;
     }
 
+    /** @return false for a filter that is turned off or does not exist */
+    boolean finds(@NotNull String id, @NotNull ChatMessage message, @NotNull String server) {
+        return filters.stream()
+                .filter(compiled -> compiled.filter().id().equals(id))
+                .anyMatch(compiled -> compiled.filter().enabled() && compiled.matches(message, server));
+    }
+
     @Nullable FilterProblem problem(@NotNull String id) {
         return filters.stream()
                 .map(filter -> filter.problem(id))
