@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "settings": {
+    "input.mentions": "false",
+    "players.pattern": "(?<name>\\w+): ",
+    "look.indicators": "false",
+    "history.stack_range": "20",
+    "look.heads": "false",
+    "look.visible_seconds": "60",
+    "input.calculator": "false",
+    "look.always_visible": "false",
+    "look.server_theme": "false",
+    "players.find_sender": "false",
+    "history.clear_on_leave": "false",
+    "history.size": "10000",
+    "input.color_codes": "false",
+    "time.color": "#12ABef",
+    "time.enabled": "false",
+    "input.shortcodes": "false",
+    "look.background": "#12ABef",
+    "time.format": "hh:mm a"
+  }
+}

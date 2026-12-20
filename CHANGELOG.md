@@ -4,6 +4,10 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+## 0.2.1-beta.1
+
+This is a beta and not final yet. Expect bugs, and that files and the API still change.
+
 ### Added
 
 - Choose the servers a profile is used on under *Profile → Used on*, out of your server list. Every server has exactly one
