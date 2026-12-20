@@ -31,7 +31,8 @@ What the player sees:
    filters, tabs and windows, so nothing the player has elsewhere is changed or shown in it.
 4. The decision is kept for every setup, so somebody who joins the team is asked about the team setup.
 5. "Profile" in the chat settings shows the setup at any time, to update it or to accept it later. The player can change the
-   profile, reset it to exactly what the setup contains, delete it, or use another one on this server.
+   profile, reset it to exactly what the setup contains, delete it, duplicate it into
+   one of their own without updates, or use another one on this server.
 
 | Command | Effect |
 |---|---|
@@ -142,6 +143,7 @@ chat.refresh(player);
 ## Protocol
 
 JSON as UTF-8 on the channel `advancedchat:v1`. An incompatible change gets a new channel, unknown types are ignored.
+The plugin and the mods can have different versions, see [compatibility](compatibility.md).
 
 | To the mod | Content |
 |---|---|

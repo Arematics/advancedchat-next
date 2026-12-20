@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.arematics.advancedchat.api.platform.Servers.Server;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.api.ui.UiView;
@@ -28,6 +29,7 @@ import com.arematics.advancedchat.core.layout.Placement;
 import com.arematics.advancedchat.core.layout.WindowState;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import com.arematics.advancedchat.core.server.ServerLink;
+import com.arematics.advancedchat.core.server.ServerWindow;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -74,17 +76,18 @@ class ProfilesTest implements Profiles.Listener {
     }
 
     @Test
-    void longFilterTextsAreRefused() {
+    void longFilterTextsAreLeftOut() {
         profiles.join(SERVER);
         String config = """
                 {"type":"config","id":"team","revision":"1","name":"Team",
                 "filters":[{"name":"f","condition":{"text":"a"},"action":{"text":"%s"}}]}""";
         link.receive(config.formatted("b".repeat(1001)));
-        assertNull(profiles.latest());
-        assertEquals(List.of("text is longer than 1000"), problems);
+        assertEquals(List.of(), profiles.latest().filters());
+        assertEquals(1, problems.size());
+        assertTrue(problems.getFirst().endsWith("text is longer than 1000"));
 
         link.receive(config.formatted("b".repeat(1000)));
-        assertNotNull(profiles.latest());
+        assertEquals(1, profiles.latest().filters().size());
     }
 
     @Test
@@ -209,8 +212,8 @@ class ProfilesTest implements Profiles.Listener {
     void mistakesOfTheServerChangeNothing() {
         accept(true);
         List<String> wrong = List.of(
-                "", "[]", "nonsense", "{\"type\":\"config\"}",
-                config("../team", "2", "true"), config("team", "2", "true").replace("contains", "everything")
+                "", "[]", "nonsense", "{\"type\":\"config\"}", config("../team", "2", "true"),
+                config("team", "2", "true").replace("\"name\":\"Setup\",", "")
         );
         wrong.forEach(link::receive);
 
@@ -249,7 +252,8 @@ class ProfilesTest implements Profiles.Listener {
         assertNull(theme.border());
 
         link.receive(config("team", "2", "true").replace("{\"type\"", "{\"theme\":{\"logo\":\"bm8=\"},\"type\""));
-        assertEquals("1", profiles.latest().revision());
+        assertEquals("2", profiles.latest().revision());
+        assertNull(profiles.latest().theme().logo());
         assertEquals(1, problems.size());
     }
 
@@ -281,7 +285,7 @@ class ProfilesTest implements Profiles.Listener {
         profiles.join(SERVER);
         link.receive(config("team", "1", "true").replace("{\"id\":\"chat\"", tab.formatted("Nothing")));
         assertEquals(1, problems.size());
-        assertNull(profiles.latest());
+        assertEquals(List.of(TEAM_TAB), profiles.latest().tabs().stream().map(ChatTab::id).toList());
 
         link.receive(config("team", "1", "true").replace("{\"id\":\"chat\"", tab.formatted("Shop")));
         profiles.accept(profiles.latest(), true, false, false);
@@ -438,7 +442,9 @@ class ProfilesTest implements Profiles.Listener {
 
     @Test
     void thePageManagesProfiles() {
-        ProfilePage page = new ProfilePage(profiles, (key, arguments) -> key + List.of(arguments), () -> { });
+        ProfilePage page = new ProfilePage(
+                profiles, List::of, (key, arguments) -> key + List.of(arguments), () -> { }, () -> { }
+        );
         Map<String, UiNode> replaced = new HashMap<>();
         UiView view = new UiView() {
 
@@ -481,13 +487,168 @@ class ProfilesTest implements Profiles.Listener {
         assertEquals(2, profiles.all().size());
 
         profiles.join(SERVER);
-        assertFalse(page.content().toString().contains("profile:server"));
+        assertFalse(page.content().toString().contains("id=profile:server,"));
         link.receive(config("team", "1", "true"));
         assertTrue(page.isWaiting());
-        assertTrue(page.content().toString().contains("profile:server"));
+        assertTrue(page.content().toString().contains("id=profile:server,"));
         profiles.decline();
         assertFalse(page.isWaiting());
-        assertTrue(page.content().toString().contains("profile:server"));
+        assertTrue(page.content().toString().contains("id=profile:server,"));
+    }
+
+    @Test
+    void aServerHasExactlyOneProfile() {
+        Profile standard = profiles.active();
+        profiles.create("Work");
+        Profile work = profiles.active();
+        profiles.assign(SERVER, true);
+        profiles.assign("other.example.org", true);
+        assertEquals(work, profiles.usedOn(SERVER));
+        assertTrue(profiles.canGiveUp(SERVER));
+
+        profiles.create("Play");
+        Profile play = profiles.active();
+        profiles.assign(SERVER, true);
+        assertEquals(play, profiles.usedOn(SERVER));
+        assertEquals(work, profiles.usedOn("other.example.org"));
+        profiles.assign(SERVER, false);
+        assertEquals(standard, profiles.usedOn(SERVER));
+        assertEquals(standard, profiles.usedOn("unknown.example.org"));
+
+        restart();
+        assertEquals(standard, active);
+        profiles.join("other.example.org");
+        assertEquals(work, active);
+    }
+
+    @Test
+    void theCurrentServerOnlyChangesWithTheChoice() {
+        profiles.join(SERVER);
+        profiles.create("Work");
+        Profile work = profiles.active();
+        assertFalse(profiles.canGiveUp(SERVER));
+        profiles.assign(SERVER, false);
+        assertEquals(work, active);
+    }
+
+    @Test
+    void givingAServerUpLeadsBackToItsOwnProfile() {
+        accept(true);
+        Profile server = profiles.active();
+        profiles.leave();
+        profiles.create("Work");
+        profiles.assign(SERVER, true);
+        assertEquals("Work", profiles.usedOn(SERVER).name());
+        profiles.assign(SERVER, false);
+        assertEquals(server.id(), profiles.usedOn(SERVER).id());
+
+        profiles.assign(SERVER, true);
+        profiles.select(server);
+        profiles.assign(SERVER, true);
+        assertEquals(server.id(), profiles.usedOn(SERVER).id());
+        assertFalse(profiles.canGiveUp(SERVER));
+        profiles.select(profiles.all().getFirst());
+        assertEquals(server.id(), profiles.usedOn(SERVER).id());
+    }
+
+    @Test
+    void aCopyIsIndependent() {
+        profiles.create("Work");
+        profiles.assign(SERVER, true);
+        profiles.setSettings(Map.of("time.enabled", "true"));
+        profiles.setFilters(List.of(ChatFilter.create("Here", "here")));
+        Profile work = profiles.active();
+        profiles.duplicate("Copy");
+
+        assertEquals("Copy", active().name());
+        assertEquals(work.settings(), active().settings());
+        assertEquals(work.layout(), active().layout());
+        assertEquals(work.filters(), active().filters());
+        assertEquals(work, profiles.usedOn(SERVER));
+        profiles.setSettings(Map.of());
+        assertEquals(Map.of("time.enabled", "true"), profiles.all().get(1).settings());
+    }
+
+    @Test
+    void aCopyOfAServerProfileKeepsItsContentButNoUpdates() {
+        accept(true);
+        profiles.setSettings(Map.of("look.visible_seconds", "20"));
+        profiles.duplicate("Copy");
+        Profile copy = active();
+        assertNull(copy.server());
+        assertEquals(Map.of("time.enabled", "true", "look.visible_seconds", "20"), copy.settings());
+        assertEquals(List.of("Shop"), copy.filters().stream().map(ChatFilter::name).toList());
+        assertNotNull(copy.layout().tab(TEAM_TAB));
+
+        link.receive(config("team", "2", "false"));
+        assertEquals(copy, active());
+        assertEquals("2", profiles.profile().server().config().revision());
+    }
+
+    @Test
+    void theNameOfACopyFits() {
+        ProfilePage page = new ProfilePage(
+                profiles, List::of, (key, arguments) -> "Copy of " + arguments[0], () -> { }, () -> { }
+        );
+        profiles.create("x".repeat(Profile.MAX_NAME));
+        page.onClick("profile:duplicate", null);
+        assertEquals("Copy of " + "x".repeat(32), active().name());
+    }
+
+    @Test
+    void aDeletedProfileLeavesNoServersBehind() {
+        profiles.create("Work");
+        profiles.assign(SERVER, true);
+        assertEquals(Set.of("", SERVER), profiles.assigned());
+        profiles.delete();
+        assertEquals(Set.of(), profiles.assigned());
+        assertTrue(profiles.usedOn(SERVER).isStandard());
+    }
+
+    @Test
+    void theServerListShowsWhoUsesWhat() {
+        profiles.create("Work");
+        profiles.assign(SERVER, true);
+        profiles.assign("direct.example.org", true);
+        profiles.create("Play");
+        List<Server> listed = List.of(
+                new Server("Example", SERVER, null), new Server("Again", SERVER, null),
+                new Server("Free", "free.example.org", null)
+        );
+        List<String> changes = new ArrayList<>();
+        ServersScreen.open(screens, profiles, () -> listed, ProfilesTest::translate, () -> changes.add("changed"));
+
+        String content = screens.root().toString();
+        assertFalse(content.contains("Again"));
+        assertTrue(content.contains("direct.example.org"));
+        assertTrue(content.contains("used_by[Work]") && content.contains("used_by[advancedchat.profile.standard[]]"));
+        assertFalse(content.contains("id=server:,"));
+
+        screens.handler().onChange("server:" + SERVER, "true");
+        assertEquals("Play", profiles.usedOn(SERVER).name());
+        assertFalse(screens.replaced().get("row:" + SERVER).toString().contains("used_by"));
+        screens.handler().onChange("server:" + SERVER, "false");
+        String row = screens.replaced().get("row:" + SERVER).toString();
+        assertTrue(row.contains("used_by[advancedchat.profile.standard"));
+        assertEquals(2, changes.size());
+    }
+
+    @Test
+    void thePageNamesTheServersOfAProfile() {
+        List<Server> listed = List.of(
+                new Server("One", "1", null), new Server("Two", "2", null), new Server("Three", "3", null)
+        );
+        ProfilePage page = new ProfilePage(profiles, () -> listed, ProfilesTest::translate, () -> { }, () -> { });
+        assertTrue(page.content().toString().contains("single_player[], One, Two, servers.more[1]"));
+        profiles.create("Work");
+        profiles.assign("2", true);
+        assertTrue(page.content().toString().contains("single_player[], Two"));
+    }
+
+    /** Short keys are easier to look for. */
+    private static String translate(String key, Object... arguments) {
+        return key.replace("advancedchat.servers.", "").replace("advancedchat.profile.servers", "servers")
+               + List.of(arguments);
     }
 
     private static List<String> names(ProfilePage page) {
@@ -535,17 +696,79 @@ class ProfilesTest implements Profiles.Listener {
     }
 
     @Test
-    void wrongWindowsAreRefused() {
+    void wrongWindowsAreLeftOut() {
         profiles.join(SERVER);
         List<String> wrong = List.of(
                 "{\"tabs\":[\"nothing\"]}", "{\"tabs\":[\"chat\"]},{\"tabs\":[\"chat\"]}", "{},{}",
                 "{\"tabs\":[\"chat\"],\"width\":101}", "{\"tabs\":[\"chat\"],\"x\":\"NaN\"}",
                 "{\"tabs\":[\"chat\"],\"y\":\"top\"}"
         );
-        wrong.forEach(windows -> link.receive(withWindows("1", windows)));
-
+        for (String windows : wrong) {
+            link.receive(withWindows("1", windows));
+            assertTrue(profiles.latest().windows().size() < 2, windows);
+            assertEquals(2, profiles.latest().tabs().size());
+        }
         assertEquals(wrong.size(), problems.size());
-        assertNull(profiles.latest());
+    }
+
+    @Test
+    void aNewerServerOnlyLosesWhatIsUnknown() {
+        profiles.join(SERVER);
+        String mentions = "{\"id\":\"mentions\",\"name\":\"Mentions\",\"match\":\"mentions\"},{\"id\":\"chat\"";
+        String fuzzy = "\"filters\":[{\"name\":\"Typos\",\"condition\":{\"match\":\"fuzzy\"}},";
+        link.receive(withWindows("1", "{\"tabs\":[\"mentions\"]},{\"tabs\":[\"mentions\",\"help\"]}")
+                .replace("{\"id\":\"chat\"", mentions).replace("\"filters\":[", fuzzy)
+                .replace("\"condition\":{\"text\":\"o\"}", "\"condition\":{\"match\":\"fuzzy\"}")
+                .replace("\"type\"", "\"theme\":{\"accent\":\"rainbow\",\"border\":\"#335577\"},\"macros\":[],\"type\""));
+
+        ServerConfig config = profiles.latest();
+        assertEquals(List.of("server:team:help", TEAM_TAB), config.tabs().stream().map(ChatTab::id).toList());
+        assertEquals(List.of("Shop"), config.filters().stream().map(ChatFilter::name).toList());
+        assertEquals(List.of(), config.filters().getFirst().children());
+        assertEquals(List.of(List.of("server:team:help")), config.windows().stream().map(ServerWindow::tabs).toList());
+        assertNull(config.theme().accent());
+        assertEquals("#335577", config.theme().border());
+        assertEquals(1, problems.size());
+    }
+
+    /** The revision is the same, but the mod now understands what it has left out before. */
+    @Test
+    void anUpdateOfTheModBringsWhatWasLeftOut() {
+        profiles.join(SERVER);
+        link.receive(config("team", "1", "true").replace("contains", "mentions"));
+        profiles.accept(profiles.latest(), true, false, false);
+        assertNull(used.layout().tab(TEAM_TAB));
+
+        restart();
+        link.receive(config("team", "1", "true"));
+        assertNotNull(used.layout().tab(TEAM_TAB));
+    }
+
+    @Test
+    void aDamagedProfileDoesNotTakeTheOthersWithIt(@TempDir Path folder) throws IOException {
+        profiles.create("Work");
+        profiles.create("Play");
+        files(folder).write(stored);
+        Path file = folder.resolve("profiles.json");
+        String before = Files.readString(file);
+        Files.writeString(file, before.replaceFirst("\"layout\"", "\"arrangement\""));
+
+        ProfileData read = files(folder).read();
+        assertEquals(List.of("", "Play"), read.profiles().stream().map(Profile::name).toList());
+        assertEquals(stored.servers(), read.servers());
+        assertEquals(List.of("profiles"), problems);
+        assertTrue(Files.readString(folder.resolve("profiles.json.broken")).contains("Work"));
+    }
+
+    @Test
+    void aTabOfANewerVersionShowsEverything(@TempDir Path folder) throws IOException {
+        profiles.create("Work");
+        files(folder).write(stored);
+        Path file = folder.resolve("profiles.json");
+        Files.writeString(file, Files.readString(file).replace("\"ALL\"", "\"MENTIONS\""));
+
+        assertEquals(stored, files(folder).read());
+        assertEquals(List.of(), problems);
     }
 
     @Test

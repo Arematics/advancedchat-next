@@ -7,7 +7,8 @@ A release is a git tag. GitHub Actions builds it and publishes the mod and the p
    Vulkan, with `-Pmods=old` and with a folder of common mods (`-Pmods=<folder>`). See
    [app-fabric](../app-fabric/README.md#tests-in-the-real-game). Also join a real Paper server and a Velocity network with
    the plugins.
-3. Set `mod_version` in `gradle.properties`.
+3. Set `mod_version` in `gradle.properties` and run `scripts/compat-examples.sh`. Later versions are tested with what it
+   writes, see [compatibility](compatibility.md).
 4. Rename `## Unreleased` in `CHANGELOG.md` to `## <version>` and add a new empty one above.
 5. Commit and push, then:
 
@@ -19,8 +20,8 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-`release.yml` stops if tag, version and changelog do not belong together. Versions with a hyphen such as `0.2.0-beta.1`
-become a prerelease.
+`release.yml` stops if tag, version and changelog do not belong together, or if the examples are missing.
+Versions with a hyphen such as `0.2.0-beta.1` become a prerelease.
 
 | Workflow | When | What |
 |---|---|---|

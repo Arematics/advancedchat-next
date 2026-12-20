@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "filters": [
+    {
+      "id": "filter0",
+      "name": "Filter 0",
+      "enabled": true,
+      "condition": {
+        "match": "CONTAINS",
+        "text": "shop",
+        "exactCase": true,
+        "source": "ANYONE",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "KEEP",
+        "text": "Store",
+        "color": 16711680,
+        "colorMessage": true,
+        "background": 65280,
+        "notice": "NONE",
+        "sound": "block.note_block.bell",
+        "narrate": true
+      },
+      "children": [
+        {
+          "id": "child0",
+          "name": "Child 0",
+          "enabled": true,
+          "condition": {
+            "match": "CONTAINS",
+            "text": "shop",
+            "exactCase": true,
+            "source": "ANYONE",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "KEEP",
+            "text": "Store",
+            "color": 16711680,
+            "colorMessage": true,
+            "background": 65280,
+            "notice": "NONE",
+            "sound": "block.note_block.bell",
+            "narrate": true
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter1",
+      "name": "Filter 1",
+      "enabled": false,
+      "condition": {
+        "match": "REGEX",
+        "text": "shop",
+        "exactCase": false,
+        "source": "PLAYERS",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "HIDE",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "ACTION_BAR",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child1",
+          "name": "Child 1",
+          "enabled": false,
+          "condition": {
+            "match": "REGEX",
+            "text": "shop",
+            "exactCase": false,
+            "source": "PLAYERS",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "HIDE",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "ACTION_BAR",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter2",
+      "name": "Filter 2",
+      "enabled": false,
+      "condition": {
+        "match": "ANY",
+        "text": "shop",
+        "exactCase": false,
+        "source": "SERVER",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "FOUND_TEXT",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "TOAST",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child2",
+          "name": "Child 2",
+          "enabled": false,
+          "condition": {
+            "match": "ANY",
+            "text": "shop",
+            "exactCase": false,
+            "source": "SERVER",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "FOUND_TEXT",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "TOAST",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter3",
+      "name": "Filter 3",
+      "enabled": false,
+      "condition": {
+        "match": "CONTAINS",
+        "text": "shop",
+        "exactCase": false,
+        "source": "ANYONE",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "WHOLE_MESSAGE",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "NONE",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child3",
+          "name": "Child 3",
+          "enabled": false,
+          "condition": {
+            "match": "CONTAINS",
+            "text": "shop",
+            "exactCase": false,
+            "source": "ANYONE",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "WHOLE_MESSAGE",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "NONE",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter4",
+      "name": "Filter 4",
+      "enabled": false,
+      "condition": {
+        "match": "REGEX",
+        "text": "shop",
+        "exactCase": false,
+        "source": "PLAYERS",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "RAINBOW",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "ACTION_BAR",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child4",
+          "name": "Child 4",
+          "enabled": false,
+          "condition": {
+            "match": "REGEX",
+            "text": "shop",
+            "exactCase": false,
+            "source": "PLAYERS",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "RAINBOW",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "ACTION_BAR",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter5",
+      "name": "Filter 5",
+      "enabled": false,
+      "condition": {
+        "match": "ANY",
+        "text": "shop",
+        "exactCase": false,
+        "source": "SERVER",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "BACKWARDS",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "TOAST",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child5",
+          "name": "Child 5",
+          "enabled": false,
+          "condition": {
+            "match": "ANY",
+            "text": "shop",
+            "exactCase": false,
+            "source": "SERVER",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "BACKWARDS",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "TOAST",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter6",
+      "name": "Filter 6",
+      "enabled": false,
+      "condition": {
+        "match": "CONTAINS",
+        "text": "shop",
+        "exactCase": false,
+        "source": "ANYONE",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "ROMAN",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "NONE",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child6",
+          "name": "Child 6",
+          "enabled": false,
+          "condition": {
+            "match": "CONTAINS",
+            "text": "shop",
+            "exactCase": false,
+            "source": "ANYONE",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "ROMAN",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "NONE",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "filter7",
+      "name": "Filter 7",
+      "enabled": false,
+      "condition": {
+        "match": "REGEX",
+        "text": "shop",
+        "exactCase": false,
+        "source": "PLAYERS",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "OWO",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "ACTION_BAR",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "child7",
+          "name": "Child 7",
+          "enabled": false,
+          "condition": {
+            "match": "REGEX",
+            "text": "shop",
+            "exactCase": false,
+            "source": "PLAYERS",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "OWO",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "ACTION_BAR",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

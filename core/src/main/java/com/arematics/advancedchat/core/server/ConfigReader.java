@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import com.arematics.advancedchat.api.config.Setting;
 import com.arematics.advancedchat.api.config.SettingType;
 import com.arematics.advancedchat.api.ui.Picture;
@@ -23,8 +25,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-/** Reads a {@link ServerConfig}. The plugin uses it as well, so mistakes are found before a player gets them. */
+/**
+ * Reads a {@link ServerConfig}. A server can be newer than the mod, so a single part that is not understood is left out
+ * and the rest still works. The plugin uses it as well and refuses such files, so mistakes are found before a player gets
+ * them.
+ */
 public final class ConfigReader {
 
     private static final int MAX_TABS = 20;
@@ -40,9 +47,10 @@ public final class ConfigReader {
     private static final SettingType.Color COLOR = new SettingType.Color();
 
     private final List<String> unknownSettings = new ArrayList<>();
+    private final List<String> leftOut = new ArrayList<>();
     private int filterCount;
 
-    /** @throws IllegalArgumentException if something is missing or wrong */
+    /** @throws IllegalArgumentException if nothing of it can be used */
     public @NotNull ServerConfig read(@NotNull JsonObject json) {
         Fields fields = new Fields(json);
         String id = fields.id("id");
@@ -62,11 +70,37 @@ public final class ConfigReader {
         return List.copyOf(unknownSettings);
     }
 
+    /** @return why tabs, windows, filters or parts of the theme were left out */
+    public @NotNull List<String> leftOut() {
+        return List.copyOf(leftOut);
+    }
+
+    /** @return null if this part cannot be used */
+    private <T> @Nullable T readPart(Supplier<T> part) {
+        try {
+            return part.get();
+        } catch (RuntimeException exception) {
+            leftOut.add(String.valueOf(exception.getMessage()));
+            return null;
+        }
+    }
+
     private ServerTheme theme(Fields theme) {
         return new ServerTheme(
-                theme.optional("accent", 7), theme.optional("background", 7), theme.optional("border", 7),
-                theme.optional("logo", MAX_LOGO)
+                themeColor(theme, "accent"), themeColor(theme, "background"), themeColor(theme, "border"),
+                readPart(() -> {
+                    String logo = theme.optional("logo", MAX_LOGO);
+                    return new ServerTheme(null, null, null, logo).logo();
+                })
         );
+    }
+
+    private @Nullable String themeColor(Fields theme, String key) {
+        return readPart(() -> {
+            String color = theme.optional(key, MAX_TEXT);
+            if (color != null) COLOR.parse(color);
+            return color;
+        });
     }
 
     private Map<String, String> settings(JsonObject json) {
@@ -91,17 +125,21 @@ public final class ConfigReader {
         Set<String> ids = new HashSet<>();
         List<ChatTab> tabs = new ArrayList<>();
         for (JsonElement element : json) {
-            Fields tab = new Fields(element);
-            String id = tab.id("id");
-            if (!ids.add(id)) throw new IllegalArgumentException("Two tabs have the id " + id);
-            tabs.add(new ChatTab(
-                    prefix + id, tab.text("name", MAX_TEXT),
-                    tab.choice("match", TabMatch.class, TabMatch.ALL), tab.text("text", "", MAX_TEXT),
-                    tab.text("startInput", "", MAX_TEXT), tab.flag("exclusive", false),
-                    filterIds(tab.array("filters", MAX_FILTERS), filters)
-            ));
+            ChatTab tab = readPart(() -> tab(new Fields(element), prefix, filters, ids));
+            if (tab != null) tabs.add(tab);
         }
         return tabs;
+    }
+
+    private ChatTab tab(Fields tab, String prefix, List<ChatFilter> filters, Set<String> ids) {
+        String id = tab.id("id");
+        if (!ids.add(id)) throw new IllegalArgumentException("Two tabs have the id " + id);
+        return new ChatTab(
+                prefix + id, tab.text("name", MAX_TEXT),
+                tab.choice("match", TabMatch.class, TabMatch.ALL), tab.text("text", "", MAX_TEXT),
+                tab.text("startInput", "", MAX_TEXT), tab.flag("exclusive", false),
+                filterIds(tab.array("filters", MAX_FILTERS), filters)
+        );
     }
 
     private List<ServerWindow> windows(JsonArray json, String prefix, List<ChatTab> tabs) {
@@ -109,37 +147,49 @@ public final class ConfigReader {
         tabs.forEach(tab -> free.add(tab.id()));
         List<ServerWindow> windows = new ArrayList<>();
         for (JsonElement element : json) {
-            Fields window = new Fields(element);
-            List<String> ids = new ArrayList<>();
-            for (JsonElement tab : window.array("tabs", MAX_TABS)) {
-                String name = tab.getAsString();
-                String id = prefix + name;
-                if (!free.remove(id)) {
-                    throw new IllegalArgumentException("There is no tab " + name + ", or it has a window already");
-                }
-                ids.add(id);
-            }
-            boolean secondMain = ids.isEmpty() && windows.stream().anyMatch(ServerWindow::isMain);
-            if (secondMain) throw new IllegalArgumentException("Only one window can have no tabs, it is the main one");
-            windows.add(new ServerWindow(ids, Placement.ofShares(
-                    window.percent("x", ids.isEmpty() ? 0 : 1), window.percent("y", 1),
-                    window.percent("width", DEFAULT_WIDTH), window.percent("height", DEFAULT_HEIGHT)
-            )));
+            ServerWindow window = readPart(() -> window(new Fields(element), prefix, free, windows));
+            if (window != null) windows.add(window);
         }
         return windows;
     }
 
+    private ServerWindow window(Fields window, String prefix, Set<String> free, List<ServerWindow> others) {
+        JsonArray names = window.array("tabs", MAX_TABS);
+        boolean isMain = names.isEmpty();
+        if (isMain && others.stream().anyMatch(ServerWindow::isMain)) {
+            throw new IllegalArgumentException("Only one window can have no tabs, it is the main one");
+        }
+        Placement placement = Placement.ofShares(
+                window.percent("x", isMain ? 0 : 1), window.percent("y", 1),
+                window.percent("width", DEFAULT_WIDTH), window.percent("height", DEFAULT_HEIGHT)
+        );
+        List<String> ids = readEach(names, name -> {
+            String id = prefix + name;
+            if (free.remove(id)) return id;
+            throw new IllegalArgumentException("There is no tab " + name + ", or it has a window already");
+        });
+        if (!isMain && ids.isEmpty()) throw new IllegalArgumentException("A window has none of its tabs");
+        return new ServerWindow(ids, placement);
+    }
+
+    /** @return the values of all names that can be used */
+    private List<String> readEach(JsonArray names, UnaryOperator<String> reader) {
+        List<String> values = new ArrayList<>();
+        for (JsonElement name : names) {
+            String value = readPart(() -> reader.apply(name.getAsString()));
+            if (value != null) values.add(value);
+        }
+        return values;
+    }
+
     /** Servers refer to filters by their names. */
     private List<String> filterIds(JsonArray names, List<ChatFilter> filters) {
-        List<String> ids = new ArrayList<>();
-        for (JsonElement element : names) {
-            String name = element.getAsString();
-            ids.add(filters.stream()
-                            .filter(filter -> filter.name().equals(name))
-                            .map(ChatFilter::id)
-                            .findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("There is no filter named " + name)));
-        }
+        List<String> ids = readEach(names, name -> filters.stream()
+                .filter(filter -> filter.name().equals(name))
+                .map(ChatFilter::id)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("There is no filter named " + name)));
+        if (ids.isEmpty() && !names.isEmpty()) throw new IllegalArgumentException("A tab has none of its filters");
         return ids;
     }
 
@@ -147,11 +197,15 @@ public final class ConfigReader {
         Set<String> names = new HashSet<>();
         List<ChatFilter> filters = new ArrayList<>();
         for (int index = 0; index < json.size(); index++) {
-            JsonElement filter = json.get(index).deepCopy();
-            String name = new Fields(filter).text("name", "", MAX_TEXT);
-            // A name stays the same when the server inserts another filter, so tabs do not lose theirs
-            complete(filter, prefix + (name.isEmpty() || !names.add(name) ? "#" + index : name));
-            filters.add(new Gson().fromJson(filter, ChatFilter.class));
+            JsonElement given = json.get(index).deepCopy();
+            String place = prefix + "#" + index;
+            ChatFilter filter = readPart(() -> {
+                String name = new Fields(given).text("name", "", MAX_TEXT);
+                // A name stays the same when the server inserts another filter, so tabs do not lose theirs
+                complete(given, name.isEmpty() || !names.add(name) ? place : prefix + name);
+                return new Gson().fromJson(given, ChatFilter.class);
+            });
+            if (filter != null) filters.add(filter);
         }
         return filters;
     }
@@ -186,7 +240,10 @@ public final class ConfigReader {
         JsonArray children = new JsonArray();
         JsonArray given = fields.array("children", MAX_FILTERS);
         for (int index = 0; index < given.size(); index++) {
-            children.add(complete(given.get(index), id + "." + index));
+            JsonElement child = given.get(index);
+            String childId = id + "." + index;
+            JsonObject completed = readPart(() -> complete(child, childId));
+            if (completed != null) children.add(completed);
         }
         filter.add("children", children);
         return filter;

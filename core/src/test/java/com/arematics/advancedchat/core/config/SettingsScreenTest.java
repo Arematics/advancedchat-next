@@ -33,8 +33,9 @@ class SettingsScreenTest {
 
     @BeforeEach
     void setUp() {
+        ProfilePage page = new ProfilePage(profiles, List::of, (key, arguments) -> key, () -> { }, () -> { });
         SettingsScreen.open(
-                screens, new ProfilePage(profiles, (key, arguments) -> key, () -> { }), ChatSettings.PAGES,
+                screens, page, ChatSettings.PAGES,
                 List.of(new SettingsLink("extra", "input", () -> opened = true)), settings,
                 (key, arguments) -> key, new OneWide(), () -> closed = true
         );

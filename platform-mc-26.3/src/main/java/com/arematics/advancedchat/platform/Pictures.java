@@ -19,7 +19,8 @@ import org.jetbrains.annotations.NotNull;
  */
 public class Pictures {
 
-    private static final int MAX_KEPT = 4;
+    /** More than a list of servers shows at once, otherwise its icons would be loaded again for every frame. */
+    private static final int MAX_KEPT = 24;
 
     private final Minecraft minecraft;
     private final SequencedMap<Key, Loaded> loaded = new LinkedHashMap<>(8, 0.75f, true);

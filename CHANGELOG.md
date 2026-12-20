@@ -4,6 +4,19 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+### Added
+
+- Choose the servers a profile is used on under *Profile → Used on*, out of your server list. Every server has exactly one
+  profile. The list shows which one, and choosing a server takes it over.
+- Duplicate a profile with its settings, tabs, windows and filters. The copy of a server's profile is your own and gets no
+  updates from the server.
+
+### Changed
+
+- If a server has a newer plugin than your mod, only the tabs and filters your version does not know are missing. Before, the
+  whole setup was refused. They arrive as soon as you update the mod.
+- A damaged profile no longer takes all others with it
+
 ## 0.2.0-beta.1
 
 This is a beta and not final yet. Expect bugs, and that files and the API still change.

@@ -146,6 +146,8 @@ class InputCheck {
 
     private void type(String text, String screenshot) {
         open.open();
+        // The game selects the suggestion below the mouse, which can still be where the last check has clicked
+        open.moveTo(0, 0);
         context.getInput().typeChars(text);
         context.waitTick();
         if (screenshot != null) context.takeScreenshot("input-" + screenshot);

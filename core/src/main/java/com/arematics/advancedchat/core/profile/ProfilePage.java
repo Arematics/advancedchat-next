@@ -3,6 +3,8 @@ package com.arematics.advancedchat.core.profile;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import com.arematics.advancedchat.api.platform.Servers;
+import com.arematics.advancedchat.api.platform.Servers.Server;
 import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiNode;
@@ -26,19 +28,35 @@ public class ProfilePage {
     private static final String RESET = PREFIX + "reset";
     private static final String DELETE = PREFIX + "delete";
     private static final String CREATE = PREFIX + "create";
+    private static final String SERVERS = PREFIX + "servers";
+    private static final String DUPLICATE = PREFIX + "duplicate";
+    private static final int NAMED_SERVERS = 3;
 
     private final Profiles profiles;
     private final Form form;
     private final Translator translator;
+    private final Servers servers;
     private final Runnable openSetup;
+    private final Runnable openServers;
     private String confirming = "";
 
-    /** @param openSetup shows what the current server suggests */
-    public ProfilePage(@NotNull Profiles profiles, @NotNull Translator translator, @NotNull Runnable openSetup) {
+    /**
+     * @param openSetup   shows what the current server suggests
+     * @param openServers chooses where the current profile is used
+     */
+    public ProfilePage(
+            @NotNull Profiles profiles,
+            @NotNull Servers servers,
+            @NotNull Translator translator,
+            @NotNull Runnable openSetup,
+            @NotNull Runnable openServers
+    ) {
         this.profiles = profiles;
+        this.servers = servers;
         this.form = new Form("advancedchat.profile", translator);
         this.translator = translator;
         this.openSetup = openSetup;
+        this.openServers = openServers;
     }
 
     /** @return name the player sees */
@@ -46,9 +64,19 @@ public class ProfilePage {
         return profile.isStandard() ? translator.translate("advancedchat.profile.standard") : profile.name();
     }
 
+    /** @return name that only this profile has in the list */
+    static @NotNull String listedName(
+            @NotNull Profiles profiles,
+            @NotNull Profile profile,
+            @NotNull Translator translator
+    ) {
+        List<String> ids = profiles.all().stream().map(Profile::id).toList();
+        return names(profiles, translator).get(ids.indexOf(profile.id()));
+    }
+
     /** @return all profiles, favorites first, and a button for a new one */
     public @NotNull UiNode choice() {
-        List<String> names = names();
+        List<String> names = names(profiles, translator);
         List<Profile> all = profiles.all();
         List<Option> options = new ArrayList<>();
         for (int index = 0; index < all.size(); index++) {
@@ -67,11 +95,14 @@ public class ProfilePage {
             String from = server == null ? form.text("name.description") : form.text("name.server", server.address());
             rows.add(row(form.text("name"), from, new UiNode.TextInput(NAME, active.name(), Profile.MAX_NAME, "")));
         }
+        rows.add(row(form.text("servers"), serverNames(), button(SERVERS, "servers.choose", Look.NORMAL)));
         boolean isOffered = active.equals(profiles.profile());
         if (isOffered || profiles.latest() != null && profiles.profile() == null) {
             String key = isOffered ? "server" : "offer";
             rows.add(row(form.text(key), form.text(key + ".description"), button(SERVER, "view", Look.NORMAL)));
         }
+        String duplicate = server == null ? "duplicate.description" : "duplicate.server";
+        rows.add(row(form.text("duplicate"), form.text(duplicate), button(DUPLICATE, "duplicate.button", Look.NORMAL)));
         String reset = server == null ? "reset.description" : "reset.server";
         rows.add(row(form.text("reset"), form.text(reset), question(RESET)));
         if (!active.isStandard()) {
@@ -106,7 +137,9 @@ public class ProfilePage {
         }
         switch (id) {
             case SERVER -> openSetup.run();
+            case SERVERS -> openServers.run();
             case CREATE -> profiles.create(newName());
+            case DUPLICATE -> profiles.duplicate(copyName());
             case RESET -> profiles.reset();
             case DELETE -> profiles.delete();
             default -> {
@@ -120,7 +153,7 @@ public class ProfilePage {
         if (id.equals(NAME)) profiles.rename(value);
         if (!id.equals(CHOICE) && !id.equals(FAVORITE)) return;
 
-        int index = names().indexOf(value);
+        int index = names(profiles, translator).indexOf(value);
         if (index < 0) return;
 
         Profile profile = profiles.all().get(index);
@@ -141,7 +174,7 @@ public class ProfilePage {
     }
 
     /** Names may be the same, but the player has to see which one is meant. */
-    private List<String> names() {
+    private static List<String> names(Profiles profiles, Translator translator) {
         List<String> names = new ArrayList<>();
         profiles.all().forEach(profile -> {
             String name = nameOf(profile, translator);
@@ -152,8 +185,24 @@ public class ProfilePage {
         return names;
     }
 
+    private String serverNames() {
+        List<String> used = ServersScreen.known(profiles, servers, translator).stream()
+                .filter(server -> profiles.usedOn(server.address()).id().equals(profiles.active().id()))
+                .map(Server::name)
+                .toList();
+        // Where the player is right now always belongs to the current profile, so there is at least one
+        String names = String.join(", ", used.subList(0, Math.min(used.size(), NAMED_SERVERS)));
+        int more = used.size() - NAMED_SERVERS;
+        return more > 0 ? names + ", " + form.text("servers.more", more) : names;
+    }
+
+    private String copyName() {
+        String name = form.text("copy_name", nameOf(profiles.active(), translator));
+        return name.substring(0, Math.min(name.length(), Profile.MAX_NAME)).strip();
+    }
+
     private String newName() {
-        List<String> names = names();
+        List<String> names = names(profiles, translator);
         int number = names.size() + 1;
         while (names.contains(form.text("new_name", number))) number++;
         return form.text("new_name", number);
