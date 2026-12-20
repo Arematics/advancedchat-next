@@ -11,6 +11,7 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ClientActions;
 import com.arematics.advancedchat.api.platform.Notifier;
 import com.arematics.advancedchat.api.platform.Players;
+import com.arematics.advancedchat.api.platform.Servers;
 import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.ChatText;
@@ -51,6 +52,7 @@ import com.arematics.advancedchat.core.profile.ProfileFiles;
 import com.arematics.advancedchat.core.profile.ProfilePage;
 import com.arematics.advancedchat.core.profile.Profiles;
 import com.arematics.advancedchat.core.profile.ServerSource;
+import com.arematics.advancedchat.core.profile.ServersScreen;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import com.arematics.advancedchat.core.server.ServerLink;
 import com.arematics.advancedchat.platform.ChatHook;
@@ -63,6 +65,7 @@ import com.arematics.advancedchat.platform.MessageReader;
 import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftNotifier;
 import com.arematics.advancedchat.platform.MinecraftPlayers;
+import com.arematics.advancedchat.platform.MinecraftServers;
 import com.arematics.advancedchat.platform.MinecraftSymbols;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.platform.Textures;
@@ -104,6 +107,7 @@ public class AdvancedChat {
     private final Minecraft minecraft;
     private final Notifier notifier;
     private final Profiles profiles;
+    private final Servers servers;
     private final ServerLink serverLink;
     private final ChatOpener opener;
     private @Nullable Connection connection;
@@ -113,6 +117,7 @@ public class AdvancedChat {
 
     public AdvancedChat(@NotNull Minecraft minecraft, @NotNull Logger logger, @NotNull Path folder) {
         this.minecraft = minecraft;
+        this.servers = new MinecraftServers(minecraft);
         this.opener = new ChatOpener(minecraft);
         this.logger = logger;
         this.profileFiles = new ProfileFiles(
@@ -165,7 +170,7 @@ public class AdvancedChat {
 
         this.serverLink = new ServerLink(
                 profiles, InstantSource.system(),
-                problem -> logger.warn("Ignored a message of the server: {}", problem)
+                problem -> logger.warn("Problem with a message of the server: {}", problem)
         );
 
         MessageIntake intake = new MessageIntake(
@@ -200,8 +205,8 @@ public class AdvancedChat {
                 new SettingsLink("shortcodes", "input", this::openShortcodes)
         );
         settingsRefresh = SettingsScreen.open(
-                screens, new ProfilePage(profiles, I18n::get, this::openServerConfig), ChatSettings.PAGES, links,
-                settings, I18n::get, measurer, this::applySettings
+                screens, new ProfilePage(profiles, servers, I18n::get, this::openServerConfig, this::openServers),
+                ChatSettings.PAGES, links, settings, I18n::get, measurer, this::applySettings
         );
     }
 
@@ -209,6 +214,10 @@ public class AdvancedChat {
         // The settings may be open and have changes the screen asks about
         applySettings();
         ConfigScreen.open(screens, profiles, I18n::get, settings.get(ChatSettings.SERVER_THEME));
+    }
+
+    private void openServers() {
+        ServersScreen.open(screens, profiles, servers, I18n::get, () -> settingsRefresh.run());
     }
 
     /** Servers behind a proxy are one server: the connection stays, so changing between them means nothing here. */

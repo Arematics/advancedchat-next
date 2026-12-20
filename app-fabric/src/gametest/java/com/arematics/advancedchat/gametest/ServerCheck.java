@@ -165,6 +165,7 @@ class ServerCheck {
         pointer.waitFor("page:profile");
         pointer.click("page:profile");
         pointer.waitFor("profile:reset");
+        pointer.scrollTo("profile:reset");
         pointer.click("profile:reset");
         context.waitTick();
         context.takeScreenshot("profile-reset");

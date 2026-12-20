@@ -2,6 +2,7 @@ package com.arematics.advancedchat.core.server;
 
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.List;
 import java.util.function.Consumer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -40,7 +41,7 @@ public class ServerLink {
         try {
             JsonObject json = JsonParser.parseString(message).getAsJsonObject();
             switch (new Fields(json).text("type", 32)) {
-                case "config" -> receiver.receive(new ConfigReader().read(json));
+                case "config" -> receiver.receive(read(json));
                 case "no_config" -> receiver.receiveNothing();
                 default -> {
                     // From a newer version, what this one understands still works
@@ -49,6 +50,16 @@ public class ServerLink {
         } catch (RuntimeException exception) {
             problems.accept(String.valueOf(exception.getMessage()));
         }
+    }
+
+    private ServerConfig read(JsonObject json) {
+        ConfigReader reader = new ConfigReader();
+        ServerConfig config = reader.read(json);
+        List<String> leftOut = reader.leftOut();
+        if (!leftOut.isEmpty()) {
+            problems.accept("Left out " + leftOut.size() + " parts of the setup, the first one: " + leftOut.getFirst());
+        }
+        return config;
     }
 
     /** A broken server must not slow down the game. */

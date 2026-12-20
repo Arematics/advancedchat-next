@@ -13,6 +13,8 @@ import com.arematics.advancedchat.core.config.SettingsFile;
 import com.arematics.advancedchat.core.filter.FilterFile;
 import com.arematics.advancedchat.core.layout.LayoutFile;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,6 +26,7 @@ public class ProfileFiles {
 
     private static final String NAME = "profiles";
 
+    private final Gson gson = new Gson();
     private final SettingsFile settings;
     private final LayoutFile layout;
     private final FilterFile filters;
@@ -46,8 +49,7 @@ public class ProfileFiles {
                 read("layout", layout::read, null),
                 read("filters", filters::read, List.of())
         );
-        Others stored = read(NAME, () -> others.read(NAME, json ->
-                Objects.requireNonNull(new Gson().fromJson(json, Others.class))), null);
+        Others stored = read(NAME, this::readOthers, null);
 
         List<Profile> profiles = new ArrayList<>(List.of(standard));
         if (stored != null) profiles.addAll(stored.profiles);
@@ -55,6 +57,29 @@ public class ProfileFiles {
                 ? new ProfileData(profiles, Map.of(), Set.of())
                 : new ProfileData(profiles, stored.servers, stored.favorites);
         return written;
+    }
+
+    /** A profile that cannot be read, for example from a newer version, does not take the others with it. */
+    private @Nullable Others readOthers() throws IOException {
+        List<RuntimeException> broken = new ArrayList<>();
+        Others stored = others.read(NAME, json -> {
+            JsonObject content = json.getAsJsonObject();
+            List<Profile> readable = new ArrayList<>();
+            for (JsonElement profile : content.remove("profiles").getAsJsonArray()) {
+                try {
+                    readable.add(Objects.requireNonNull(gson.fromJson(profile, Profile.class)));
+                } catch (RuntimeException exception) {
+                    broken.add(exception);
+                }
+            }
+            Others rest = gson.fromJson(content, Others.class);
+            return new Others(readable, rest.servers, rest.favorites);
+        });
+        if (!broken.isEmpty()) {
+            String lost = broken.size() + " damaged profiles, the whole file is kept as " + others.keepCopy();
+            problems.accept(NAME, new IOException(lost, broken.getFirst()));
+        }
+        return stored;
     }
 
     /** Only touches files whose content is different. */
@@ -97,7 +122,7 @@ public class ProfileFiles {
     private record Others(List<Profile> profiles, Map<String, ServerMemory> servers, Set<String> favorites) {
 
         private Others {
-            profiles = List.copyOf(profiles);
+            profiles = profiles == null ? List.of() : List.copyOf(profiles);
             servers = Map.copyOf(servers);
             // Files of older versions have none
             favorites = favorites == null ? Set.of() : Set.copyOf(favorites);

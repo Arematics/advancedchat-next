@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 public class Profiles implements ServerLink.Receiver {
 
     /** Single player and the menus count as one server. */
-    private static final String NO_SERVER = "";
+    static final String NO_SERVER = "";
 
     private final List<Profile> profiles;
     private final Map<String, ServerMemory> servers;
@@ -40,7 +40,7 @@ public class Profiles implements ServerLink.Receiver {
         this.servers = new HashMap<>(stored.servers());
         this.favorites = new HashSet<>(stored.favorites());
         this.listener = listener;
-        this.active = resolve();
+        this.active = usedOn(address);
     }
 
     public @NotNull List<Profile> all() {
@@ -71,16 +71,65 @@ public class Profiles implements ServerLink.Receiver {
 
     /** Uses the profile on this server from now on. */
     public void select(@NotNull Profile profile) {
-        ServerSource server = profile.server();
-        boolean offered = server != null && server.address().equals(address)
-                && server.config().id().equals(memory().offered());
-        remember(memory().withChosen(offered ? null : profile.id()));
+        choose(address, profile);
         refresh();
+    }
+
+    /**
+     * Uses the current profile on another server, or leaves it to what is used there by itself. Where the player is
+     * right now only {@link #select} changes something, otherwise the current profile would be another one.
+     */
+    public void assign(@NotNull String address, boolean use) {
+        if (address.equals(this.address)) return;
+
+        if (use) {
+            choose(address, active);
+        } else {
+            remember(address, memory(address).withChosen(null));
+        }
+    }
+
+    /** @return the one profile that is used on this server */
+    public @NotNull Profile usedOn(@NotNull String address) {
+        String chosen = memory(address).chosen();
+        return profiles.stream()
+                .filter(profile -> profile.id().equals(chosen))
+                .findFirst().orElseGet(() -> usedByItself(address));
+    }
+
+    /** @return whether another profile would be used on this server without the choice of the player */
+    public boolean canGiveUp(@NotNull String address) {
+        return !address.equals(this.address) && !usedByItself(address).id().equals(active.id());
+    }
+
+    /** @return addresses that have a profile for a reason, not only because every server needs one */
+    public @NotNull Set<String> assigned() {
+        Set<String> assigned = new HashSet<>();
+        servers.forEach((address, memory) -> {
+            if (memory.chosen() != null || byConfig(address, memory.offered()) != null) assigned.add(address);
+        });
+        return assigned;
+    }
+
+    private void choose(String address, Profile profile) {
+        ServerSource server = profile.server();
+        ServerMemory memory = memory(address);
+        boolean offered = server != null && server.address().equals(address)
+                && server.config().id().equals(memory.offered());
+        remember(address, memory.withChosen(offered ? null : profile.id()));
     }
 
     /** Adds a new profile without any changes and uses it. */
     public void create(@NotNull String name) {
-        Profile created = Profile.create(name);
+        add(Profile.create(name));
+    }
+
+    /** Adds a copy of the current profile and uses it here. All other servers stay with the original. */
+    public void duplicate(@NotNull String name) {
+        add(active.copy(name));
+    }
+
+    private void add(Profile created) {
         profiles.add(created);
         select(created);
     }
@@ -103,10 +152,11 @@ public class Profiles implements ServerLink.Receiver {
         profiles.remove(active);
         favorites.remove(active.id());
         if (server != null) {
-            ServerMemory memory = servers.getOrDefault(server.address(), ServerMemory.EMPTY);
-            servers.put(server.address(), memory.withDeclined(server.config().id(), true));
+            servers.put(server.address(), memory(server.address()).withDeclined(server.config().id(), true));
         }
-        remember(memory().withChosen(null));
+        servers.replaceAll((address, memory) ->
+                active.id().equals(memory.chosen()) ? memory.withChosen(null) : memory);
+        save();
         refresh();
     }
 
@@ -272,7 +322,8 @@ public class Profiles implements ServerLink.Receiver {
 
     public boolean isUpdateAvailable() {
         Profile profile = profile();
-        return profile != null && offer != null && !offer.revision().equals(profile.server().config().revision());
+        // A newer mod understands more of the same revision, so the content decides
+        return profile != null && offer != null && !offer.equals(profile.server().config());
     }
 
     /** @return whether the server suggests something the player has not decided about */
@@ -291,16 +342,16 @@ public class Profiles implements ServerLink.Receiver {
         put(profile.withSettings(settings).withLayout(layout).withServer(server));
     }
 
-    private Profile resolve() {
-        ServerMemory memory = memory();
-        Profile server = byConfig(memory.offered());
-        return profiles.stream()
-                .filter(profile -> profile.id().equals(memory.chosen()))
-                .findFirst()
-                .orElse(server == null ? profiles.getFirst() : server);
+    private Profile usedByItself(String address) {
+        Profile server = byConfig(address, memory(address).offered());
+        return server == null ? profiles.getFirst() : server;
     }
 
     private @Nullable Profile byConfig(@Nullable String config) {
+        return byConfig(address, config);
+    }
+
+    private @Nullable Profile byConfig(String address, @Nullable String config) {
         return profiles.stream()
                 .filter(profile -> profile.server() != null && profile.server().address().equals(address)
                                    && profile.server().config().id().equals(config))
@@ -309,7 +360,7 @@ public class Profiles implements ServerLink.Receiver {
 
     /** Tells the listener if something else is used now. */
     private void refresh() {
-        Profile resolved = resolve();
+        Profile resolved = usedOn(address);
         if (resolved.equals(active)) return;
 
         active = resolved;
@@ -334,10 +385,18 @@ public class Profiles implements ServerLink.Receiver {
     }
 
     private ServerMemory memory() {
+        return memory(address);
+    }
+
+    private ServerMemory memory(String address) {
         return servers.getOrDefault(address, ServerMemory.EMPTY);
     }
 
     private void remember(ServerMemory memory) {
+        remember(address, memory);
+    }
+
+    private void remember(String address, ServerMemory memory) {
         servers.put(address, memory);
         save();
     }

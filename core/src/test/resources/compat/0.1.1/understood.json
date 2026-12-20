@@ -1,0 +1,505 @@
+{
+  "id": "team",
+  "revision": "1",
+  "name": "Team",
+  "description": "Everything a setup can contain",
+  "theme": {
+    "accent": "#22CC88",
+    "background": "#101418",
+    "border": "#335577",
+    "logo": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAA=="
+  },
+  "settings": {
+    "input.mentions": "false",
+    "time.format": "hh:mm a",
+    "look.background": "#12ABef",
+    "input.shortcodes": "false",
+    "time.enabled": "false",
+    "time.color": "#12ABef",
+    "input.color_codes": "false",
+    "history.size": "10000",
+    "history.clear_on_leave": "false",
+    "players.find_sender": "false",
+    "look.server_theme": "false",
+    "look.always_visible": "false",
+    "input.calculator": "false",
+    "look.visible_seconds": "60",
+    "look.heads": "false",
+    "history.stack_range": "20",
+    "look.indicators": "false",
+    "players.pattern": "(?<name>\\w+): "
+  },
+  "tabs": [
+    {
+      "id": "server:team:all",
+      "name": "Tab all",
+      "match": "ALL",
+      "text": "[Team]",
+      "startInput": "/team ",
+      "exclusive": true,
+      "filters": [
+        "server:team:Filter 0"
+      ],
+      "scale": 100,
+      "pinned": false
+    },
+    {
+      "id": "server:team:filter",
+      "name": "Tab filter",
+      "match": "FILTER",
+      "text": "[Team]",
+      "startInput": "/team ",
+      "exclusive": true,
+      "filters": [
+        "server:team:Filter 0"
+      ],
+      "scale": 100,
+      "pinned": false
+    },
+    {
+      "id": "server:team:players",
+      "name": "Tab players",
+      "match": "PLAYERS",
+      "text": "[Team]",
+      "startInput": "/team ",
+      "exclusive": true,
+      "filters": [
+        "server:team:Filter 0"
+      ],
+      "scale": 100,
+      "pinned": false
+    },
+    {
+      "id": "server:team:server",
+      "name": "Tab server",
+      "match": "SERVER",
+      "text": "[Team]",
+      "startInput": "/team ",
+      "exclusive": true,
+      "filters": [
+        "server:team:Filter 0"
+      ],
+      "scale": 100,
+      "pinned": false
+    },
+    {
+      "id": "server:team:contains",
+      "name": "Tab contains",
+      "match": "CONTAINS",
+      "text": "[Team]",
+      "startInput": "/team ",
+      "exclusive": true,
+      "filters": [
+        "server:team:Filter 0"
+      ],
+      "scale": 100,
+      "pinned": false
+    },
+    {
+      "id": "server:team:regex",
+      "name": "Tab regex",
+      "match": "REGEX",
+      "text": "[Team]",
+      "startInput": "/team ",
+      "exclusive": true,
+      "filters": [
+        "server:team:Filter 0"
+      ],
+      "scale": 100,
+      "pinned": false
+    }
+  ],
+  "windows": [
+    {
+      "tabs": [],
+      "placement": {
+        "x": 0.0,
+        "y": 1.0,
+        "width": 80,
+        "height": 27,
+        "widthShare": 0.48,
+        "heightShare": 0.45
+      }
+    },
+    {
+      "tabs": [
+        "server:team:all",
+        "server:team:filter"
+      ],
+      "placement": {
+        "x": 1.0,
+        "y": 0.505,
+        "width": 80,
+        "height": 27,
+        "widthShare": 0.38,
+        "heightShare": 0.3
+      }
+    }
+  ],
+  "filters": [
+    {
+      "id": "server:team:Filter 0",
+      "name": "Filter 0",
+      "enabled": true,
+      "condition": {
+        "match": "CONTAINS",
+        "text": "shop",
+        "exactCase": true,
+        "source": "ANYONE",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "KEEP",
+        "text": "Store",
+        "color": 16711680,
+        "colorMessage": true,
+        "background": 65280,
+        "notice": "NONE",
+        "sound": "block.note_block.bell",
+        "narrate": true
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 0.0",
+          "name": "Child 0",
+          "enabled": true,
+          "condition": {
+            "match": "CONTAINS",
+            "text": "shop",
+            "exactCase": true,
+            "source": "ANYONE",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "KEEP",
+            "text": "Store",
+            "color": 16711680,
+            "colorMessage": true,
+            "background": 65280,
+            "notice": "NONE",
+            "sound": "block.note_block.bell",
+            "narrate": true
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 1",
+      "name": "Filter 1",
+      "enabled": true,
+      "condition": {
+        "match": "REGEX",
+        "text": "shop",
+        "exactCase": false,
+        "source": "PLAYERS",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "HIDE",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "ACTION_BAR",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 1.0",
+          "name": "Child 1",
+          "enabled": true,
+          "condition": {
+            "match": "REGEX",
+            "text": "shop",
+            "exactCase": false,
+            "source": "PLAYERS",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "HIDE",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "ACTION_BAR",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 2",
+      "name": "Filter 2",
+      "enabled": true,
+      "condition": {
+        "match": "ANY",
+        "text": "shop",
+        "exactCase": false,
+        "source": "SERVER",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "FOUND_TEXT",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "TOAST",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 2.0",
+          "name": "Child 2",
+          "enabled": true,
+          "condition": {
+            "match": "ANY",
+            "text": "shop",
+            "exactCase": false,
+            "source": "SERVER",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "FOUND_TEXT",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "TOAST",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 3",
+      "name": "Filter 3",
+      "enabled": true,
+      "condition": {
+        "match": "CONTAINS",
+        "text": "shop",
+        "exactCase": false,
+        "source": "ANYONE",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "WHOLE_MESSAGE",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "NONE",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 3.0",
+          "name": "Child 3",
+          "enabled": true,
+          "condition": {
+            "match": "CONTAINS",
+            "text": "shop",
+            "exactCase": false,
+            "source": "ANYONE",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "WHOLE_MESSAGE",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "NONE",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 4",
+      "name": "Filter 4",
+      "enabled": true,
+      "condition": {
+        "match": "REGEX",
+        "text": "shop",
+        "exactCase": false,
+        "source": "PLAYERS",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "RAINBOW",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "ACTION_BAR",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 4.0",
+          "name": "Child 4",
+          "enabled": true,
+          "condition": {
+            "match": "REGEX",
+            "text": "shop",
+            "exactCase": false,
+            "source": "PLAYERS",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "RAINBOW",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "ACTION_BAR",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 5",
+      "name": "Filter 5",
+      "enabled": true,
+      "condition": {
+        "match": "ANY",
+        "text": "shop",
+        "exactCase": false,
+        "source": "SERVER",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "BACKWARDS",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "TOAST",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 5.0",
+          "name": "Child 5",
+          "enabled": true,
+          "condition": {
+            "match": "ANY",
+            "text": "shop",
+            "exactCase": false,
+            "source": "SERVER",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "BACKWARDS",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "TOAST",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 6",
+      "name": "Filter 6",
+      "enabled": true,
+      "condition": {
+        "match": "CONTAINS",
+        "text": "shop",
+        "exactCase": false,
+        "source": "ANYONE",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "ROMAN",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "NONE",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 6.0",
+          "name": "Child 6",
+          "enabled": true,
+          "condition": {
+            "match": "CONTAINS",
+            "text": "shop",
+            "exactCase": false,
+            "source": "ANYONE",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "ROMAN",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "NONE",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "server:team:Filter 7",
+      "name": "Filter 7",
+      "enabled": true,
+      "condition": {
+        "match": "REGEX",
+        "text": "shop",
+        "exactCase": false,
+        "source": "PLAYERS",
+        "sender": "Alex",
+        "server": "example"
+      },
+      "action": {
+        "replacement": "OWO",
+        "text": "Store",
+        "colorMessage": false,
+        "notice": "ACTION_BAR",
+        "sound": "block.note_block.bell",
+        "narrate": false
+      },
+      "children": [
+        {
+          "id": "server:team:Filter 7.0",
+          "name": "Child 7",
+          "enabled": true,
+          "condition": {
+            "match": "REGEX",
+            "text": "shop",
+            "exactCase": false,
+            "source": "PLAYERS",
+            "sender": "Alex",
+            "server": "example"
+          },
+          "action": {
+            "replacement": "OWO",
+            "text": "Store",
+            "colorMessage": false,
+            "notice": "ACTION_BAR",
+            "sound": "block.note_block.bell",
+            "narrate": false
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

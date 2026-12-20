@@ -81,8 +81,8 @@ logo in the menu behind <kbd>Esc</kbd>.
 A server can suggest tabs, filters, settings and its own colors, with a different setup for every group of players. You see
 what it contains before you accept it. Updates arrive automatically or after asking you.
 
-An accepted setup is a **profile** with its own settings, filters, tabs and windows. You can create more of them, and every
-server remembers which one you use there.
+An accepted setup is a **profile** with its own settings, filters, tabs and windows. You can create more of them,
+duplicate them and choose the servers each one is used on.
 
 ## Try it out
 
@@ -147,6 +147,7 @@ Minecraft and its libraries change with every version. Only the adapters know th
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): building, testing and how issues are handled
 - [docs/architecture.md](docs/architecture.md): how it works and why
+- [docs/compatibility.md](docs/compatibility.md): how different versions of the mod and the plugins work together
 - [docs/releasing.md](docs/releasing.md): how a version is released
 - [CHANGELOG.md](CHANGELOG.md): what has changed
 

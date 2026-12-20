@@ -1,5 +1,7 @@
 package com.arematics.advancedchat.core.profile;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -58,6 +60,22 @@ public record Profile(
         ServerConfig config = server.config();
         Layout layout = ServerTabs.merge(emptyLayout(), null, config, false);
         return new Profile(newId(), config.name(), Map.of(), layout, List.of(), server);
+    }
+
+    /**
+     * What a server has set becomes part of the copy. It does not belong to the server any more, otherwise two profiles
+     * would wait for the same updates.
+     */
+    @NotNull Profile copy(@NotNull String name) {
+        Map<String, String> allSettings = new HashMap<>();
+        List<ChatFilter> allFilters = new ArrayList<>();
+        if (server != null) {
+            allSettings.putAll(server.config().settings());
+            allFilters.addAll(server.config().filters());
+        }
+        allSettings.putAll(settings);
+        allFilters.addAll(filters);
+        return new Profile(newId(), name, allSettings, layout, allFilters, null);
     }
 
     private static String newId() {

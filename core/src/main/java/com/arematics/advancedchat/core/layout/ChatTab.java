@@ -33,7 +33,8 @@ public record ChatTab(
     public ChatTab {
         Objects.requireNonNull(id);
         Objects.requireNonNull(name);
-        Objects.requireNonNull(match);
+        // From a newer version. A tab that shows too much is better than losing all tabs.
+        match = match == null ? TabMatch.ALL : match;
         Objects.requireNonNull(text);
         Objects.requireNonNull(startInput);
         // Missing in files of earlier versions

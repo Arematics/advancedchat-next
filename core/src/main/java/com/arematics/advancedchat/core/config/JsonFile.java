@@ -42,10 +42,14 @@ public class JsonFile {
         try {
             return parser.apply(JsonParser.parseString(content).getAsJsonObject().get(name));
         } catch (RuntimeException exception) {
-            Path copy = file.resolveSibling(file.getFileName() + ".broken");
-            Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
-            throw new IOException("Damaged file, kept as " + copy, exception);
+            throw new IOException("Damaged file, kept as " + keepCopy(), exception);
         }
+    }
+
+    /** For a file that could not be read completely, since the next write would remove the rest. */
+    public @NotNull Path keepCopy() throws IOException {
+        Path copy = file.resolveSibling(file.getFileName() + ".broken");
+        return Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
     }
 
     /** Replaces the file in one step. */

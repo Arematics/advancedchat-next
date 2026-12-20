@@ -120,6 +120,8 @@ public class SetupFiles {
 
         ConfigReader reader = new ConfigReader();
         reader.read(config);
+        // Newer mods skip what they do not know, but here it is a mistake somebody can fix
+        if (!reader.leftOut().isEmpty()) throw new IllegalArgumentException(reader.leftOut().getFirst());
         reader.unknownSettings().forEach(key ->
                 problems.accept("configs/" + id + ENDING + ": unknown setting or wrong value: " + key));
         return config;

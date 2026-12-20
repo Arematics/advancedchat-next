@@ -45,14 +45,16 @@ The table in `README.md` is the only list. It decides for which versions somethi
 - Decisions into `core`, Minecraft into `platform-mc-*`, owo-lib into `ui-owo`. Never import those two anywhere else.
 - A new setting: `ChatSettings` and two texts per language. The screen builds itself.
 - A new tab rule: `TabMatch`, `TabFilter`, `TabEditor`. A new filter action: `FilterAction`, `CompiledFilter`, `FilterEditor`.
-- Something a server may send: `ConfigReader` with limits, `docs/server.md` and an example in `server/src/main/resources`.
+- Something a server may send: `ConfigReader` with limits, `docs/server.md`, an example in `server/src/main/resources` and
+  `Examples` for the compatibility tests.
 
 ## Rules
 
 - Servers and shared filters are not trusted: limit sizes, use `PatternSearch`, never run commands from them.
 - The chat must stay usable. If something fails, fall back to the chat of the game.
 - Nothing may block the main thread. Drawing happens every frame, so avoid work there.
-- Stored files stay readable: new fields need a default for files without them, and a test.
+- Servers and files can be older or newer than the mod. Only add, never rename or remove, and follow
+  `docs/compatibility.md`. If `CompatibilityTest` fails, fix the change, never the examples of a released version.
 - Never copy from the original AdvancedChat mods (MPL-2.0).
 
 ## Style
