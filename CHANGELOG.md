@@ -4,6 +4,22 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+## 0.2.0-beta.1
+
+This is a beta and not final yet. Expect bugs, and that files and the API still change.
+
+**If you have used the mod before:** the game remembers that our keys were empty. Reset them once under *Options → Controls →
+Key Binds → AdvancedChat* to get the new ones.
+
+### Added
+
+- The logo in the menu behind Esc opens the settings
+
+### Changed
+
+- The arrow keys work while the chat is closed: up opens the chat with your last message, left and right switch tabs, down
+  goes to the next unread tab. You can change them in the controls of the game. Nothing changes while the chat is open
+
 ## 0.1.1
 
 ### Added

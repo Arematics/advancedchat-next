@@ -2,6 +2,7 @@ package com.arematics.advancedchat.gametest;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.core.ChatSettings;
 import com.arematics.advancedchat.core.layout.ChatTab;
@@ -9,6 +10,7 @@ import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.TabMatch;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
@@ -17,13 +19,17 @@ import net.minecraft.world.phys.Vec3;
 /** Presses the real keys while no screen is open. */
 class HotkeyCheck {
 
-    private static final List<String> NAMES = List.of(
-            "last_message", "chat_moving", "always_visible", "next_tab", "previous_tab", "unread_tab", "next_profile"
+    private static final Map<String, Integer> ASSIGNED = Map.of(
+            "last_message", InputConstants.KEY_UP,
+            "unread_tab", InputConstants.KEY_DOWN,
+            "previous_tab", InputConstants.KEY_LEFT,
+            "next_tab", InputConstants.KEY_RIGHT
     );
-    /** Not used by the game. */
-    private static final List<Integer> KEYS = List.of(
-            InputConstants.KEY_K, InputConstants.KEY_J, InputConstants.KEY_H, InputConstants.KEY_N,
-            InputConstants.KEY_B, InputConstants.KEY_U, InputConstants.KEY_Y
+    /** Nothing is assigned to these at first, so the check uses keys the game does not need. */
+    private static final Map<String, Integer> UNASSIGNED = Map.of(
+            "chat_moving", InputConstants.KEY_J,
+            "always_visible", InputConstants.KEY_H,
+            "next_profile", InputConstants.KEY_Y
     );
 
     private final ClientGameTestContext context;
@@ -38,7 +44,10 @@ class HotkeyCheck {
 
     void run() {
         context.setScreen(() -> null);
-        Checks.check("no key is assigned at first", NAMES.stream().allMatch(name -> key(name).isUnbound()));
+        ASSIGNED.forEach((name, code) -> Checks.equal("key for " + name, keyboard(code), keyOf(name)));
+        boolean free = UNASSIGNED.keySet().stream().allMatch(name -> key(name).isUnbound());
+        Checks.check("the other keys are free at first", free && key("settings").isUnbound());
+        Checks.check("no key is used twice", ASSIGNED.keySet().stream().noneMatch(this::isShared));
         assign(true);
         checkLastMessage();
         checkMoving();
@@ -141,13 +150,27 @@ class HotkeyCheck {
                 .findFirst().orElseThrow());
     }
 
+    /** Only the keys that are free at first. */
     private void assign(boolean assigned) {
-        for (int index = 0; index < NAMES.size(); index++) {
-            KeyMapping key = key(NAMES.get(index));
-            InputConstants.Key bound = InputConstants.Type.KEYBOARD.getOrCreate(KEYS.get(index));
-            context.runOnClient(mc -> key.setKey(assigned ? bound : InputConstants.UNKNOWN));
-        }
+        UNASSIGNED.forEach((name, code) -> {
+            KeyMapping key = key(name);
+            context.runOnClient(mc -> key.setKey(assigned ? keyboard(code) : InputConstants.UNKNOWN));
+        });
         context.runOnClient(mc -> KeyMapping.resetMapping());
+    }
+
+    private boolean isShared(String name) {
+        KeyMapping own = key(name);
+        return context.computeOnClient(mc -> Arrays.stream(mc.options.keyMappings)
+                .anyMatch(other -> other != own && other.same(own)));
+    }
+
+    private InputConstants.Key keyOf(String name) {
+        return KeyMappingHelper.getBoundKeyOf(key(name));
+    }
+
+    private static InputConstants.Key keyboard(int code) {
+        return InputConstants.Type.KEYBOARD.getOrCreate(code);
     }
 
 }

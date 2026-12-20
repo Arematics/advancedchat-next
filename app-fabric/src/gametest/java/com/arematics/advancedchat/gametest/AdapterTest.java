@@ -72,6 +72,7 @@ public class AdapterTest implements FabricClientGameTest {
             run("input", () -> new InputCheck(context, chat).run());
             run("server", () -> new ServerCheck(context, chat).run());
             run("hotkeys", () -> new HotkeyCheck(context, chat).run());
+            run("pause", () -> new PauseMenuCheck(context).run());
             run("settings", () -> new SettingsCheck(context, chat).run());
         }
         Checks.check("leaving the world clears the history", chat.history().messages().isEmpty());

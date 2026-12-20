@@ -62,11 +62,15 @@ You find them in the settings below *Filters*.
 
 ### Hotkeys
 
-Assign them in the controls of the game, they are empty at first. <kbd>F1</kbd> hides the chat together with the HUD.
+| Key | While the chat is closed |
+|---|---|
+| <kbd>↑</kbd> | Open the chat with your last message |
+| <kbd>←</kbd> <kbd>→</kbd> | Previous or next tab |
+| <kbd>↓</kbd> | Next **unread** tab |
+| not assigned | Open the chat and **keep moving**, keep it visible, switch to your next favorite profile, open the settings |
 
-- Open the chat with your last message, or while you **keep moving**.
-- Next, previous or next **unread** tab, without opening the chat.
-- Keep the chat visible, switch to your next favorite profile, open the settings.
+Change them in the controls of the game. <kbd>F1</kbd> hides the chat together with the HUD. The settings also open with the
+logo in the menu behind <kbd>Esc</kbd>.
 
 ### Setups from servers
 
@@ -82,7 +86,7 @@ server remembers which one you use there.
 
 ## Try it out
 
-Download the [latest release](https://github.com/Arematics/advancedchat-next/releases/latest):
+Download the newest version from the [releases](https://github.com/Arematics/advancedchat-next/releases):
 
 | File | Goes into |
 |---|---|
