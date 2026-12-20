@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "layout": {
+    "tabs": [
+      {
+        "id": "tab0",
+        "name": "Tab all",
+        "match": "ALL",
+        "text": "[Team]",
+        "startInput": "/team ",
+        "exclusive": true,
+        "filters": [
+          "filter0"
+        ],
+        "scale": 150,
+        "pinned": true
+      },
+      {
+        "id": "tab1",
+        "name": "Tab filter",
+        "match": "FILTER",
+        "text": "[Team]",
+        "startInput": "/team ",
+        "exclusive": false,
+        "filters": [
+          "filter0"
+        ],
+        "scale": 100,
+        "pinned": false
+      },
+      {
+        "id": "tab2",
+        "name": "Tab players",
+        "match": "PLAYERS",
+        "text": "[Team]",
+        "startInput": "/team ",
+        "exclusive": false,
+        "filters": [
+          "filter0"
+        ],
+        "scale": 100,
+        "pinned": false
+      },
+      {
+        "id": "tab3",
+        "name": "Tab server",
+        "match": "SERVER",
+        "text": "[Team]",
+        "startInput": "/team ",
+        "exclusive": false,
+        "filters": [
+          "filter0"
+        ],
+        "scale": 100,
+        "pinned": false
+      },
+      {
+        "id": "tab4",
+        "name": "Tab contains",
+        "match": "CONTAINS",
+        "text": "[Team]",
+        "startInput": "/team ",
+        "exclusive": false,
+        "filters": [
+          "filter0"
+        ],
+        "scale": 100,
+        "pinned": false
+      },
+      {
+        "id": "tab5",
+        "name": "Tab regex",
+        "match": "REGEX",
+        "text": "[Team]",
+        "startInput": "/team ",
+        "exclusive": false,
+        "filters": [
+          "filter0"
+        ],
+        "scale": 100,
+        "pinned": false
+      }
+    ],
+    "windows": [
+      {
+        "tabs": [
+          "tab0",
+          "tab1"
+        ],
+        "active": "tab1",
+        "locked": false
+      },
+      {
+        "tabs": [
+          "tab2"
+        ],
+        "active": "tab2",
+        "placement": {
+          "x": 0.25,
+          "y": 0.5,
+          "width": 200,
+          "height": 90,
+          "widthShare": 0.0,
+          "heightShare": 0.0
+        },
+        "locked": true
+      },
+      {
+        "tabs": [
+          "tab3",
+          "tab4",
+          "tab5"
+        ],
+        "active": "tab3",
+        "placement": {
+          "x": 1.0,
+          "y": 1.0,
+          "width": 80,
+          "height": 27,
+          "widthShare": 0.4,
+          "heightShare": 0.3
+        },
+        "locked": false
+      }
+    ]
+  }
+}
