@@ -8,6 +8,7 @@
   "key.advancedchat-next.previous_tab": "Previous Tab",
   "key.advancedchat-next.unread_tab": "Next Unread Tab",
   "key.advancedchat-next.next_profile": "Next Favorite Profile",
+  "advancedchat.open_settings": "AdvancedChat Settings",
   "advancedchat.hotkey.always_visible.on": "Chat stays visible",
   "advancedchat.hotkey.always_visible.off": "Chat fades again",
   "advancedchat.hotkey.tab": "Tab: %s",

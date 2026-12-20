@@ -17,10 +17,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Keys for what is needed while playing. None is assigned at first, so they never replace another one. They do nothing
- * while a screen is open, otherwise they would react to typing.
+ * Keys for what is needed while playing. Only the arrow keys are assigned at first, the game itself does not need them.
+ * They do nothing while a screen is open, otherwise they would react to typing.
  */
 class Hotkeys {
+
+    private static final int NO_KEY = InputConstants.UNKNOWN.getValue();
 
     private final KeyMapping.Category category = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("advancedchat-next", "main")
@@ -39,14 +41,14 @@ class Hotkeys {
     }
 
     void register() {
-        KeyMapping settings = key("settings");
-        actions.put(key("last_message"), chat -> chat.opener().openWithLastMessage());
-        actions.put(key("chat_moving"), chat -> chat.opener().openMoving());
-        actions.put(key("always_visible"), this::toggleAlwaysVisible);
-        actions.put(key("next_tab"), chat -> announceTab(chat, chat.layout().showNeighbor(1), "no_other_tab"));
-        actions.put(key("previous_tab"), chat -> announceTab(chat, chat.layout().showNeighbor(-1), "no_other_tab"));
-        actions.put(key("unread_tab"), chat -> announceTab(chat, chat.layout().showNextUnread(), "no_unread_tab"));
-        actions.put(key("next_profile"), this::useNextFavorite);
+        KeyMapping settings = key("settings", NO_KEY);
+        actions.put(key("last_message", InputConstants.KEY_UP), chat -> chat.opener().openWithLastMessage());
+        actions.put(key("chat_moving", NO_KEY), chat -> chat.opener().openMoving());
+        actions.put(key("always_visible", NO_KEY), this::toggleAlwaysVisible);
+        actions.put(key("next_tab", InputConstants.KEY_RIGHT), chat -> showNeighbor(chat, 1));
+        actions.put(key("previous_tab", InputConstants.KEY_LEFT), chat -> showNeighbor(chat, -1));
+        actions.put(key("unread_tab", InputConstants.KEY_DOWN), this::showNextUnread);
+        actions.put(key("next_profile", NO_KEY), this::useNextFavorite);
 
         ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
             AdvancedChat started = chat.get();
@@ -60,9 +62,9 @@ class Hotkeys {
         });
     }
 
-    private KeyMapping key(String name) {
+    private KeyMapping key(String name, int assigned) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.advancedchat-next." + name, InputConstants.UNKNOWN.getValue(), category
+                "key.advancedchat-next." + name, assigned, category
         ));
     }
 
@@ -73,6 +75,14 @@ class Hotkeys {
 
     private void toggleAlwaysVisible(AdvancedChat chat) {
         announce(chat, chat.toggleAlwaysVisible() ? "always_visible.on" : "always_visible.off");
+    }
+
+    private void showNeighbor(AdvancedChat chat, int step) {
+        announceTab(chat, chat.layout().showNeighbor(step), "no_other_tab");
+    }
+
+    private void showNextUnread(AdvancedChat chat) {
+        announceTab(chat, chat.layout().showNextUnread(), "no_unread_tab");
     }
 
     private void announceTab(AdvancedChat chat, @Nullable String tab, String otherwise) {

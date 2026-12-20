@@ -92,9 +92,9 @@ tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
     jvmArgs.add("-Dadvancedchat.test.only=$onlyChecks")
     runDir = layout.buildDirectory.dir("run/releaseJarTest-$backend")
 
-    // Settings of an aborted run would change the next one
-    val settings = runDir.dir("config/advancedchat-next").get().asFile
-    doFirst { settings.deleteRecursively() }
+    // Settings and keys of an earlier run would change the next one
+    val stored = listOf("config/advancedchat-next", "options.txt").map { runDir.file(it).get().asFile }
+    doFirst { stored.forEach { it.deleteRecursively() } }
 }
 
 tasks.jar {
