@@ -5,8 +5,8 @@ A release is a git tag. GitHub Actions builds it and publishes the mod and the p
 1. Look at the [supported versions](../README.md#supported-minecraft-versions) and remove those that are over.
 2. For **each** of them, run the tests in the real game, they do not run on GitHub: `runReleaseJarTest` with OpenGL and
    Vulkan, with `-Pmods=old` and with a folder of common mods (`-Pmods=<folder>`). See
-   [app-fabric](../app-fabric/README.md#tests-in-the-real-game). Also join a real Paper server and a Velocity network with
-   the plugins.
+   [app-fabric](../app-fabric/README.md#tests-in-the-real-game). The plugins on
+   real servers are tested by GitHub, also with the mod released before.
 3. Set `mod_version` in `gradle.properties` and run `scripts/compat-examples.sh`. Later versions are tested with what it
    writes, see [compatibility](compatibility.md).
 4. Rename `## Unreleased` in `CHANGELOG.md` to `## <version>` and add a new empty one above.
@@ -25,7 +25,7 @@ Versions with a hyphen such as `0.2.0-beta.1` become a prerelease.
 
 | Workflow | When | What |
 |---|---|---|
-| `build.yml` | Every push to `main`, pull requests, releases | Build, tests without the game, jars as a download |
+| `build.yml` | Every push to `main`, pull requests, releases | Build, tests without the game, jars as a download, [tests with real servers](../app-fabric/README.md#with-real-servers) |
 | `release.yml` | Tags `v*` | Check, build, GitHub release with the mod and both plugins, upload to Modrinth |
 
 Actions are pinned to a commit, since a tag of an action can be changed by others.

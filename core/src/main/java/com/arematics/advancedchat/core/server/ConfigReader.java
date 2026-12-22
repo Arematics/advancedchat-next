@@ -41,6 +41,7 @@ public final class ConfigReader {
     private static final double DEFAULT_HEIGHT = 0.3;
     private static final int MAX_DESCRIPTION = 500;
     private static final int MAX_TEXT = 256;
+    private static final int MAX_EXAMPLES = 20;
     private static final int MAX_FILTER_TEXT = 1000;
     private static final int MAX_LOGO = Picture.MAX_BYTES * 4 / 3 + 4;
 
@@ -61,7 +62,8 @@ public final class ConfigReader {
                 id, fields.text("revision", MAX_TEXT), fields.text("name", MAX_TEXT),
                 fields.text("description", "", MAX_DESCRIPTION),
                 theme(new Fields(fields.object("theme"))), settings(fields.object("settings")),
-                tabs, windows(fields.array("windows", MAX_WINDOWS), prefix, tabs), filters
+                tabs, windows(fields.array("windows", MAX_WINDOWS), prefix, tabs), filters,
+                examples(fields)
         );
     }
 
@@ -83,6 +85,15 @@ public final class ConfigReader {
             leftOut.add(String.valueOf(exception.getMessage()));
             return null;
         }
+    }
+
+    /** They only decorate a preview, so a mistake never costs the setup. */
+    private List<String> examples(Fields fields) {
+        List<String> examples = readPart(() -> readEach(fields.array("examples", MAX_EXAMPLES), text -> {
+            if (text.length() <= MAX_TEXT) return text;
+            throw new IllegalArgumentException("An example is longer than " + MAX_TEXT);
+        }));
+        return examples == null ? List.of() : examples;
     }
 
     private ServerTheme theme(Fields theme) {

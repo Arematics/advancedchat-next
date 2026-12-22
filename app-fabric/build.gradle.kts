@@ -97,6 +97,37 @@ tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
     doFirst { stored.forEach { it.deleteRecursively() } }
 }
 
+// A released mod instead of the one built here: -Pclient=<jar>
+val olderClient = providers.gradleProperty("client").orElse("").get()
+
+// The plugins on real servers, together with the mod players install. Needs scripts/servers.sh once and -Peula=true.
+tasks.register<ClientProductionRunTask>("runServersTest") {
+    val servers = file(providers.gradleProperty("servers").orElse(rootProject.file(".servers").path).get())
+    val examples = project(":core").layout.buildDirectory.file("examples/setup.json").get().asFile
+    val plugins = listOf("paper", "velocity").associateWith { project(":$it").tasks.named<Jar>("jar") }
+    dependsOn(":core:writeExamples", plugins.values)
+    mods.from(gametestJar)
+    var expected = examples
+    if (olderClient.isNotEmpty()) {
+        val version = File(olderClient).name.removePrefix("advancedchat-next-").removeSuffix(".jar")
+        expected = rootProject.file("core/src/test/resources/compat/$version/setup.json")
+        mods.setFrom(olderClient, gametestJar, configurations.named("productionRuntimeMods"))
+    }
+    jvmArgs.add("-Dfabric.client.gametest")
+    jvmArgs.add("-Dadvancedchat.test.backend=$backend")
+    jvmArgs.add("-Dadvancedchat.test.servers=$servers")
+    jvmArgs.add("-Dadvancedchat.test.setup=$examples")
+    jvmArgs.add("-Dadvancedchat.test.expected=$expected")
+    plugins.forEach { (name, jar) ->
+        jvmArgs.add(jar.flatMap { it.archiveFile }.map { "-Dadvancedchat.test.plugin.$name=${it.asFile}" })
+    }
+    jvmArgs.add("-Dcom.mojang.eula.agree=${providers.gradleProperty("eula").orElse("false").get()}")
+    runDir = layout.buildDirectory.dir("run/serversTest-${if (olderClient.isEmpty()) "new" else "older"}")
+
+    val stored = listOf("config/advancedchat-next", "options.txt", "servers").map { runDir.file(it).get().asFile }
+    doFirst { stored.forEach { it.deleteRecursively() } }
+}
+
 tasks.jar {
     from(rootProject.file("LICENSE")) { into("META-INF") }
 }

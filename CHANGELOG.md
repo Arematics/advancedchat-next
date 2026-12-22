@@ -4,6 +4,18 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+### Added
+
+- When a server suggests a setup, your chat shows it right in the game: with its windows, tabs, filters and colors, and with
+  example messages. A small panel beside it has the options and *Use it*
+- Highlight your name when another player writes it, with your own color and a sound if you like: *Players → Highlight my name*.
+  Both are off at first
+- For servers: `examples` in a setup are the messages of its preview
+
+### Changed
+
+- Settings, tabs and filters fit more on the screen. Point at a name to see its explanation
+
 ## 0.2.1-beta.1
 
 This is a beta and not final yet. Expect bugs, and that files and the API still change.

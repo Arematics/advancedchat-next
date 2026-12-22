@@ -57,10 +57,18 @@ class ServerCheck {
         offer();
         pointer.waitFor("accept");
         context.takeScreenshot("server-offer");
+        context.getInput().resizeWindow(1600, 900);
+        context.waitTicks(2);
+        context.takeScreenshot("server-offer-large");
+        context.getInput().resizeWindow(854, 480);
+        context.waitTicks(2);
         Checks.check("nothing is used before accepting", !setting());
 
         pointer.click("accept");
         context.waitFor(mc -> mc.gui.screen() == null);
+        Checks.check("examples never get into the chat", context.computeOnClient(mc ->
+                chat.history().messages().stream()
+                        .noneMatch(message -> message.original().plain().contains("market open"))));
         Checks.check("settings of the server are used", setting());
         Checks.check("tab of the server is there", hasTab("server:team:chat"));
         Checks.equal("own settings stay the same", before, ownSettings());

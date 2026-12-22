@@ -151,6 +151,9 @@ remembers for every address what was declined. See [server.md](server.md) for ho
   `AdvancedChat.joinServer` only counts new connections. The plugin on the proxy sends a setup once for each connection and
   drops what servers behind it send.
 
+- What the player sees before agreeing is a second `ChatLayout` from `SetupPreview`. `FreezableChat` shows it in place of the
+  real one. Its messages never get into the history, and its filters cannot play sounds.
+
 ## Licensing rules
 
 The project is meant to be published under MIT.

@@ -123,6 +123,7 @@ class UiNodeComponents {
                     handler.onChange(picker.id(), String.format("#%06X", rgb))).id(picker.id());
             case UiNode.Drawing drawing -> new DrawingComponent(drawing.painter(), canvases)
                     .sizing(space.wide, Sizing.fixed(drawing.height()));
+            case UiNode.Entry entry -> createEntry(entry, space);
             case UiNode.Card card -> UIContainers.verticalFlow(space.wide, Sizing.content())
                     .child(create(card.content(), Space.COLUMN))
                     .padding(CARD_PADDING)
@@ -167,7 +168,19 @@ class UiNodeComponents {
         );
         component.onChanged().subscribe(ignored ->
                 handler.onChange(slider.id(), Integer.toString(component.steppedValue())));
-        return component.id(slider.id());
+        component.id(slider.id());
+        // The value is drawn in front of it
+        int valueWidth = Minecraft.getInstance().font.width(Integer.toString(slider.max())) + StepSlider.VALUE_GAP;
+        return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
+                .child(UIContainers.verticalFlow(Sizing.fixed(valueWidth), Sizing.fixed(0)))
+                .child(component);
+    }
+
+    private UIComponent createEntry(UiNode.Entry entry, Space space) {
+        // Everything in it is in one row, even if it is alone
+        UiNode.Group row = new UiNode.Group(Direction.ROW, false, entry.content());
+        FlowLayout content = createFlow(row, Space.ENTRY.wide, Space.ENTRY.tall, rowSpace(row));
+        return new EntryRow(theme, space.wide, content, textConverter.apply(withSymbols(entry.hint())));
     }
 
     private UIComponent createSized(UiNode.Sized sized, Space space) {
@@ -306,7 +319,7 @@ class UiNodeComponents {
         FlowLayout flow = row ? UIContainers.horizontalFlow(width, height) : UIContainers.verticalFlow(width, height);
         group.children().forEach(child -> flow.child(create(child, childSpace)));
         if (row) flow.verticalAlignment(VerticalAlignment.CENTER);
-        flow.gap(group.children().stream().anyMatch(this::isPage) ? PAGE_GAP : row ? ROW_GAP : GAP);
+        flow.gap(group.children().stream().anyMatch(this::isDense) ? PAGE_GAP : row ? ROW_GAP : GAP);
         return flow;
     }
 
@@ -316,14 +329,16 @@ class UiNodeComponents {
         return new Space(Sizing.expand((int) (100 / Math.max(1, flexible))), Sizing.fill(100));
     }
 
-    private boolean isPage(UiNode node) {
-        return node instanceof UiNode.Button button
+    /** Lines that belong together stay close to each other. */
+    private boolean isDense(UiNode node) {
+        if (node instanceof UiNode.Slot slot) return isDense(slot.content());
+        return node instanceof UiNode.Entry || node instanceof UiNode.Button button
                 && (button.look() == Look.PAGE || button.look() == Look.OPEN_PAGE);
     }
 
     private boolean isFlexible(UiNode node) {
         if (node instanceof UiNode.Slot slot) return isFlexible(slot.content());
-        if (node instanceof UiNode.Card) return true;
+        if (node instanceof UiNode.Card || node instanceof UiNode.Entry) return true;
         return node instanceof UiNode.Label || node instanceof UiNode.TextInput
                 || node instanceof UiNode.Group group && !group.children().isEmpty();
     }
@@ -344,6 +359,8 @@ class UiNodeComponents {
     private record Space(Sizing wide, Sizing tall) {
 
         private static final Space COLUMN = new Space(Sizing.fill(100), Sizing.expand());
+        /** Next to something without a width. */
+        private static final Space ENTRY = new Space(Sizing.expand(), Sizing.content());
         private static final Space CONTENT = new Space(Sizing.content(), Sizing.content());
         private static final Space UNBOUNDED = new Space(Sizing.fixed(UNBOUNDED_SIZE), Sizing.fixed(UNBOUNDED_SIZE));
 

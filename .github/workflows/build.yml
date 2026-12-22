@@ -50,3 +50,53 @@ jobs:
           path: release
           if-no-files-found: error
           retention-days: 14
+
+  # The plugins on real servers, with the mod built here and with the one players have right now
+  servers:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [new, released]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Get owo-lib from the job before
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .local-maven
+          key: owo-${{ hashFiles('scripts/install-owo.sh') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .servers
+          key: servers-${{ hashFiles('scripts/servers.sh') }}
+      - name: Get Paper and Velocity
+        run: scripts/servers.sh
+      - name: Get the released mod
+        if: matrix.mod == 'released'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+          gh release download "$tag" --pattern "advancedchat-next-${tag#v}.jar" --dir older
+          echo "client=-Pclient=$PWD/older/advancedchat-next-${tag#v}.jar" >> "$GITHUB_ENV"
+      - name: Play on the servers
+        # Starting a server needs the EULA of Minecraft: https://aka.ms/MinecraftEULA
+        run: ./gradlew :app-fabric:runServersTest -Peula=true ${client:-} --console=plain
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: servers-${{ matrix.mod }}
+          path: |
+            app-fabric/build/run/serversTest-*/screenshots
+            app-fabric/build/run/serversTest-*/logs
+          retention-days: 7

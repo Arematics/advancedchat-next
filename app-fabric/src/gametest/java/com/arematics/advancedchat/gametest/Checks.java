@@ -1,6 +1,8 @@
 package com.arematics.advancedchat.gametest;
 
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,6 +23,12 @@ final class Checks {
             throw new AssertionError(name + ": expected " + expected + " but was " + actual);
         }
         passed(name);
+    }
+
+    static void contains(String name, Set<String> expected, Set<String> actual) {
+        Set<String> missing = new TreeSet<>(expected);
+        missing.removeAll(actual);
+        equal("missing " + name, Set.of(), missing);
     }
 
     static void passed(String name) {

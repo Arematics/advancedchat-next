@@ -14,6 +14,7 @@ class StepSlider extends DiscreteSliderComponent {
 
     private static final int TRACK_HEIGHT = 4;
     private static final int KNOB = 8;
+    static final int VALUE_GAP = 6;
 
     private final Theme theme;
     private final int minimum;
@@ -32,17 +33,18 @@ class StepSlider extends DiscreteSliderComponent {
         return minimum + (int) discreteValue() * step;
     }
 
-    /** The value stands above the track, so it is never hidden by the knob. */
+    /** The value stands in front of the track, so it is never hidden by the knob. */
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         Font font = Minecraft.getInstance().font;
-        graphics.text(font, getMessage(), getX() + width - font.width(getMessage()), getY(), Palette.TEXT, false);
+        int textTop = getY() + (height - Theme.TEXT_HEIGHT) / 2;
+        graphics.text(font, getMessage(), getX() - VALUE_GAP - font.width(getMessage()), textTop, Palette.TEXT, false);
 
-        int top = getY() + height - (KNOB + TRACK_HEIGHT) / 2;
+        int top = getY() + (height - TRACK_HEIGHT) / 2;
         int knob = getX() + (int) (value * (width - KNOB));
         theme.box(graphics, getX(), top, width, TRACK_HEIGHT, TRACK_HEIGHT / 2, theme.look().control());
         theme.box(graphics, getX(), top, knob - getX() + KNOB / 2, TRACK_HEIGHT, TRACK_HEIGHT / 2, theme.look().accent());
-        theme.box(graphics, knob, getY() + height - KNOB, KNOB, KNOB, KNOB / 2, isHovered ? 0xFFFFFFFF : Palette.TEXT);
+        theme.box(graphics, knob, getY() + (height - KNOB) / 2, KNOB, KNOB, KNOB / 2, isHovered ? 0xFFFFFFFF : Palette.TEXT);
         handleCursor(graphics);
     }
 

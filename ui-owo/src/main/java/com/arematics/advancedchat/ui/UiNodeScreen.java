@@ -7,6 +7,7 @@ import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.Palette;
+import com.arematics.advancedchat.api.ui.PanelPlace;
 import com.arematics.advancedchat.api.ui.Picture;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
@@ -21,6 +22,7 @@ import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.HorizontalAlignment;
 import io.wispforest.owo.ui.core.Insets;
 import io.wispforest.owo.ui.core.OwoUIAdapter;
+import io.wispforest.owo.ui.core.Positioning;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.Surface;
 import io.wispforest.owo.ui.core.VerticalAlignment;
@@ -35,6 +37,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
 
     private static final int MAX_WIDTH = 480;
     private static final int MAX_HEIGHT = 320;
+    private static final int SMALL_WIDTH = 212;
     private static final int MARGIN = 10;
     private static final int LOGO_HEIGHT = 22;
     private static final int MAX_LOGO_WIDTH = 90;
@@ -46,12 +49,16 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private final Function<ChatText, Component> textConverter;
     private final Function<GuiGraphicsExtractor, Canvas> canvases;
     private final Symbols symbols;
+    private final @Nullable PanelPlace place;
     private @Nullable UiNodeComponents components;
     private @Nullable FlowLayout panel;
     private @Nullable FlowLayout header;
     private @Nullable Picture shownLogo;
 
-    /** @param parent shown again after closing */
+    /**
+     * @param parent shown again after closing
+     * @param place  for a small panel in front of the game, or null for a screen of its own
+     */
     UiNodeScreen(
             @NotNull Component title,
             @Nullable Screen parent,
@@ -60,9 +67,11 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
             @NotNull Supplier<UiTheme> colors,
             @NotNull Function<ChatText, Component> textConverter,
             @NotNull Function<GuiGraphicsExtractor, Canvas> canvases,
-            @NotNull Symbols symbols
+            @NotNull Symbols symbols,
+            @Nullable PanelPlace place
     ) {
         super(title);
+        this.place = place;
         this.parent = parent;
         this.canvases = canvases;
         this.symbols = symbols;
@@ -101,6 +110,7 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
 
         panel.sizing(panelWidth(), panelHeight());
         replaceHeader();
+        move();
     }
 
     /** Colors are asked for every frame, but another logo also needs another place. */
@@ -108,6 +118,16 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     public void tick() {
         super.tick();
         if (panel != null && !Objects.equals(shownLogo, theme.look().logo())) replaceHeader();
+        move();
+    }
+
+    private void move() {
+        if (panel == null || place == null) return;
+
+        PanelPlace.Position found = place.find(width, height, panel.width(), panel.height());
+        if (found.x() != panel.x() || found.y() != panel.y()) {
+            panel.positioning(Positioning.absolute(found.x(), found.y()));
+        }
     }
 
     private void replaceHeader() {
@@ -134,6 +154,10 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
                 .padding(Insets.of(8))
                 .surface(theme.panel());
 
+        if (place != null) {
+            root.child(panel);
+            return;
+        }
         root.child(panel)
                 .horizontalAlignment(HorizontalAlignment.CENTER)
                 .verticalAlignment(VerticalAlignment.CENTER)
@@ -158,11 +182,11 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     }
 
     private Sizing panelWidth() {
-        return Sizing.fixed(Math.min(MAX_WIDTH, width - 2 * MARGIN));
+        return Sizing.fixed(Math.min(place == null ? MAX_WIDTH : SMALL_WIDTH, width - 2 * MARGIN));
     }
 
     private Sizing panelHeight() {
-        return Sizing.fixed(Math.min(MAX_HEIGHT, height - 2 * MARGIN));
+        return place != null ? Sizing.content() : Sizing.fixed(Math.min(MAX_HEIGHT, height - 2 * MARGIN));
     }
 
 }

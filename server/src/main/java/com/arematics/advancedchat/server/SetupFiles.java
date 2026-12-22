@@ -31,7 +31,7 @@ public class SetupFiles {
     private static final String ENDING = ".yml";
     private static final List<String> EXAMPLES = List.of(MAIN, "configs/team.yml", "configs/player.yml");
     private static final List<String> CONTENT = List.of(
-            "name", "description", "settings", "tabs", "windows", "filters"
+            "name", "description", "settings", "tabs", "windows", "filters", "examples"
     );
 
     private final Path folder;

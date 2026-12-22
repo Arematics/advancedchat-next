@@ -24,8 +24,9 @@ first in the list the player has the permission for. A plugin can decide instead
 
 What the player sees:
 
-1. On the first join a screen shows what the setup contains. Nothing is used before the player agrees.
-2. "Update automatically" is on at first. A new version then arrives without a question and replaces own changes to the
+1. On the first join the chat shows the setup with example messages, and a panel beside it asks. Nothing is used before the
+   player agrees.
+2. "Auto update" is on at first. A new version then arrives without a question and replaces own changes to the
    setup. Without it the player is told and decides, also whether own changes are kept.
 3. The setup becomes a profile of the player with its name, and is used on this server from then on. It has its own settings,
    filters, tabs and windows, so nothing the player has elsewhere is changed or shown in it.
@@ -75,6 +76,21 @@ The texts of a filter can have up to 1000 characters.
 Symbols of a resource pack (`<sprite:items:item/gui/friend>`) can be found by their names in tabs and filters, as
 `:item/gui/friend:`. Names outside of `minecraft` keep their namespace: `:example:rank/vip:`.
 Players see the symbol itself in the editors, the setup always contains the name.
+
+### Preview
+
+Before players accept a setup, their chat already looks like it, frozen and with some made-up messages. Tabs and filters that look for a
+plain text get a fitting one. With `examples` you write them yourself, which is useful for patterns and for the real format of
+your chat:
+
+```yaml
+examples:
+  - "&c[Team] &bAnna&7: Can somebody look at the market?"
+  - "&8[&aShop&8] &fYou have sold 64 bread"
+```
+
+Up to 20 messages with 256 characters each. Color codes (`&c`, `&#FFAA00`) and names of symbols (`:item/gui/friend:`) work.
+Nothing of it ever reaches the real chat. Versions of the mod up to 0.2.1-beta.1 ignore it.
 
 ## Look
 
@@ -147,7 +163,7 @@ The plugin and the mods can have different versions, see [compatibility](compati
 
 | To the mod | Content |
 |---|---|
-| `config` | `id`, `revision`, `name`, `description`, `settings`, `tabs`, `windows`, `filters`, `theme` |
+| `config` | `id`, `revision`, `name`, `description`, `settings`, `tabs`, `windows`, `filters`, `examples`, `theme` |
 | `no_config` | There is nothing for this player |
 
 The mod sends nothing back. `theme` contains `accent`, `background`, `border` and `logo` (PNG as Base64).

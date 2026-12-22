@@ -1,5 +1,6 @@
 package com.arematics.advancedchat.core.ui;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -33,8 +34,14 @@ public class Form {
 
     /** Needs the texts {@code key} and {@code key.description}. */
     public @NotNull UiNode row(@NotNull String key, @NotNull UiNode control) {
-        ChatText label = ChatText.of(text(key) + "\n").append(ChatText.of(text(key + ".description"), DESCRIPTION));
-        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(new UiNode.Label(label), control)));
+        return entry(ChatText.of(text(key)), text(key + ".description"), control);
+    }
+
+    /** @param hint explains it to a player who points at it, or empty */
+    public static @NotNull UiNode entry(@NotNull ChatText name, @NotNull String hint, @NotNull UiNode... controls) {
+        List<UiNode> nodes = new ArrayList<>(List.of(new UiNode.Label(name)));
+        nodes.addAll(List.of(controls));
+        return new UiNode.Entry(nodes, ChatText.of(hint));
     }
 
     public @NotNull UiNode toggle(@NotNull String id, boolean value) {

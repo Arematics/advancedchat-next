@@ -95,7 +95,8 @@ public class ProfilePage {
             String from = server == null ? form.text("name.description") : form.text("name.server", server.address());
             rows.add(row(form.text("name"), from, new UiNode.TextInput(NAME, active.name(), Profile.MAX_NAME, "")));
         }
-        rows.add(row(form.text("servers"), serverNames(), button(SERVERS, "servers.choose", Look.NORMAL)));
+        ChatText usedOn = ChatText.of(form.text("servers") + "  ").append(ChatText.of(serverNames(), Form.DESCRIPTION));
+        rows.add(Form.entry(usedOn, "", button(SERVERS, "servers.choose", Look.NORMAL)));
         boolean isOffered = active.equals(profiles.profile());
         if (isOffered || profiles.latest() != null && profiles.profile() == null) {
             String key = isOffered ? "server" : "offer";
@@ -223,8 +224,7 @@ public class ProfilePage {
     }
 
     private UiNode row(String name, String description, UiNode control) {
-        ChatText label = ChatText.of(name + "\n").append(ChatText.of(description, Form.DESCRIPTION));
-        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(new UiNode.Label(label), control)));
+        return Form.entry(ChatText.of(name), description, control);
     }
 
 }

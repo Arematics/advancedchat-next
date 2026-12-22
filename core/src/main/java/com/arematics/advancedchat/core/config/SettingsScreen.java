@@ -61,6 +61,7 @@ public class SettingsScreen implements UiHandler {
             Settings settings,
             Translator translator,
             TextMeasurer measurer,
+            String playerName,
             Runnable onClose
     ) {
         this.profilePage = profilePage;
@@ -69,12 +70,13 @@ public class SettingsScreen implements UiHandler {
         this.settings = settings;
         this.translator = translator;
         this.onClose = onClose;
-        this.preview = new ChatPreview(settings, measurer, translator);
+        this.preview = new ChatPreview(settings, measurer, translator, playerName);
         this.page = profilePage.isWaiting() ? null : pages.getFirst();
     }
 
     /**
-     * @param onClose stores and applies the settings
+     * @param playerName for the examples
+     * @param onClose    stores and applies the settings
      * @return to call after something else has changed the settings
      */
     public static @NotNull Runnable open(
@@ -85,10 +87,13 @@ public class SettingsScreen implements UiHandler {
             @NotNull Settings settings,
             @NotNull Translator translator,
             @NotNull TextMeasurer measurer,
+            @NotNull String playerName,
             @NotNull Runnable onClose
     ) {
         settings.forgetChanges();
-        SettingsScreen screen = new SettingsScreen(profilePage, pages, links, settings, translator, measurer, onClose);
+        SettingsScreen screen = new SettingsScreen(
+                profilePage, pages, links, settings, translator, measurer, playerName, onClose
+        );
         ChatText title = ChatText.of(translator.translate("advancedchat.settings.title"));
         screen.view = screens.open(title, screen.content(), screen);
         return screen::refresh;
@@ -241,21 +246,17 @@ public class SettingsScreen implements UiHandler {
     }
 
     private UiNode row(Setting<?> setting) {
-        ChatText label = ChatText.of(name(setting) + "\n").append(ChatText.of(description(setting), DESCRIPTION));
-        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
-                new UiNode.Label(label),
-                new UiNode.Slot(STATUS + setting.key(), status(setting)),
-                control(setting)
-        )));
+        return Form.entry(
+                ChatText.of(name(setting)), description(setting),
+                new UiNode.Slot(STATUS + setting.key(), status(setting)), control(setting)
+        );
     }
 
     private UiNode row(SettingsLink link) {
-        ChatText label = ChatText.of(text("page." + link.id()) + "\n")
-                .append(ChatText.of(text("page." + link.id() + ".description"), DESCRIPTION));
-        return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
-                new UiNode.Label(label),
+        return Form.entry(
+                ChatText.of(text("page." + link.id())), text("page." + link.id() + ".description"),
                 new UiNode.Button(LINK + link.id(), ChatText.of(text("settings.open")))
-        )));
+        );
     }
 
     private boolean isVisible(SettingsLink link) {
