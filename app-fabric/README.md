@@ -21,7 +21,8 @@ They use the real mouse and keyboard input of the game, without a visible window
 ### With real servers
 
 Starts a Paper server, then two of them behind a Velocity proxy, with the plugins of this version. The mod joins, accepts
-setups, gets updates and changes the server. This runs on GitHub with every pull request and before every release.
+setups, gets updates and changes the server. This does not run on GitHub, so run it
+before every release.
 
 ```bash
 scripts/servers.sh
@@ -32,8 +33,8 @@ scripts/servers.sh
 ```
 
 `-Peula=true` means that you agree to the [EULA of Minecraft](https://aka.ms/MinecraftEULA). With
-`-Pclient=<folder>/advancedchat-next-<version>.jar` a released mod plays instead of the one built here, as GitHub does with
-the newest release. That is why `RealServersTest` only uses the screens and files of the mod and none of its classes.
+`-Pclient=<folder>/advancedchat-next-<version>.jar` a released mod plays instead of the one built here. Always do this
+with the newest release as well. That is why `RealServersTest` only uses the screens and files of the mod and none of its classes.
 
 ### Rules
 
