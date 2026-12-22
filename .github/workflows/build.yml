@@ -89,7 +89,14 @@ jobs:
           tag=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
           gh release download "$tag" --pattern "advancedchat-next-${tag#v}.jar" --dir older
           echo "client=-Pclient=$PWD/older/advancedchat-next-${tag#v}.jar" >> "$GITHUB_ENV"
+      - name: Install OpenGL without a graphics card
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends libgl1 libglx-mesa0 libgl1-mesa-dri mesa-utils
+          xvfb-run -a glxinfo -B
       - name: Play on the servers
+        # The game hangs if it cannot start, and only a failed step keeps its logs
+        timeout-minutes: 10
         # Starting a server needs the EULA of Minecraft: https://aka.ms/MinecraftEULA
         run: ./gradlew :app-fabric:runServersTest -Peula=true ${client:-} --console=plain
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
