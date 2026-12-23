@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.ByteBuffer;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -105,6 +106,24 @@ class ChatLayoutTest {
         click(tabX("trade"), BAR);
         assertTrue(draw(0, 0).containsAll(List.of("I SELL wood", "Trade")));
         assertFalse(draw(0, 0).contains("hello"));
+    }
+
+    @Test
+    void onlyTheFirstExclusiveTabGetsAMessage() {
+        chat.add(new ChatTab("wood", "Wood", TabMatch.CONTAINS, "wood", "", true, List.of()));
+        click(tabX("all"), BAR);
+        add("sell wood");
+
+        assertEquals("Trade", chat.showNextUnread());
+        assertNull(chat.showNextUnread());
+        assertTrue(draw(0, 0).contains("sell wood"));
+        click(tabX("wood"), BAR);
+        assertFalse(draw(0, 0).contains("sell wood"));
+
+        chat.setLayout(chat.layout().move("wood", 0, 0));
+        assertTrue(draw(0, 0).contains("sell wood"));
+        click(tabX("trade"), BAR);
+        assertFalse(draw(0, 0).contains("sell wood"));
     }
 
     @Test
@@ -646,6 +665,13 @@ class ChatLayoutTest {
 
     private ChatFrame frame(int pointerX, int pointerY) {
         return new ChatFrame(400, 200, pointerX, pointerY, 1, new ChatArea(100, 150, 10, 9, 8, 1, 1, true));
+    }
+
+    static ChatLayout chat(Layout layout) {
+        MessageHistory history = new MessageHistory(10, 0);
+        return new ChatLayout(
+                history, new FixedWidth(), InstantSource.system(), ChatStyle.DEFAULT, layout, new Actions()
+        );
     }
 
     private static class Actions implements LayoutActions {

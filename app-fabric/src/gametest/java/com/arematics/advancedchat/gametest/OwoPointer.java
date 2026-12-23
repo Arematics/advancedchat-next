@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 class OwoPointer {
 
     private static final int MAX_TURNS = 60;
+    private static final int BESIDE = 60;
 
     private final ClientGameTestContext context;
 
@@ -95,6 +96,11 @@ class OwoPointer {
     void moveTo(String id) {
         int[] position = context.computeOnClient(mc -> point(find(id), 0.5, 0.5));
         moveTo(position);
+    }
+
+    void moveBeside(String id) {
+        int[] position = context.computeOnClient(mc -> point(find(id), 0, 0.5));
+        moveTo(new int[] {position[0] - BESIDE, position[1]});
     }
 
     UIComponent find(String id) {

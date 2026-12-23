@@ -19,7 +19,8 @@ public record ServerConfig(
         @NotNull Map<String, String> settings,
         @NotNull List<ChatTab> tabs,
         @NotNull List<ServerWindow> windows,
-        @NotNull List<ChatFilter> filters
+        @NotNull List<ChatFilter> filters,
+        @NotNull List<String> examples
 ) {
 
     public static final String ID_PREFIX = "server:";
@@ -31,6 +32,7 @@ public record ServerConfig(
         tabs = List.copyOf(tabs);
         windows = windows == null ? List.of() : List.copyOf(windows);
         filters = List.copyOf(filters);
+        examples = examples == null ? List.of() : List.copyOf(examples);
     }
 
     public @Nullable Placement mainPlacement() {

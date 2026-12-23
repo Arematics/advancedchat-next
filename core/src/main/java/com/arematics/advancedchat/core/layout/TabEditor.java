@@ -217,12 +217,10 @@ public class TabEditor implements UiHandler {
         for (ChatFilter filter : filters.all()) {
             String id = filter.id();
             String searched = filter.condition().text();
-            ChatText label = ChatText.of(filter.name() + (searched.isEmpty() ? "" : "\n"))
-                    .append(ChatText.of(searched, Form.DESCRIPTION));
-            rows.add(new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(
-                    new UiNode.Label(label),
-                    new UiNode.Toggle(FILTER + id, ChatText.EMPTY, tab.filters().contains(id))
-            ))));
+            ChatText label = ChatText.of(filter.name() + "  ").append(ChatText.of(searched, Form.DESCRIPTION));
+            rows.add(Form.entry(
+                    label, "", new UiNode.Toggle(FILTER + id, ChatText.EMPTY, tab.filters().contains(id))
+            ));
         }
         String button = form.text(rows.isEmpty() ? "filter.create" : "filter.manage");
         rows.add(new UiNode.Button(MANAGE_FILTERS, ChatText.of(button)));

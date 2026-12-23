@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiTheme;
+import com.arematics.advancedchat.api.ui.PanelPlace;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiScreens;
@@ -22,6 +23,11 @@ public class FakeScreens implements UiScreens {
         View view = new View(root, handler);
         open.push(view);
         return view;
+    }
+
+    @Override
+    public UiView openPanel(ChatText title, UiNode root, UiHandler handler, UiTheme theme, PanelPlace place) {
+        return open(title, root, handler, theme);
     }
 
     public int depth() {

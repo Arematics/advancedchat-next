@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import com.arematics.advancedchat.api.platform.Canvas;
 import com.arematics.advancedchat.api.platform.Symbols;
 import com.arematics.advancedchat.api.text.ChatText;
+import com.arematics.advancedchat.api.ui.PanelPlace;
 import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiScreens;
@@ -45,9 +46,24 @@ public class OwoUiScreens implements UiScreens {
             @NotNull UiHandler handler,
             @Nullable UiTheme theme
     ) {
+        return show(title, root, handler, theme, null);
+    }
+
+    @Override
+    public @NotNull UiView openPanel(
+            @NotNull ChatText title,
+            @NotNull UiNode root,
+            @NotNull UiHandler handler,
+            @Nullable UiTheme theme,
+            @NotNull PanelPlace place
+    ) {
+        return show(title, root, handler, theme, place);
+    }
+
+    private UiView show(ChatText title, UiNode root, UiHandler handler, UiTheme theme, PanelPlace place) {
         UiNodeScreen screen = new UiNodeScreen(
                 textConverter.apply(title), minecraft.gui.screen(), root, handler, theme == null ? colors : () -> theme,
-                textConverter, canvases, symbols
+                textConverter, canvases, symbols, place
         );
         minecraft.gui.setScreen(screen);
         return screen;

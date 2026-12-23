@@ -47,6 +47,24 @@ public final class ColorCodes {
         return hex.matches("[0-9a-fA-F]{6}") ? TextStyle.EMPTY.withColor(Integer.parseInt(hex, 16)) : null;
     }
 
+    public static @NotNull ChatText read(@NotNull String text) {
+        List<TextSpan> spans = new ArrayList<>();
+        TextStyle style = TextStyle.EMPTY;
+        int start = 0;
+        for (int position = text.indexOf('&'); position >= 0; position = text.indexOf('&', position + 1)) {
+            if (position + 1 == text.length()) break;
+
+            TextStyle hex = hex(text, position);
+            TextStyle changed = hex == null ? apply(style, text.charAt(position + 1)) : hex;
+            if (changed == null) continue;
+            if (position > start) spans.add(new TextSpan(text.substring(start, position), style));
+            style = changed;
+            start = position + (hex == null ? 2 : HEX_LENGTH);
+        }
+        if (start < text.length()) spans.add(new TextSpan(text.substring(start), style));
+        return new ChatText(spans);
+    }
+
     public static @Nullable ChatText preview(@NotNull String text) {
         List<TextSpan> spans = new ArrayList<>();
         TextStyle style = TextStyle.EMPTY;

@@ -34,7 +34,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.resources.Identifier;
 
-public class AdapterTest implements FabricClientGameTest {
+class AdapterTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {

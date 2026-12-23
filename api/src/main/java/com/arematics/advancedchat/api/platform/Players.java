@@ -8,6 +8,9 @@ import org.jetbrains.annotations.Nullable;
 /** What the client knows about the players of the current server. Call only on the main thread. */
 public interface Players {
 
+    /** @return the name of the player at this computer */
+    @NotNull String ownName();
+
     /** @return the player in the player list with exactly this name, or null */
     @Nullable Sender online(@NotNull String name);
 

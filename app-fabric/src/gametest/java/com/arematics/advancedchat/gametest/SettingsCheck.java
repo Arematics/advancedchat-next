@@ -5,11 +5,16 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import com.arematics.advancedchat.api.config.Setting;
+import com.arematics.advancedchat.api.message.ChatMessage;
+import com.arematics.advancedchat.api.message.MessageSource;
+import com.arematics.advancedchat.api.message.Sender;
+import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.core.ChatSettings;
 import com.arematics.advancedchat.core.config.Layer;
@@ -50,6 +55,7 @@ class SettingsCheck {
         checkUndoAndReset();
         checkSearch();
         checkClosing();
+        checkOwnName();
         checkKeepingMessages();
         resetAll();
         checkGerman();
@@ -133,6 +139,13 @@ class SettingsCheck {
         context.getInput().typeChars(")");
         context.waitTick();
         expect("own pattern", ChatSettings.SENDER_PATTERN, "^(a)");
+        pointer.scrollTo("players.highlight_name");
+        pointer.click("players.highlight_name");
+        expect("highlighting the own name", ChatSettings.HIGHLIGHT_NAME, true);
+        pointer.moveBeside("players.name_sound");
+        context.waitTicks(2);
+        context.takeScreenshot("settings-own-name");
+        pointer.scrollTo("players.pattern");
         pointer.waitFor("reset:players.pattern");
         pointer.click("reset:players.pattern");
 
@@ -172,6 +185,15 @@ class SettingsCheck {
         context.waitTick();
         context.takeScreenshot("settings-applied");
         context.setScreen(() -> null);
+    }
+
+    private void checkOwnName() {
+        String name = context.computeOnClient(mc -> mc.getUser().getName());
+        ChatMessage highlighted = context.computeOnClient(mc -> chat.pipeline().process(ChatMessage.received(
+                ChatText.of("Alex: Hello " + name), MessageSource.SERVER, Instant.now(), new Sender(null, "Alex"),
+                null, null
+        )));
+        Checks.check("the line with the own name has a color", highlighted.background() != null);
     }
 
     private void checkKeepingMessages() {

@@ -30,6 +30,11 @@ public class MinecraftPlayers implements Players {
     }
 
     @Override
+    public @NotNull String ownName() {
+        return minecraft.getUser().getName();
+    }
+
+    @Override
     public @Nullable Sender online(@NotNull String name) {
         ClientPacketListener connection = minecraft.getConnection();
         PlayerInfo player = connection == null ? null : connection.getPlayerInfo(name);

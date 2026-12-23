@@ -87,6 +87,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     public void setLayout(@NotNull Layout changed) {
         if (changed.equals(layout)) return;
 
+        List<String> exclusive = exclusiveTabs();
         boolean sameTabs = changed.tabs().equals(layout.tabs());
         List<String> neighbors = currentWindow().tabs();
         layout = changed;
@@ -95,7 +96,7 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
             drag = null;
             current = activeNextTo(neighbors);
         }
-        if (!sameTabs) updateFilters();
+        if (!sameTabs || !exclusive.equals(exclusiveTabs())) updateFilters();
         updateActive();
         actions.save(layout);
     }
@@ -532,19 +533,27 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         return new TabBar(view.bounds(), window.locked(), labels, start, measurer, theme);
     }
 
+    private List<String> exclusiveTabs() {
+        return layout.windows().stream()
+                .flatMap(window -> window.tabs().stream())
+                .filter(id -> Objects.requireNonNull(layout.tab(id)).exclusive())
+                .toList();
+    }
+
     private void updateFilters() {
         Map<String, TabFilter> filters = new HashMap<>();
         layout.tabs().forEach(tab -> filters.put(tab.id(), new TabFilter(tab, actions::finds)));
-        List<TabFilter> exclusive = layout.tabs().stream()
-                .filter(ChatTab::exclusive)
-                .map(tab -> filters.get(tab.id()))
-                .toList();
+        List<String> exclusive = exclusiveTabs();
 
         views.keySet().retainAll(filters.keySet());
         for (ChatTab tab : layout.tabs()) {
             TabFilter own = filters.get(tab.id());
+            List<TabFilter> before = exclusive.stream()
+                    .takeWhile(id -> !id.equals(tab.id()))
+                    .map(filters::get)
+                    .toList();
             Predicate<ChatMessage> shown = message -> sources.contains(message.source()) && own.test(message)
-                    && (tab.exclusive() || exclusive.stream().noneMatch(other -> other.test(message)));
+                    && before.stream().noneMatch(other -> other.test(message));
             views.computeIfAbsent(tab.id(), id -> createView()).setFilter(shown);
         }
     }
@@ -563,7 +572,15 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         new ArrayList<>(views.values()).forEach(task);
     }
 
+    @NotNull List<Bounds> windowsIn(@NotNull ChatFrame frame) {
+        return layout.windows().stream().map(window -> viewOf(window, frame).bounds()).toList();
+    }
+
     private WindowView viewOf(WindowState window) {
+        return viewOf(window, frame);
+    }
+
+    private WindowView viewOf(WindowState window, ChatFrame frame) {
         return WindowView.of(window, Objects.requireNonNull(layout.tab(window.active())).scale(), frame);
     }
 

@@ -11,5 +11,6 @@ if git rev-parse --verify --quiet "refs/tags/v$version" > /dev/null; then
 fi
 
 rm -rf "$folder"
-./gradlew :core:test --tests '*CompatibilityTest.writeExamples' "-PcompatVersion=$version" --rerun --console=plain "$@"
+./gradlew :core:writeExamples --console=plain "$@"
+cp -R core/build/examples "$folder"
 echo "Written: $folder"

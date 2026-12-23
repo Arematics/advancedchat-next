@@ -16,14 +16,18 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import com.arematics.advancedchat.api.platform.Servers.Server;
+import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.FakeScreens;
+import com.arematics.advancedchat.core.FixedWidth;
 import com.arematics.advancedchat.core.filter.ChatFilter;
 import com.arematics.advancedchat.core.layout.ChatTab;
+import com.arematics.advancedchat.core.layout.FreezableChat;
 import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.Placement;
 import com.arematics.advancedchat.core.layout.WindowState;
@@ -859,7 +863,11 @@ class ProfilesTest implements Profiles.Listener {
     }
 
     private void openScreen() {
-        ConfigScreen.open(screens, profiles, (key, arguments) -> key, true);
+        Translator translator = (key, arguments) -> key;
+        SetupPreview preview = new SetupPreview(new FixedWidth(), name -> null, translator);
+        ServerConfig any = Objects.requireNonNull(profiles.latest());
+        FreezableChat chat = new FreezableChat(preview.of(any, SERVER, true));
+        ConfigScreen.open(screens, profiles, chat, preview, translator, true);
     }
 
     private void accept(boolean autoUpdate) {

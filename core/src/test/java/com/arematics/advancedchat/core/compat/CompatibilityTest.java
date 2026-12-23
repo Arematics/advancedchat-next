@@ -18,7 +18,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -98,12 +97,6 @@ class CompatibilityTest {
         olderProfilesKeepEverything(next);
         aStoredSetupIsTheOneOfTheServer(next);
         settingsKeepTheirNamesAndValues(next);
-    }
-
-    @Test
-    @EnabledIfSystemProperty(named = "compat.version", matches = ".+")
-    void writeExamples() throws IOException {
-        Examples.write(EXAMPLES.resolve(System.getProperty("compat.version")));
     }
 
     private static Stream<Path> versions() throws IOException {

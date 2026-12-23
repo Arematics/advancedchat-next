@@ -41,4 +41,6 @@ A new setting, tab rule or filter action becomes part of the examples by itself.
 
 `scripts/compat-examples.sh` writes the examples of the next version, and a release without them stops.
 
-The tests do not cover a released mod that gets a setup from a newer plugin, only single parts it does not know.
+The other way round, the newest released mod plays on real servers with the new plugins before every release, see
+[app-fabric](../app-fabric/README.md#with-real-servers). It has to accept a setup with everything the new version knows, and
+to understand at least what its own plugin could send.

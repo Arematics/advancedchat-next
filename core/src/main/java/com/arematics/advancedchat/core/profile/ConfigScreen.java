@@ -2,6 +2,7 @@ package com.arematics.advancedchat.core.profile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiHandler;
@@ -13,6 +14,7 @@ import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.filter.ChatFilter;
 import com.arematics.advancedchat.core.layout.ChatTab;
+import com.arematics.advancedchat.core.layout.FreezableChat;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
@@ -26,17 +28,21 @@ public class ConfigScreen implements UiHandler {
     private static final String ACCEPT = "accept";
     private static final String UPDATE = "update";
     private static final String DECLINE = "decline";
+    private static final int MAX_TEXT = 140;
+    private static final int LISTED_NAMES = 8;
 
     private final Profiles profiles;
     private final ServerConfig config;
     private final Translator translator;
+    private final FreezableChat chat;
     private final Form form;
     private UiView view;
     private boolean autoUpdate;
     private boolean keepChanges;
     private boolean showLogo;
 
-    private ConfigScreen(Profiles profiles, ServerConfig config, Translator translator) {
+    private ConfigScreen(Profiles profiles, ServerConfig config, FreezableChat chat, Translator translator) {
+        this.chat = chat;
         this.profiles = profiles;
         this.config = config;
         this.translator = translator;
@@ -50,15 +56,18 @@ public class ConfigScreen implements UiHandler {
     public static void open(
             @NotNull UiScreens screens,
             @NotNull Profiles profiles,
+            @NotNull FreezableChat chat,
+            @NotNull SetupPreview preview,
             @NotNull Translator translator,
             boolean themed
     ) {
         ServerConfig config = profiles.latest();
         if (config == null) return;
 
-        ConfigScreen screen = new ConfigScreen(profiles, config, translator);
+        ConfigScreen screen = new ConfigScreen(profiles, config, chat, translator);
         UiTheme theme = themed ? config.theme().toUi(screen.showLogo) : null;
-        screen.view = screens.open(ChatText.of(config.name()), screen.content(), screen, theme);
+        chat.freeze(preview.of(config, profiles.address(), themed));
+        screen.view = screens.openPanel(ChatText.of(config.name()), screen.content(), screen, theme, chat);
     }
 
     @Override
@@ -88,21 +97,37 @@ public class ConfigScreen implements UiHandler {
         profiles.setAutoUpdate(on);
     }
 
+    @Override
+    public void onClose() {
+        chat.thaw();
+    }
+
     private UiNode content() {
         Profile profile = profiles.profile();
         boolean accepted = profile != null;
         boolean update = profiles.isUpdateAvailable();
 
-        List<UiNode> nodes = new ArrayList<>();
         String address = profiles.address().isEmpty() ? form.text("here") : profiles.address();
         String intro = update ? "intro.update" : accepted ? "intro.active" : "intro.new";
-        nodes.add(new UiNode.Label(ChatText.of(form.text(intro, address), Form.DESCRIPTION)));
-        nodes.add(new UiNode.Group(Direction.COLUMN, true, contents()));
-        if (config.theme().logo() != null) nodes.add(form.toggle(LOGO, showLogo));
+
+        List<UiNode> nodes = new ArrayList<>();
+        nodes.add(Form.entry(ChatText.of(form.text(intro, address), Form.DESCRIPTION), contents()));
+        String written = config.tabs().stream()
+                .filter(tab -> !tab.startInput().isBlank())
+                .map(tab -> tab.name() + " → " + tab.startInput().strip())
+                .collect(Collectors.joining(", "));
+        if (!written.isEmpty()) nodes.add(new UiNode.Label(ChatText.of(shorten(written), Form.DESCRIPTION)));
+
         nodes.add(form.toggle(AUTO_UPDATE, autoUpdate));
+        if (config.theme().logo() != null) nodes.add(form.toggle(LOGO, showLogo));
         if (update && profile.isChanged()) nodes.add(form.toggle(KEEP, keepChanges));
-        nodes.add(new UiNode.Group(Direction.ROW, false, buttons(accepted, update)));
+        List<UiNode> buttons = buttons(accepted, update);
+        if (!buttons.isEmpty()) nodes.add(new UiNode.Group(Direction.ROW, false, buttons));
         return new UiNode.Group(Direction.COLUMN, false, nodes);
+    }
+
+    private static String shorten(String text) {
+        return text.length() <= MAX_TEXT ? text : text.substring(0, MAX_TEXT) + "…";
     }
 
     private List<UiNode> buttons(boolean accepted, boolean update) {
@@ -114,31 +139,28 @@ public class ConfigScreen implements UiHandler {
         return new UiNode.Button(id, ChatText.of(form.text(id)), look);
     }
 
-    private List<UiNode> contents() {
-        List<UiNode> cards = new ArrayList<>();
-        if (!config.description().isEmpty()) cards.add(new UiNode.Label(ChatText.of(config.description())));
-        if (config.theme().hasColors()) cards.add(new UiNode.Card(new UiNode.Label(ChatText.of(form.text("theme")))));
-        addCard(cards, "tabs", config.tabs().stream().map(this::nameOf).toList());
-        addCard(cards, "filters", config.filters().stream().map(this::nameOf).toList());
-        addCard(cards, "settings", config.settings().entrySet().stream()
-                .map(entry -> translator.translate("advancedchat.setting." + entry.getKey()) + ": " + value(entry.getValue()))
+    private String contents() {
+        List<String> lines = new ArrayList<>();
+        if (!config.description().isEmpty()) lines.add(shorten(config.description()));
+        addLine(lines, "tabs", config.tabs().stream().map(this::nameOf).toList());
+        addLine(lines, "filters", config.filters().stream().map(this::nameOf).toList());
+        addLine(lines, "settings", config.settings().entrySet().stream()
+                .map(entry -> translator.translate("advancedchat.setting." + entry.getKey())
+                              + ": " + value(entry.getValue()))
                 .sorted()
                 .toList());
-        return cards;
+        return String.join("\n", lines);
     }
 
-    private void addCard(List<UiNode> cards, String key, List<String> lines) {
-        if (lines.isEmpty()) return;
+    private void addLine(List<String> lines, String key, List<String> names) {
+        if (names.isEmpty()) return;
 
-        ChatText text = ChatText.of(form.text(key, lines.size()))
-                .append(ChatText.of("\n" + String.join("\n", lines), Form.DESCRIPTION));
-        cards.add(new UiNode.Card(new UiNode.Label(text)));
+        String listed = String.join(", ", names.subList(0, Math.min(names.size(), LISTED_NAMES)));
+        lines.add(form.text(key, names.size()) + ": " + listed + (names.size() > LISTED_NAMES ? ", …" : ""));
     }
 
     private String nameOf(ChatTab tab) {
-        String name = tab.name();
-        if (config.placementOf(tab.id()) != null) name += " (" + form.text("own_window") + ")";
-        return tab.startInput().isBlank() ? name : name + " → " + tab.startInput();
+        return config.placementOf(tab.id()) == null ? tab.name() : tab.name() + " (" + form.text("own_window") + ")";
     }
 
     private String nameOf(ChatFilter filter) {

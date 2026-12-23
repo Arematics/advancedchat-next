@@ -46,6 +46,16 @@ public final class ChatSettings {
             "players.pattern", new SettingType.Pattern(256), ""
     );
 
+    public static final Setting<Boolean> HIGHLIGHT_NAME = new Setting<>(
+            "players.highlight_name", new SettingType.Toggle(), false
+    );
+    public static final Setting<Integer> NAME_COLOR = new Setting<>(
+            "players.name_color", new SettingType.Color(), 0xFFAA00
+    );
+    public static final Setting<Boolean> NAME_SOUND = new Setting<>(
+            "players.name_sound", new SettingType.Toggle(), false
+    );
+
     public static final Setting<Boolean> SHORTCODES = new Setting<>(
             "input.shortcodes", new SettingType.Toggle(), true
     );
@@ -60,7 +70,9 @@ public final class ChatSettings {
                     HEADS, VISIBLE_SECONDS, ALWAYS_VISIBLE, BACKGROUND, INDICATORS, SERVER_THEME
             )),
             new SettingsPage("time", List.of(TIME_ENABLED, TIME_FORMAT, TIME_COLOR)),
-            new SettingsPage("players", List.of(FIND_SENDER, SENDER_PATTERN)),
+            new SettingsPage("players", List.of(
+                    HIGHLIGHT_NAME, NAME_COLOR, NAME_SOUND, FIND_SENDER, SENDER_PATTERN
+            )),
             new SettingsPage("input", List.of(SHORTCODES, MENTIONS, CALCULATOR, COLOR_CODES)),
             new SettingsPage("history", List.of(HISTORY_SIZE, STACK_RANGE, CLEAR_ON_LEAVE))
     );
