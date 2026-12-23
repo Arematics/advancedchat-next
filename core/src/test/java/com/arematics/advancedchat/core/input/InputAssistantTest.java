@@ -142,6 +142,11 @@ class InputAssistantTest {
     private static class TwoPlayers implements Players {
 
         @Override
+        public String ownName() {
+            return "Steve";
+        }
+
+        @Override
         public Sender online(String name) {
             return null;
         }

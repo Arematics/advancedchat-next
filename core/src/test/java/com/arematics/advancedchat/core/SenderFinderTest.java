@@ -132,6 +132,11 @@ class SenderFinderTest {
     private static class KnownPlayers implements Players {
 
         @Override
+        public String ownName() {
+            return "Steve";
+        }
+
+        @Override
         public List<String> names() {
             return List.of("Alex", "Steve");
         }

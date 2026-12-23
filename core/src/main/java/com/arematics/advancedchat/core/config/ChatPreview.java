@@ -16,6 +16,7 @@ import com.arematics.advancedchat.core.ChatSettings;
 import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.ChatWindow;
 import com.arematics.advancedchat.core.MessageHistory;
+import com.arematics.advancedchat.core.NameHighlighter;
 import org.jetbrains.annotations.NotNull;
 
 /** Example messages in a real chat window, so the player sees every change at once. */
@@ -30,14 +31,22 @@ class ChatPreview implements CanvasPainter {
 
     /** Nobody has this id, so the head is the default skin Alex. */
     private static final Sender ALEX = new Sender(new UUID(0, 0), "Alex");
+    private static final Sender BEN = new Sender(new UUID(0, 1), "Ben");
 
     private final Settings settings;
     private final TextMeasurer measurer;
     private final Translator translator;
+    private final String playerName;
     private final Instant now = Instant.now();
     private ChatWindow window;
 
-    ChatPreview(@NotNull Settings settings, @NotNull TextMeasurer measurer, @NotNull Translator translator) {
+    ChatPreview(
+            @NotNull Settings settings,
+            @NotNull TextMeasurer measurer,
+            @NotNull Translator translator,
+            @NotNull String playerName
+    ) {
+        this.playerName = playerName;
         this.settings = settings;
         this.measurer = measurer;
         this.translator = translator;
@@ -49,8 +58,11 @@ class ChatPreview implements CanvasPainter {
         window = new ChatWindow(history, measurer, () -> now, ChatStyle.of(settings));
 
         ChatText restart = ChatText.of(translator.translate("advancedchat.preview.server"), color(0xFFFF55));
-        history.add(message(ChatText.of("Alex", color(0x55FFFF))
-                .append(ChatText.of(": " + translator.translate("advancedchat.preview.player")))).withSender(ALEX));
+        history.add(message(ALEX, translator.translate("advancedchat.preview.player")));
+        ChatMessage mention = message(BEN, translator.translate("advancedchat.preview.mention", playerName));
+        history.add(settings.get(ChatSettings.HIGHLIGHT_NAME)
+                ? NameHighlighter.highlight(mention, playerName, settings.get(ChatSettings.NAME_COLOR))
+                : mention);
         history.add(message(restart));
         history.add(message(restart));
     }
@@ -59,6 +71,11 @@ class ChatPreview implements CanvasPainter {
     public void paint(@NotNull Canvas canvas, int width, int height) {
         ChatArea area = new ChatArea(width - MARGINS, height, LINES, LINE_HEIGHT, TEXT_OFFSET, 1, 0.5f, true);
         canvas.layer(MARGIN_LEFT, 0, 1, false, layer -> window.draw(layer, area));
+    }
+
+    private ChatMessage message(Sender sender, String text) {
+        ChatText written = ChatText.of(sender.name(), color(0x55FFFF)).append(ChatText.of(": " + text));
+        return message(written).withSender(sender);
     }
 
     private ChatMessage message(ChatText text) {

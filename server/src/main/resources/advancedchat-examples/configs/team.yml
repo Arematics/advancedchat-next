@@ -34,6 +34,12 @@ windows:
     width: 38
     height: 30
 
+# Messages for the preview players see before they accept, with color codes like &c. Without them some are made up.
+examples:
+  - "&bAlex&r: Hello! Is the market open?"
+  - "[Team] &bAnna&r: Can somebody help me?"
+  - "[Report] &bBen&r: Somebody is spamming"
+
 # condition.match: contains, regex or any; condition.source: anyone, players or server
 # action.replacement: keep, hide, found_text, whole_message, rainbow, ...; action.notice: none, action_bar or toast
 filters:

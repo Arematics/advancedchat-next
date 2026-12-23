@@ -104,6 +104,20 @@ public sealed interface UiNode {
 
     }
 
+    /**
+     * One line of a list, as flat as its controls.
+     *
+     * @param content next to each other
+     * @param hint    shown to a player who points at it, or empty
+     */
+    record Entry(@NotNull List<UiNode> content, @NotNull ChatText hint) implements UiNode {
+
+        public Entry {
+            content = List.copyOf(content);
+        }
+
+    }
+
     /** Gives a node a fixed width, for example a side bar. */
     record Sized(int width, @NotNull UiNode content) implements UiNode {
 
