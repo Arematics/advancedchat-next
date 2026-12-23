@@ -34,8 +34,13 @@ public class Recorder implements Canvas {
     }
 
     @Override
-    public void label(String text, int x, int y, int argb) {
-        texts.add(text);
+    public void gradient(int x, int y, int width, int height, int top, int bottom) {
+        fills.add(top);
+    }
+
+    @Override
+    public void label(ChatText text, int x, int y, int argb) {
+        texts.add(text.plain());
     }
 
     @Override

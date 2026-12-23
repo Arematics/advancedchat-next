@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Downloads the Paper server and the Velocity proxy for runServersTest into .servers. Builds and checksums are pinned.
+# Downloads a Paper server for every Minecraft version and the Velocity proxy for runServersTest into .servers.
+# Builds and checksums are pinned, those of Paper in versions/<version>/version.properties.
 set -euo pipefail
 
-PAPER="2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-26.3-273.jar"
 VELOCITY="35a5596a5468a035d8a32c8de5ebb0dc6b8d8f0cc3ff5169d514aca762af8aa8/velocity-4.2.0-30.jar"
 
-folder="$(cd "$(dirname "$0")/.." && pwd)/.servers"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+folder="$root/.servers"
 mkdir -p "$folder"
 
 checksum() {
@@ -26,9 +27,12 @@ download() {
     mv "$jar.part" "$jar"
 }
 
-download Paper.jar "$PAPER"
 download Velocity.jar "$VELOCITY"
 
 # Paper gets the server of Mojang itself. Once is enough for all servers of the test.
 cd "$folder"
-"${JAVA_HOME:+$JAVA_HOME/bin/}java" -Dpaperclip.patchonly=true "-DbundlerRepoDir=$folder/repo" -jar Paper.jar
+for file in "$root"/versions/*/version.properties; do
+    paper="Paper-$(basename "$(dirname "$file")").jar"
+    download "$paper" "$(sed -n 's/^paper_server=//p' "$file")"
+    "${JAVA_HOME:+$JAVA_HOME/bin/}java" -Dpaperclip.patchonly=true "-DbundlerRepoDir=$folder/repo" -jar "$paper"
+done

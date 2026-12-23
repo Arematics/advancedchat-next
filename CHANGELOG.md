@@ -6,6 +6,8 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ### Added
 
+- **Minecraft 26.4.** Every release now has one file for each Minecraft version, look for `mc26.3` or `mc26.4` in its name.
+  There is still only one plugin for Velocity
 - When a server suggests a setup, your chat shows it right in the game: with its windows, tabs, filters and colors, and with
   example messages. A small panel beside it has the options and *Use it*
 - Highlight your name when another player writes it, with your own color and a sound if you like: *Players → Highlight my name*.
@@ -14,6 +16,7 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ### Changed
 
+- The screens do not need owo-lib any more. They look and work as before, and the file is smaller
 - Settings, tabs and filters fit more on the screen. Point at a name to see its explanation
 
 ### Fixed

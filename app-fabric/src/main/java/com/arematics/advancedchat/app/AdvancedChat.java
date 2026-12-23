@@ -72,7 +72,7 @@ import com.arematics.advancedchat.platform.MinecraftServers;
 import com.arematics.advancedchat.platform.MinecraftSymbols;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.platform.Textures;
-import com.arematics.advancedchat.ui.OwoUiScreens;
+import com.arematics.advancedchat.platform.ui.GameUiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.language.I18n;
@@ -139,7 +139,7 @@ public class AdvancedChat {
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.textures = Textures.create(minecraft);
         this.symbols = new MinecraftSymbols(minecraft);
-        this.screens = createScreens(minecraft, converter, textures, symbols, () -> theme);
+        this.screens = createScreens(minecraft, converter, textures, symbols, actions, () -> theme);
 
         this.history = new MessageHistory(
                 settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE)
@@ -199,12 +199,13 @@ public class AdvancedChat {
             @NotNull TextConverter converter,
             @NotNull Textures textures,
             @NotNull Symbols symbols,
+            @NotNull ClientActions actions,
             @NotNull Supplier<UiTheme> theme
     ) {
-        return new OwoUiScreens(
-                minecraft, converter::toComponent,
+        return new GameUiScreens(
+                minecraft, converter,
                 graphics -> new GuiCanvas(graphics, minecraft.font, converter, textures, GuiCanvas.Pointer.NONE),
-                symbols, theme
+                symbols, actions, theme
         );
     }
 

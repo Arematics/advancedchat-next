@@ -11,11 +11,19 @@ public interface Canvas {
 
     void fill(int x, int y, int width, int height, int argb);
 
+    /** Fills a rectangle whose color changes from the top to the bottom. */
+    void gradient(int x, int y, int width, int height, int top, int bottom);
+
     /** @param argb color of spans without an own color; its alpha applies to the whole text */
     void text(@NotNull ChatText text, int x, int y, int argb);
 
     /** Text of a control, without a shadow. It never reacts to the mouse by itself. */
-    void label(@NotNull String text, int x, int y, int argb);
+    default void label(@NotNull String text, int x, int y, int argb) {
+        label(ChatText.of(text), x, y, argb);
+    }
+
+    /** @param argb color of spans without an own color */
+    void label(@NotNull ChatText text, int x, int y, int argb);
 
     /** Draws the trust marker of a message and explains it to a player who points at it. */
     void indicator(@NotNull NativeHandle indicator, int x, int y, int width, int height, float opacity);

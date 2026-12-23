@@ -20,7 +20,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -32,7 +31,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.resources.Identifier;
 
 class AdapterTest implements FabricClientGameTest {
 
@@ -80,7 +78,7 @@ class AdapterTest implements FabricClientGameTest {
     }
 
     private void checkOldVersion(ClientGameTestContext context) {
-        OwoPointer pointer = new OwoPointer(context);
+        UiPointer pointer = new UiPointer(context);
         pointer.waitFor("continue");
         Checks.passed("asks to remove the old AdvancedChat");
         context.takeScreenshot("old-version");
@@ -222,7 +220,7 @@ class AdapterTest implements FabricClientGameTest {
     }
 
     private void registerCanvasCheck(TextConverter converter, Textures textures) {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("advancedchat-gametest", "canvas"), (graphics, delta) -> {
+        VersionedTests.drawAlways(graphics -> {
             GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, textures, GuiCanvas.Pointer.NONE);
             ChatText text = ChatText.of("Canvas ", TextStyle.EMPTY.withColor(0xFFAA00)).append(ChatText.of("clipped text äöü"));
             canvas.fill(10, 10, 80, 14, 0xC0000000);

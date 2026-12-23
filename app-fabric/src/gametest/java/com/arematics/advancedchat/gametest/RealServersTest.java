@@ -13,7 +13,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -31,7 +30,7 @@ class RealServersTest {
     private static final String VELOCITY_FILES = "plugins/advancedchat-next/";
 
     private final ClientGameTestContext context;
-    private final OwoPointer pointer;
+    private final OfferScreen offer;
     private final Path files = Path.of(System.getProperty("advancedchat.test.servers"));
     private final Path folder = FabricLoader.getInstance().getGameDir().resolve("servers");
     private final Path profiles = FabricLoader.getInstance().getConfigDir().resolve("advancedchat-next/profiles.json");
@@ -40,7 +39,7 @@ class RealServersTest {
 
     RealServersTest(ClientGameTestContext context) {
         this.context = context;
-        this.pointer = new OwoPointer(context);
+        this.offer = new OfferScreen(context);
         this.player = context.computeOnClient(mc -> mc.getUser().getName());
     }
 
@@ -142,14 +141,14 @@ class RealServersTest {
     }
 
     private void accept(String screenshot) {
-        await("a setup is offered", mc -> mc.gui.screen() instanceof BaseOwoScreen<?> && pointer.find("accept") != null);
+        await("a setup is offered", mc -> offer.isShown(mc.gui.screen()));
         context.takeScreenshot(screenshot);
-        pointer.click("accept");
+        offer.accept();
         await("the setup is accepted", mc -> mc.gui.screen() == null);
     }
 
     private void checkNotAsked(String name) {
-        await("the world is visible", mc -> mc.gui.screen() == null || mc.gui.screen() instanceof BaseOwoScreen<?>);
+        await("the world is visible", mc -> mc.gui.screen() == null || offer.isOurs(mc.gui.screen()));
         context.waitTick();
         Checks.check(name, context.computeOnClient(mc -> mc.gui.screen() == null));
     }

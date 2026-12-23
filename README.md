@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>A new chat for Minecraft 26.3 on Fabric.</b> Several chat windows at once, tabs, filters that fill them,<br>
+  <b>A new chat for Minecraft 26.3 and 26.4 on Fabric.</b> Several chat windows at once, tabs, filters that fill them,<br>
   and plugins for Paper and Velocity that let servers suggest a matching setup in their own look.
 </p>
 
@@ -22,8 +22,6 @@
 > direction. Please keep that in mind when you use it, review it or contribute.
 >
 > **Status:** beta, not final yet. Files and the API can still change.
->
-> The mod currently bundles [owo-lib](https://github.com/wisp-forest/owo-lib) (MIT), you do not have to install it.
 
 ## What it can do
 
@@ -86,30 +84,27 @@ duplicate them and choose the servers each one is used on.
 
 ## Try it out
 
-Download the newest version from the [releases](https://github.com/Arematics/advancedchat-next/releases):
+Download the newest version from the [releases](https://github.com/Arematics/advancedchat-next/releases). `mc26.4` in the name
+is the Minecraft version it is made for:
 
 | File | Goes into |
 |---|---|
-| `advancedchat-next-<version>.jar` | `mods` of the game, with Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api) |
-| `advancedchat-next-velocity-<version>.jar` | `plugins` of the proxy, for a network |
-| `advancedchat-next-paper-<version>.jar` | `plugins` of the server, only without a proxy |
+| `advancedchat-next-fabric-mc26.4-<version>.jar` | `mods` of the game, with Fabric Loader and [Fabric API](https://modrinth.com/mod/fabric-api) |
+| `advancedchat-next-velocity-<version>.jar` | `plugins` of the proxy, for a network with any of these Minecraft versions |
+| `advancedchat-next-paper-mc26.4-<version>.jar` | `plugins` of the server, only without a proxy |
 
 Players only need the mod. How to set up the plugins is described in [docs/server.md](docs/server.md).
 
 ### Build it yourself
 
-You need [JDK 25](https://adoptium.net) and `git`, on Windows also WSL or Git Bash. Build owo-lib once, this takes a few
-minutes. Then start the game with the mod:
+You need [JDK 25](https://adoptium.net). This starts the game with the mod:
 
 ```bash
-scripts/install-owo.sh
+./gradlew :app-fabric-26.4:runClient
 ```
 
-```bash
-./gradlew :app-fabric:runClient
-```
-
-`./gradlew build` creates the files of a release in `app-fabric/build/libs`, `paper/build/libs` and `velocity/build/libs`.
+`./gradlew build` creates the files of a release: in `versions/<version>/app-fabric/build/libs`,
+`versions/<version>/paper/build/libs` and `velocity/build/libs`.
 
 ## Supported Minecraft versions
 
@@ -121,23 +116,26 @@ one is ready. Minecraft has four larger versions a year, so there are two or thr
 
 | Minecraft | Released | Supported until | Java |
 |---|---|---|---|
+| 26.4 | December 2026 | June 2027 | 25 |
 | 26.3 | September 2026 | March 2027 | 25 |
 
-- Supported means: every release contains a file for each of these versions, with the same features and fixes.
-- Small updates such as 26.3.1 belong to their version. Only the latest one is tested.
-- A new Minecraft version follows as soon as Fabric API and owo-lib exist for it.
+- Supported means: every release contains a mod and a Paper plugin for each of these versions, with the same features and
+  fixes. There is one Velocity plugin for all of them.
+- Small updates such as 26.4.1 belong to their version. Only the latest one is tested.
+- A new Minecraft version follows as soon as Fabric API exists for it.
 - Afterwards the version gets no updates any more. Its last file stays available.
 
 ## Modules
 
-Minecraft and its libraries change with every version. Only the adapters know them, everything else is plain Java.
+Minecraft changes with every version. Only the adapters know it, everything else is plain Java.
 
 | Module | Content | Knows |
 |---|---|---|
 | [`api`](api) | Text, messages, description of screens, ports, API for extensions | nothing |
 | [`core`](core) | History, windows, tabs, filters, settings, server setups | `api` |
-| [`platform-mc-26.3`](platform-mc-26.3) | Adapter for Minecraft 26.3 | Minecraft |
-| [`ui-owo`](ui-owo) | Adapter that turns described screens into real ones | Minecraft, owo-lib |
+| [`ui`](ui) | Our own toolkit for screens: layout, scrolling, focus and all controls | `api` |
+| [`platform-mc`](platform-mc) | Adapter for Minecraft | Minecraft |
+| [`versions`](versions) | What differs between the Minecraft versions, a small folder for each | Minecraft |
 | [`app-fabric`](app-fabric) | Connects everything to the mod, tests in the real game | everything |
 | [`server`](server) | What the plugins share: files, who gets what, commands | `core` |
 | [`paper`](paper) | Plugin for a server without a proxy | Paper |

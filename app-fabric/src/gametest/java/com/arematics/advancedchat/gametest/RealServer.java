@@ -52,7 +52,7 @@ class RealServer implements AutoCloseable {
         server.write("bukkit.yml", "settings:\n  allow-end: false\n");
         server.start(
                 "-Dcom.mojang.eula.agree=true", "-DbundlerRepoDir=" + files.resolve("repo"),
-                "-jar", files.resolve("Paper.jar").toString(), "--nogui"
+                "-jar", files.resolve(System.getProperty("advancedchat.test.paper")).toString(), "--nogui"
         );
         return server;
     }

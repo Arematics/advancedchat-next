@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "advancedchat-platform",
+  "version": "${version}",
+  "name": "AdvancedChat Next: Minecraft adapter",
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["advancedchat-platform.mixins.json"],
+  "depends": {
+    "minecraft": "~${minecraft}"
+  }
+}

@@ -1,0 +1,44 @@
+package com.arematics.advancedchat.platform.mixin;
+
+import com.arematics.advancedchat.platform.ChatHook;
+import com.arematics.advancedchat.platform.ChatOverlay;
+import com.arematics.advancedchat.platform.InputCounter;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(ChatScreen.class)
+public class ChatScreenDrawMixin {
+
+    @Shadow
+    protected EditBox input;
+
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void advancedchat$drawCounter(GuiGraphicsExtractor graphics, CallbackInfo info) {
+        InputCounter.draw(graphics, Minecraft.getInstance().font, input.getValue().length());
+    }
+
+    @Inject(
+            method = "mouseClicked",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/input/MouseButtonEvent;isLeftMouse()Z"),
+            cancellable = true
+    )
+    private void advancedchat$onClick(
+            MouseButtonEvent event,
+            boolean doubled,
+            CallbackInfoReturnable<Boolean> info
+    ) {
+        ChatOverlay overlay = ((ChatHook) Minecraft.getInstance().gui.hud.getChat()).advancedchat$overlay();
+        if (overlay == null) return;
+        if (overlay.press((int) event.x(), (int) event.y(), event.button(), input)) info.setReturnValue(true);
+    }
+
+}

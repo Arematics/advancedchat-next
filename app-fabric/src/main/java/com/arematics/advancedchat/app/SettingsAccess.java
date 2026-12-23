@@ -51,7 +51,9 @@ class SettingsAccess {
                 Component.translatable("advancedchat.open_settings"), ignored -> openSettings.run(), true
         ).width(ICON_WIDTH).sprite(LOGO, ICON_SIZE, ICON_SIZE).withTootip().build();
 
-        List<AbstractWidget> row = widgets.stream().filter(SpriteIconButton.class::isInstance).toList();
+        List<AbstractWidget> row = widgets.stream()
+                .filter(other -> other instanceof SpriteIconButton && other.getWidth() == ICON_WIDTH)
+                .toList();
         if (row.isEmpty()) {
             icon.setPosition(width - ICON_WIDTH - MARGIN, MARGIN);
         } else {

@@ -19,10 +19,6 @@ Start with [README](README.md#try-it-out) to run it and [docs/architecture.md](d
 module has a README with its rules.
 
 ```bash
-scripts/install-owo.sh
-```
-
-```bash
 ./gradlew build
 ```
 

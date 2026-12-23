@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "com.arematics.advancedchat.platform.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChatComponentMixin",
+    "ChatDrawMixin",
+    "ChatListenerMixin",
+    "ChatScreenDrawMixin",
+    "ChatScreenMixin",
+    "ChatStateMixin",
+    "ChatSuggestionsMixin",
+    "CommandSuggestionsMixin",
+    "GameRendererMixin",
+    "GuiGraphicsInvoker",
+    "NarratorInvoker",
+    "ScreenInvoker",
+    "SuggestionsListMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

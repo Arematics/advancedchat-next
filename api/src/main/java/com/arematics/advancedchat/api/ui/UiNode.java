@@ -10,10 +10,12 @@ import org.jetbrains.annotations.NotNull;
  */
 public sealed interface UiNode {
 
+    /** Text that wraps if there is not enough room. */
     record Label(@NotNull ChatText text) implements UiNode {
 
     }
 
+    /** Reports a press through {@link UiHandler#onClick}. */
     record Button(@NotNull String id, @NotNull ChatText text, @NotNull Look look) implements UiNode {
 
         public Button(@NotNull String id, @NotNull ChatText text) {
@@ -23,6 +25,8 @@ public sealed interface UiNode {
     }
 
     /**
+     * One line of text to type.
+     *
      * @param hint    shown while the input is empty
      * @param symbols whether names like {@code :item/gui/friend:} are shown as symbols, the value keeps the names
      */
@@ -40,10 +44,12 @@ public sealed interface UiNode {
 
     }
 
+    /** A switch, reports "true" or "false". */
     record Toggle(@NotNull String id, @NotNull ChatText text, boolean value) implements UiNode {
 
     }
 
+    /** One out of several options, reports the chosen one. */
     record Choice(@NotNull String id, @NotNull List<String> options, @NotNull String selected) implements UiNode {
 
         public Choice {
@@ -86,10 +92,12 @@ public sealed interface UiNode {
 
     }
 
+    /** Whole numbers from {@code min} to {@code max}. */
     record Slider(@NotNull String id, int min, int max, int step, int value) implements UiNode {
 
     }
 
+    /** Reports a color as "#RRGGBB". */
     record ColorPicker(@NotNull String id, int rgb) implements UiNode {
 
     }
@@ -128,6 +136,7 @@ public sealed interface UiNode {
 
     }
 
+    /** Several nodes next to or below each other. Everything that can grow shares the free room. */
     record Group(@NotNull Direction direction, boolean scrollable, @NotNull List<UiNode> children) implements UiNode {
 
         public Group {
@@ -136,13 +145,19 @@ public sealed interface UiNode {
 
     }
 
+    /** What a button means. The adapter decides how that looks. */
     enum Look {
 
         NORMAL,
+        /** For what most players want to do on this screen. */
         MAIN,
+        /** For what cannot be taken back. */
         DANGER,
+        /** Hardly visible, for what is rarely needed. */
         QUIET,
+        /** Entry of a side bar. Takes the full width. */
         PAGE,
+        /** The entry of the side bar that is shown right now. */
         OPEN_PAGE
 
     }

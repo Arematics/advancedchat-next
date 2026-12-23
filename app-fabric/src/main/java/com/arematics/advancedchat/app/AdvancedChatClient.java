@@ -3,6 +3,7 @@ package com.arematics.advancedchat.app;
 import java.nio.file.Path;
 import java.util.List;
 import com.arematics.advancedchat.api.ui.UiTheme;
+import com.arematics.advancedchat.platform.MinecraftActions;
 import com.arematics.advancedchat.platform.MinecraftSymbols;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.platform.Textures;
@@ -62,7 +63,7 @@ public class AdvancedChatClient implements ClientModInitializer {
         warned = true;
         oldVersions.open(AdvancedChat.createScreens(
                 minecraft, new TextConverter(), Textures.create(minecraft), new MinecraftSymbols(minecraft),
-                () -> UiTheme.DEFAULT
+                new MinecraftActions(minecraft), () -> UiTheme.DEFAULT
         ));
     }
 

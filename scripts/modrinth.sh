@@ -1,12 +1,13 @@
 #!/bin/sh
-# Uploads the jars of a release to Modrinth, one version for each loader. Needs MODRINTH_TOKEN with the scope
-# VERSION_CREATE and MODRINTH_PROJECT. Only prints what it would send if DRY_RUN is set.
+# Uploads the jars of a release to Modrinth: the mod and the Paper plugin once for each Minecraft version, the Velocity
+# plugin once for all of them. Needs MODRINTH_TOKEN with the scope VERSION_CREATE and MODRINTH_PROJECT.
+# Only prints what it would send if DRY_RUN is set.
 set -eu
 
 version=$1
 folder=$2
 notes=$3
-minecraft=$(sed -n 's/^minecraft_version=//p' "$(dirname "$0")/../gradle.properties")
+versions=$(dirname "$0")/../versions
 case "$version" in
     *-*) type=beta ;;
     *) type=release ;;
@@ -15,14 +16,16 @@ esac
 upload() {
     loader=$1
     name=$2
-    jar=$3
-    dependencies=$4
+    number=$3
+    minecraft=$4
+    jar=$5
+    dependencies=$6
     data=$(jq -n \
-        --arg project "$MODRINTH_PROJECT" --arg name "$name $version" --arg number "$version+$loader" \
-        --arg type "$type" --arg loader "$loader" --arg minecraft "$minecraft" --rawfile notes "$notes" \
+        --arg project "$MODRINTH_PROJECT" --arg name "$name" --arg number "$number" --arg type "$type" \
+        --arg loader "$loader" --arg minecraft "$minecraft" --rawfile notes "$notes" \
         --argjson dependencies "$dependencies" \
         '{project_id: $project, name: $name, version_number: $number, version_type: $type, loaders: [$loader],
-          game_versions: [$minecraft], changelog: $notes, dependencies: $dependencies, featured: false,
+          game_versions: ($minecraft | split(" ")), changelog: $notes, dependencies: $dependencies, featured: false,
           status: "listed", file_parts: ["jar"], primary_file: "jar"}')
     test -f "$jar"
     if [ -n "${DRY_RUN:-}" ]; then
@@ -33,10 +36,19 @@ upload() {
         --header "Authorization: $MODRINTH_TOKEN" --user-agent "Arematics/advancedchat-next" \
         --form-string "data=$data" --form "jar=@$jar;type=application/java-archive" \
         https://api.modrinth.com/v2/version
-    echo "Uploaded $name $version"
+    echo "Uploaded $name"
 }
 
 fabric_api='[{"project_id": "P7dR8mSH", "dependency_type": "required"}]'
-upload fabric "AdvancedChat Next" "$folder/advancedchat-next-$version.jar" "$fabric_api"
-upload paper "AdvancedChat Next for Paper" "$folder/advancedchat-next-paper-$version.jar" '[]'
-upload velocity "AdvancedChat Next for Velocity" "$folder/advancedchat-next-velocity-$version.jar" '[]'
+every_game=
+for file in "$versions"/*/version.properties; do
+    mc=$(basename "$(dirname "$file")")
+    game=$(sed -n 's/^minecraft_version=//p' "$file")
+    every_game="${every_game:+$every_game }$game"
+    upload fabric "AdvancedChat Next $version for $mc" "$version+fabric-mc$mc" "$game" \
+        "$folder/advancedchat-next-fabric-mc$mc-$version.jar" "$fabric_api"
+    upload paper "AdvancedChat Next $version for Paper $mc" "$version+paper-mc$mc" "$game" \
+        "$folder/advancedchat-next-paper-mc$mc-$version.jar" '[]'
+done
+upload velocity "AdvancedChat Next $version for Velocity" "$version+velocity" "$every_game" \
+    "$folder/advancedchat-next-velocity-$version.jar" '[]'

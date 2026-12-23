@@ -1,6 +1,6 @@
 # api
 
-The language all other modules speak. Plain Java, without Minecraft, Fabric or owo-lib.
+The language all other modules speak. Plain Java, without Minecraft or Fabric.
 
 | Package | Content |
 |---|---|
@@ -12,7 +12,7 @@ The language all other modules speak. Plain Java, without Minecraft, Fabric or o
 
 ## Rules
 
-- No type of Minecraft or owo-lib may appear here. They are not on the classpath, so it would not compile.
+- No type of Minecraft may appear here. It is not on the classpath, so it would not compile.
 - Data only the game understands travels as `NativeHandle`.
 - A port covers what the mod needs today. Add a method once something uses it.
 

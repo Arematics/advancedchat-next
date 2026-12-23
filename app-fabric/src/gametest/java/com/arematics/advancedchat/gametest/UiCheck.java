@@ -9,22 +9,22 @@ import com.arematics.advancedchat.api.ui.UiHandler;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import com.arematics.advancedchat.app.AdvancedChat;
+import com.arematics.advancedchat.platform.ui.NodeScreen;
+import com.arematics.advancedchat.ui.Element;
 import com.mojang.blaze3d.platform.InputConstants;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.core.UIComponent;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
 class UiCheck implements UiHandler {
 
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
-    private final OwoPointer pointer;
+    private final UiPointer pointer;
     private final List<String> events = new ArrayList<>();
 
     UiCheck(ClientGameTestContext context, AdvancedChat chat) {
         this.context = context;
         this.chat = chat;
-        this.pointer = new OwoPointer(context);
+        this.pointer = new UiPointer(context);
     }
 
     void run(String place) {
@@ -46,7 +46,7 @@ class UiCheck implements UiHandler {
         expect(place + " choice", "color=blue");
 
         Checks.check(place + " list stays inside the panel", context.computeOnClient(mc -> {
-            UIComponent list = pointer.find("entry-0").parent().parent();
+            Element list = pointer.find("entry-0").parent().parent();
             return list.height() > 20 && list.y() + list.height() <= mc.getWindow().getGuiScaledHeight() * 0.95;
         }));
         int before = context.computeOnClient(mc -> pointer.find("entry-0").y());
@@ -64,7 +64,7 @@ class UiCheck implements UiHandler {
         context.getInput().resizeWindow(854, 480);
 
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-        context.waitFor(mc -> !(mc.gui.screen() instanceof BaseOwoScreen<?>));
+        context.waitFor(mc -> !(mc.gui.screen() instanceof NodeScreen));
         Checks.passed(place + " escape closes");
     }
 
