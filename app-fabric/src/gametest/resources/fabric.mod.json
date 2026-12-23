@@ -7,6 +7,6 @@
   "environment": "client",
   "mixins": ["advancedchat-gametest.mixins.json"],
   "entrypoints": {
-    "fabric-client-gametest": ["com.arematics.advancedchat.gametest.AdapterTest"]
+    "fabric-client-gametest": ["com.arematics.advancedchat.gametest.GameTests"]
   }
 }

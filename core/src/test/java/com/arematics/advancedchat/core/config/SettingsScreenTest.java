@@ -37,7 +37,7 @@ class SettingsScreenTest {
         SettingsScreen.open(
                 screens, page, ChatSettings.PAGES,
                 List.of(new SettingsLink("extra", "input", () -> opened = true)), settings,
-                (key, arguments) -> key, new OneWide(), () -> closed = true
+                (key, arguments) -> key, new OneWide(), "Steve", () -> closed = true
         );
     }
 

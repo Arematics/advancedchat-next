@@ -54,6 +54,11 @@ final class Examples {
     private Examples() {
     }
 
+    /** For the task writeExamples, with the folder to write to. */
+    public static void main(String[] args) throws IOException {
+        write(Path.of(args[0]));
+    }
+
     static void write(@NotNull Path folder) throws IOException {
         Files.createDirectories(folder);
         JsonObject setup = setup();
@@ -104,6 +109,7 @@ final class Examples {
         setup.add("filters", setupFilters());
         setup.add("tabs", setupTabs());
         setup.add("windows", setupWindows());
+        setup.add("examples", GSON.toJsonTree(List.of("&c[Team] &fAlex: Hello", "The server restarts")));
         return setup;
     }
 

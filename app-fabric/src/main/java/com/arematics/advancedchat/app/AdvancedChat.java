@@ -22,6 +22,7 @@ import com.arematics.advancedchat.core.ChatStyle;
 import com.arematics.advancedchat.core.MessageHistory;
 import com.arematics.advancedchat.core.MessageIntake;
 import com.arematics.advancedchat.core.MessagePipeline;
+import com.arematics.advancedchat.core.NameHighlighter;
 import com.arematics.advancedchat.core.SenderFinder;
 import com.arematics.advancedchat.core.config.Layer;
 import com.arematics.advancedchat.core.config.Settings;
@@ -39,6 +40,7 @@ import com.arematics.advancedchat.core.input.ShortcodeScreen;
 import com.arematics.advancedchat.core.input.Shortcodes;
 import com.arematics.advancedchat.core.layout.ChatLayout;
 import com.arematics.advancedchat.core.layout.ChatTab;
+import com.arematics.advancedchat.core.layout.FreezableChat;
 import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.LayoutActions;
 import com.arematics.advancedchat.core.layout.LayoutFilterTabs;
@@ -53,6 +55,7 @@ import com.arematics.advancedchat.core.profile.ProfilePage;
 import com.arematics.advancedchat.core.profile.Profiles;
 import com.arematics.advancedchat.core.profile.ServerSource;
 import com.arematics.advancedchat.core.profile.ServersScreen;
+import com.arematics.advancedchat.core.profile.SetupPreview;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import com.arematics.advancedchat.core.server.ServerLink;
 import com.arematics.advancedchat.platform.ChatHook;
@@ -84,6 +87,8 @@ public class AdvancedChat {
     /** Filters can ask for the sender, so it has to be known before. */
     private static final int SENDER_ORDER = 0;
     private static final int FILTER_ORDER = 100;
+    /** Filters may change the text in which the name is colored. */
+    private static final int NAME_ORDER = 200;
 
     private final TextConverter converter = new TextConverter();
     private final Settings settings = new Settings();
@@ -91,10 +96,14 @@ public class AdvancedChat {
     private final Logger logger;
     private final MessageHistory history;
     private final ChatLayout layout;
+    private final FreezableChat shownChat;
     private final ShortcodeFile shortcodeFile;
     private final Shortcodes shortcodes;
     private final InputAssistant input;
     private final SenderFinder senderFinder;
+    private final NameHighlighter nameHighlighter;
+    private final Players players;
+    private final Symbols symbols;
     private final Filters filters;
     private final FilterScreens filterScreens;
     private final MessageActions messageActions;
@@ -132,7 +141,7 @@ public class AdvancedChat {
         this.actions = new MinecraftActions(minecraft);
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.textures = Textures.create(minecraft);
-        Symbols symbols = new MinecraftSymbols(minecraft);
+        this.symbols = new MinecraftSymbols(minecraft);
         this.screens = createScreens(minecraft, converter, textures, symbols, () -> theme);
 
         this.history = new MessageHistory(
@@ -143,7 +152,7 @@ public class AdvancedChat {
         this.layout = new ChatLayout(
                 history, measurer, InstantSource.system(), ChatStyle.of(settings), profile.layout(), new Actions()
         );
-        Players players = new MinecraftPlayers(minecraft);
+        this.players = new MinecraftPlayers(minecraft);
         this.senderFinder = new SenderFinder(players);
         this.filterScreens = new FilterScreens(
                 screens, filters, history, I18n::get, measurer, actions, notifier,
@@ -151,8 +160,11 @@ public class AdvancedChat {
         );
         this.messageActions = new MessageActions(actions, history, I18n::get, filterScreens::openNew);
         pipeline.register("filters", FILTER_ORDER, filters);
+        this.nameHighlighter = new NameHighlighter(players, notifier, InstantSource.system());
+        pipeline.register("own_name", NAME_ORDER, nameHighlighter);
 
-        this.overlay = new ChatOverlay(minecraft, layout, converter, textures, logger);
+        this.shownChat = new FreezableChat(layout);
+        this.overlay = new ChatOverlay(minecraft, shownChat, converter, textures, logger);
         history.addListener(layout);
 
         pipeline.register("sender", SENDER_ORDER, senderFinder);
@@ -206,14 +218,20 @@ public class AdvancedChat {
         );
         settingsRefresh = SettingsScreen.open(
                 screens, new ProfilePage(profiles, servers, I18n::get, this::openServerConfig, this::openServers),
-                ChatSettings.PAGES, links, settings, I18n::get, measurer, this::applySettings
+                ChatSettings.PAGES, links, settings, I18n::get, measurer, players.ownName(),
+                this::applySettings
         );
     }
 
     public void openServerConfig() {
         // The settings may be open and have changes the screen asks about
         applySettings();
-        ConfigScreen.open(screens, profiles, I18n::get, settings.get(ChatSettings.SERVER_THEME));
+        // Whoever looks at it already does not have to be asked again
+        profiles.takeQuestion();
+        SetupPreview preview = new SetupPreview(measurer, symbols, I18n::get);
+        ConfigScreen.open(
+                screens, profiles, shownChat, preview, I18n::get, settings.get(ChatSettings.SERVER_THEME)
+        );
     }
 
     private void openServers() {
@@ -319,6 +337,10 @@ public class AdvancedChat {
         history.configure(settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE));
         layout.setStyle(ChatStyle.of(settings));
         configureSenderFinder();
+        nameHighlighter.configure(
+                settings.get(ChatSettings.HIGHLIGHT_NAME), settings.get(ChatSettings.NAME_COLOR),
+                settings.get(ChatSettings.NAME_SOUND)
+        );
     }
 
     private void configureSenderFinder() {

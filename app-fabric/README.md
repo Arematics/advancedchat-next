@@ -18,6 +18,26 @@ They use the real mouse and keyboard input of the game, without a visible window
 | `… -Pmods=<folder>` | The release jar together with other mods |
 | `… -Pmods=old` | The release jar together with the old AdvancedChat |
 
+### With real servers
+
+Starts a Paper server, then two of them behind a Velocity proxy, with the plugins of this version. The mod joins, accepts
+setups, gets updates and changes the server. This does not run on GitHub, so run it
+before every release.
+
+```bash
+scripts/servers.sh
+```
+
+```bash
+./gradlew :app-fabric:runServersTest -Peula=true
+```
+
+`-Peula=true` means that you agree to the [EULA of Minecraft](https://aka.ms/MinecraftEULA). With
+`-Pclient=<folder>/advancedchat-next-<version>.jar` a released mod plays instead of the one built here. Always do this
+with the newest release as well. That is why `RealServersTest` only uses the screens and files of the mod and none of its classes.
+
+### Rules
+
 Screenshots of every step are in `build/run/<test>-<backend>/screenshots`.
 
 - Wait for what should happen (`context.waitFor`), not for a fixed time.

@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param id       for example "team"; the decision of the player is kept for each id
  * @param revision changes whenever the content does
+ * @param examples messages for the preview, or empty to make some up
  * @param windows  for some of the tabs, all others belong to the first window of the player
  */
 public record ServerConfig(
@@ -26,7 +27,8 @@ public record ServerConfig(
         @NotNull Map<String, String> settings,
         @NotNull List<ChatTab> tabs,
         @NotNull List<ServerWindow> windows,
-        @NotNull List<ChatFilter> filters
+        @NotNull List<ChatFilter> filters,
+        @NotNull List<String> examples
 ) {
 
     /** Start of all ids of a server, so they never meet those of the player. */
@@ -40,6 +42,7 @@ public record ServerConfig(
         // Missing in files of earlier versions
         windows = windows == null ? List.of() : List.copyOf(windows);
         filters = List.copyOf(filters);
+        examples = examples == null ? List.of() : List.copyOf(examples);
     }
 
     /** @return where the server wants the first window of the player, or null */

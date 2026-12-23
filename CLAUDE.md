@@ -11,6 +11,7 @@ every module has a README with its own rules. Read both for the parts you change
 | `./gradlew build` | Everything without the game, takes seconds. Needs JDK 25 in `JAVA_HOME`. |
 | `./gradlew :app-fabric:runClientGameTest -Ponly=layout` | One part in the real game, hidden and silent |
 | `./gradlew :app-fabric:runClientGameTest` | All of it, about three minutes; also with `-Pbackend=vulkan` |
+| `./gradlew :app-fabric:runServersTest -Peula=true` | The plugins on real servers, after `scripts/servers.sh`. Ask before agreeing to the EULA. |
 
 Look at the screenshots in `app-fabric/build/run/clientGameTest-*/screenshots` after changing something visible.
 

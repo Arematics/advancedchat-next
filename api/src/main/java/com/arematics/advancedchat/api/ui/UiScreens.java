@@ -19,4 +19,13 @@ public interface UiScreens {
             @Nullable UiTheme theme
     );
 
+    /** Opens a small panel that leaves the game around it visible. It is as high as its content. */
+    @NotNull UiView openPanel(
+            @NotNull ChatText title,
+            @NotNull UiNode root,
+            @NotNull UiHandler handler,
+            @Nullable UiTheme theme,
+            @NotNull PanelPlace place
+    );
+
 }

@@ -35,7 +35,7 @@ import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.resources.Identifier;
 
 /** What every platform adapter has to do, checked in the real client. */
-public class AdapterTest implements FabricClientGameTest {
+class AdapterTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {

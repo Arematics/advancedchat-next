@@ -578,7 +578,16 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         new ArrayList<>(views.values()).forEach(task);
     }
 
+    /** @return where the windows would be in this frame */
+    @NotNull List<Bounds> windowsIn(@NotNull ChatFrame frame) {
+        return layout.windows().stream().map(window -> viewOf(window, frame).bounds()).toList();
+    }
+
     private WindowView viewOf(WindowState window) {
+        return viewOf(window, frame);
+    }
+
+    private WindowView viewOf(WindowState window, ChatFrame frame) {
         return WindowView.of(window, Objects.requireNonNull(layout.tab(window.active())).scale(), frame);
     }
 

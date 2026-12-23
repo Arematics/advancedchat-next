@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.ByteBuffer;
 import java.time.Instant;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -589,6 +590,13 @@ class ChatLayoutTest {
 
     private ChatFrame frame(int pointerX, int pointerY) {
         return new ChatFrame(400, 200, pointerX, pointerY, 1, new ChatArea(100, 150, 10, 9, 8, 1, 1, true));
+    }
+
+    static ChatLayout chat(Layout layout) {
+        MessageHistory history = new MessageHistory(10, 0);
+        return new ChatLayout(
+                history, new FixedWidth(), InstantSource.system(), ChatStyle.DEFAULT, layout, new Actions()
+        );
     }
 
     private static class Actions implements LayoutActions {
