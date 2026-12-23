@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(SoundEngine.class)
 public class SilenceMixin {
 
-    // Minecraft plays nothing without its sound library, and no sound device is opened
     @Inject(method = "loadLibrary", at = @At("HEAD"), cancellable = true)
     private void advancedchat$stayQuiet(CallbackInfo info) {
         info.cancel();

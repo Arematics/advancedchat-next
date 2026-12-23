@@ -13,7 +13,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-/** Receives plain text, so plugins need nothing but the channel. */
 public final class ServerChannel {
 
     private ServerChannel() {
@@ -23,7 +22,6 @@ public final class ServerChannel {
         PayloadTypeRegistry.clientboundPlay().registerLarge(Message.TYPE, Message.CODEC, ServerLink.MAX_LENGTH);
     }
 
-    /** @param receiver called on the main thread */
     static void listen(@NotNull Consumer<String> receiver) {
         ClientPlayNetworking.registerGlobalReceiver(
                 Message.TYPE, (message, context) -> receiver.accept(message.json())

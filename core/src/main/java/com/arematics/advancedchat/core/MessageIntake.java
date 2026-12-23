@@ -7,7 +7,6 @@ import com.arematics.advancedchat.api.platform.ChatFeed;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import org.jetbrains.annotations.NotNull;
 
-/** Leads everything the platform reports through the pipeline into the history. */
 public class MessageIntake implements ChatFeed {
 
     private final MessagePipeline pipeline;

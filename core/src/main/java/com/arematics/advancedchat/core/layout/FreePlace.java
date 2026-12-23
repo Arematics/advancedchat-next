@@ -5,20 +5,13 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 
-/** Looks for room for a window that is opened without the mouse. */
 final class FreePlace {
 
-    /** Enough to still reach the bar of the window behind. */
     private static final int STEP = TabBar.HEIGHT + 2;
 
     private FreePlace() {
     }
 
-    /**
-     * @param others windows that should not be covered
-     * @param bottom lowest edge a window may have
-     * @return next to the others, or stepwise in the upper right corner if there is no room
-     */
     static @NotNull Bounds find(@NotNull List<Bounds> others, int width, int height, int screenWidth, int bottom) {
         int[] columns = others.stream()
                 .flatMapToInt(other -> IntStream.of(other.right(), other.x() - width))

@@ -13,13 +13,8 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Loads pictures when they are drawn, in exactly the size they have on the screen. Only the last few stay, since every
- * server may bring its own ones.
- */
 public class Pictures {
 
-    /** More than a list of servers shows at once, otherwise its icons would be loaded again for every frame. */
     private static final int MAX_KEPT = 24;
 
     private final Minecraft minecraft;
@@ -32,7 +27,6 @@ public class Pictures {
 
     void draw(@NotNull GuiGraphicsExtractor graphics, @NotNull Picture picture, int x, int y, int width, int height) {
         int scale = minecraft.getWindow().getGuiScale();
-        // Small pictures keep their hard pixels, like everything in the game
         Key key = new Key(
                 picture, Math.min(width * scale, picture.width()), Math.min(height * scale, picture.height())
         );
@@ -69,12 +63,10 @@ public class Pictures {
             minecraft.getTextureManager().register(id, new DynamicTexture(id::toString, image));
             return true;
         } catch (IOException | RuntimeException exception) {
-            // The beginning was fine, but the rest of the file is damaged
             return false;
         }
     }
 
-    /** @param width in pixels of the screen, not of the GUI */
     private record Key(Picture picture, int width, int height) {
 
     }

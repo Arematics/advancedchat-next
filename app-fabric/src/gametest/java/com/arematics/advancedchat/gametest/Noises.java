@@ -3,7 +3,6 @@ package com.arematics.advancedchat.gametest;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Everything the player would have heard. The tests themselves are silent. */
 public final class Noises {
 
     private static final List<String> HEARD = new CopyOnWriteArrayList<>();

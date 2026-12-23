@@ -182,14 +182,12 @@ class FiltersTest {
         assertSame(newbie, filters(filter).process(newbie));
         assertEquals("\uFFFC <Alex> » hi", shown(friend, regex("(?<=friend: )(\\w+)", "<$1>")));
 
-        // A find that only covers a part of the name takes the whole symbol
         assertEquals("F Alex » hi", shown(friend, replace("gui/friend", "F")));
         ChatText kept = filters(regex("^(:.*:) (\\w+) »", "$2 $1")).process(friend).display();
         assertEquals("Alex \uFFFC hi", kept.plain());
         assertEquals(new Symbol("item/gui/friend"), styleOf(kept, "\uFFFC").handle());
     }
 
-    /** Filters of a server or a stranger must not fill the memory. */
     @Test
     void textsCannotGrowWithoutLimit() {
         ChatFilter grow = replace("a", "a".repeat(1000));

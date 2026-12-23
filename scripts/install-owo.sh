@@ -15,6 +15,5 @@ git clone --quiet --branch "$BRANCH" "$REPOSITORY" "$work/owo-lib"
 git -C "$work/owo-lib" checkout --quiet --detach "$COMMIT"
 
 cd "$work/owo-lib"
-# Their build requires these variables, the remote repository itself is never used
 MAVEN_URL="file://$work/unused" MAVEN_USER="" MAVEN_PASSWORD="" \
     ./gradlew :publishToMavenLocal -Dmaven.repo.local="$root/.local-maven" --console=plain

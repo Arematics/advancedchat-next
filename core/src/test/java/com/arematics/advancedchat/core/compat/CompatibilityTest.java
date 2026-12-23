@@ -28,10 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Servers and files can be older than the mod. Every released version has left examples here, and they always have to
- * mean the same. If one of these tests fails, the change is wrong and not the example, see docs/compatibility.md.
- */
 class CompatibilityTest {
 
     private static final Path EXAMPLES = Path.of("src/test/resources/compat");
@@ -65,7 +61,6 @@ class CompatibilityTest {
         }
     }
 
-    /** Otherwise a newer mod would update the profile with every join and replace own changes. */
     @ParameterizedTest
     @MethodSource("versions")
     void aStoredSetupIsTheOneOfTheServer(Path version) throws IOException {
@@ -90,13 +85,11 @@ class CompatibilityTest {
         });
     }
 
-    /** Without this, a wrong folder would let all other tests succeed. */
     @Test
     void thereAreExamples() throws IOException {
         assertTrue(versions().findAny().isPresent());
     }
 
-    /** What this version writes has to pass as well, before it is released. */
     @Test
     void theNextExamplesWork() throws IOException {
         Path next = folder.resolve("next");
@@ -107,7 +100,6 @@ class CompatibilityTest {
         settingsKeepTheirNamesAndValues(next);
     }
 
-    /** Not a test: scripts/compat-examples.sh writes the examples of a new version with it. */
     @Test
     @EnabledIfSystemProperty(named = "compat.version", matches = ".+")
     void writeExamples() throws IOException {
@@ -124,7 +116,6 @@ class CompatibilityTest {
         }
     }
 
-    /** Reading may repair files, the examples have to stay as they are. */
     private Path copy(Path stored) throws IOException {
         Path copy = Files.createTempDirectory(folder, "stored");
         for (Path file : list(stored)) Files.copy(file, copy.resolve(file.getFileName().toString()));
@@ -135,7 +126,6 @@ class CompatibilityTest {
         return JsonParser.parseString(Files.readString(file));
     }
 
-    /** New values are fine, but every old one has to be there unchanged. */
     private static void assertKept(String place, JsonElement before, JsonElement after) {
         assertNotNull(after, place + " is gone");
         if (before instanceof JsonObject object) {

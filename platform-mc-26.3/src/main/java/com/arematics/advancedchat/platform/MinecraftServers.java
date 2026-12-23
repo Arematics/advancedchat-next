@@ -39,7 +39,6 @@ public class MinecraftServers implements Servers {
         try {
             return new Picture(icon);
         } catch (IllegalArgumentException exception) {
-            // It comes from the server, so it can be anything
             return null;
         }
     }

@@ -26,7 +26,6 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
-/** Shows a {@link ChatDisplay} in place of the vanilla chat and follows all vanilla chat options. */
 public class ChatOverlay {
 
     private static final int LINE_HEIGHT = 9;
@@ -77,7 +76,6 @@ public class ChatOverlay {
             show(new GuiCanvas(graphics, font, converter, textures, pointer), graphics.guiHeight(), mode);
             return true;
         } catch (RuntimeException exception) {
-            // The chat must stay readable, so vanilla takes over until the next start
             failed = true;
             vanillaShown = true;
             logger.error("Chat display failed, using the vanilla chat", exception);
@@ -85,7 +83,6 @@ public class ChatOverlay {
         }
     }
 
-    /** @return false if vanilla has to look for clickable text itself */
     public boolean findClickableText(@NotNull ActiveTextCollector texts, int screenHeight, @NotNull DisplayMode mode) {
         if (isVanillaNeeded(mode)) return false;
 
@@ -93,11 +90,6 @@ public class ChatOverlay {
         return true;
     }
 
-    /**
-     * A click into the open chat, before vanilla looks for clickable text.
-     *
-     * @return whether the click is used up
-     */
     public boolean press(int x, int y, int button, @NotNull EditBox input) {
         if (vanillaShown) return false;
 
@@ -119,7 +111,6 @@ public class ChatOverlay {
         return !vanillaShown && display.release(x, y);
     }
 
-    /** Puts the start text of the current tab into an input nobody has typed into. */
     public void startInput(@NotNull EditBox input) {
         if (failed) return;
 
@@ -128,7 +119,6 @@ public class ChatOverlay {
         if (!wanted.equals(value)) input.setValue(wanted);
     }
 
-    /** @return false if vanilla has to scroll itself */
     public boolean scroll(int lines) {
         if (vanillaShown) return false;
 
@@ -147,7 +137,6 @@ public class ChatOverlay {
                 .collect(Collectors.toUnmodifiableSet()));
     }
 
-    /** The prompt for restricted accounts is tied closely to the vanilla chat. */
     private boolean isVanillaNeeded(DisplayMode mode) {
         return failed || mode.showRestrictedPrompt;
     }
@@ -179,7 +168,6 @@ public class ChatOverlay {
         );
     }
 
-    /** Messages held back by the chat delay option. A click on the line shows the next one. */
     private void showWaiting(Canvas canvas, ChatArea area, long waiting) {
         Component text = Component.translatable("chat.queue", waiting).withStyle(style -> style
                 .withClickEvent(new ClickEvent.Custom(ChatComponent.QUEUE_EXPAND_ID, Optional.empty()))

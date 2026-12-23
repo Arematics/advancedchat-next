@@ -16,10 +16,6 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Keys for what is needed while playing. Only the arrow keys are assigned at first, the game itself does not need them.
- * They do nothing while a screen is open, otherwise they would react to typing.
- */
 class Hotkeys {
 
     private static final int NO_KEY = InputConstants.UNKNOWN.getValue();
@@ -31,10 +27,6 @@ class Hotkeys {
     private final Supplier<@Nullable AdvancedChat> chat;
     private final Runnable openSettings;
 
-    /**
-     * @param chat         gives null as long as it has not started
-     * @param openSettings also works if it never starts
-     */
     Hotkeys(@NotNull Supplier<@Nullable AdvancedChat> chat, @NotNull Runnable openSettings) {
         this.chat = chat;
         this.openSettings = openSettings;

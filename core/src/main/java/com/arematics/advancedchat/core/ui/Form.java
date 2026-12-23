@@ -11,7 +11,6 @@ import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiNode.Direction;
 import org.jetbrains.annotations.NotNull;
 
-/** Rows with a name, an explanation and a control. All texts come from the language files below one prefix. */
 public class Form {
 
     public static final TextStyle DESCRIPTION = TextStyle.EMPTY.withColor(Palette.MUTED_TEXT & 0xFFFFFF);
@@ -21,7 +20,6 @@ public class Form {
     private final String prefix;
     private final Translator translator;
 
-    /** @param prefix for example "advancedchat.tab" */
     public Form(@NotNull String prefix, @NotNull Translator translator) {
         this.prefix = prefix;
         this.translator = translator;
@@ -31,7 +29,6 @@ public class Form {
         return translator.translate(prefix + "." + key, arguments);
     }
 
-    /** Needs the texts {@code key} and {@code key.description}. */
     public @NotNull UiNode row(@NotNull String key, @NotNull UiNode control) {
         ChatText label = ChatText.of(text(key) + "\n").append(ChatText.of(text(key + ".description"), DESCRIPTION));
         return new UiNode.Card(new UiNode.Group(Direction.ROW, false, List.of(new UiNode.Label(label), control)));
@@ -41,7 +38,6 @@ public class Form {
         return row(id, new UiNode.Toggle(id, ChatText.EMPTY, value));
     }
 
-    /** Offers all values of an enum. Their names are the texts {@code id.value}. */
     public <E extends Enum<E>> @NotNull UiNode choice(@NotNull String id, @NotNull E selected) {
         List<String> names = Arrays.stream(selected.getDeclaringClass().getEnumConstants())
                 .map(value -> name(id, value))
@@ -49,7 +45,6 @@ public class Form {
         return row(id, new UiNode.Choice(id, names, name(id, selected)));
     }
 
-    /** @param name as offered by {@link #choice} */
     public <E extends Enum<E>> @NotNull E chosen(@NotNull String id, @NotNull Class<E> type, @NotNull String name) {
         return Arrays.stream(type.getEnumConstants())
                 .filter(value -> name(id, value).equals(name))

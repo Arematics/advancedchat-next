@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/** Button that shows a color. */
 class Swatch extends FlatButton {
 
     private final Theme theme;

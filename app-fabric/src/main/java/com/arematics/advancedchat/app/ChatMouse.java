@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Moves tabs and windows. Vanilla does not handle dragging in the chat, so there is nothing a mixin could hook into. */
 class ChatMouse {
 
     private final Supplier<@Nullable AdvancedChat> chat;

@@ -8,7 +8,6 @@ import com.arematics.advancedchat.api.text.ChatText;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Filters that work one after another, each on the result of the one before. */
 class FilterRun {
 
     private final List<CompiledFilter> filters;
@@ -36,7 +35,6 @@ class FilterRun {
         return current;
     }
 
-    /** @return false for a filter that is turned off or does not exist */
     boolean finds(@NotNull String id, @NotNull ChatMessage message, @NotNull String server) {
         return filters.stream()
                 .filter(compiled -> compiled.filter().id().equals(id))

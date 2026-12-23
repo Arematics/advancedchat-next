@@ -14,7 +14,6 @@ import com.google.gson.JsonParser;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** A readable JSON file that is never left half written and never lost when it is damaged. */
 public class JsonFile {
 
     private static final int VERSION = 1;
@@ -46,13 +45,11 @@ public class JsonFile {
         }
     }
 
-    /** For a file that could not be read completely, since the next write would remove the rest. */
     public @NotNull Path keepCopy() throws IOException {
         Path copy = file.resolveSibling(file.getFileName() + ".broken");
         return Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    /** Replaces the file in one step. */
     public void write(@NotNull String name, @NotNull Object value) throws IOException {
         JsonObject root = new JsonObject();
         root.addProperty("version", VERSION);

@@ -9,14 +9,9 @@ import com.arematics.advancedchat.api.text.TextSpan;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * A message the way filters and tabs see it: the symbols of a resource pack have their names, like
- * {@code :item/gui/friend:}. In the plain text all of them are the same placeholder.
- */
 public final class SearchText {
 
     private final String text;
-    /** Place in the plain text for each character, or null if both are the same. */
     private final int @Nullable [] places;
 
     private SearchText(String text, int @Nullable [] places) {
@@ -51,7 +46,6 @@ public final class SearchText {
         return text;
     }
 
-    /** @return the same match with positions in the plain text, always with whole symbols */
     @NotNull MatchResult inPlain(@NotNull MatchResult match) {
         return places == null ? match : new PlainMatch(match);
     }

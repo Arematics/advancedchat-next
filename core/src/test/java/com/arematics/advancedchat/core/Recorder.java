@@ -10,7 +10,6 @@ import com.arematics.advancedchat.api.platform.NativeHandle;
 import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.Picture;
 
-/** Remembers what is drawn instead of drawing it. */
 public class Recorder implements Canvas {
 
     private final List<Double> scales = new ArrayList<>();
@@ -102,7 +101,6 @@ public class Recorder implements Canvas {
         return fills;
     }
 
-    /** Lines are drawn from the newest to the oldest. */
     public List<String> inReadingOrder() {
         List<String> ordered = new ArrayList<>(texts);
         Collections.reverse(ordered);

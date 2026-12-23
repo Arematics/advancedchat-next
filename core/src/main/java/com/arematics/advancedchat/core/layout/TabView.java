@@ -10,7 +10,6 @@ import com.arematics.advancedchat.core.ChatWindow;
 import com.arematics.advancedchat.core.HistoryListener;
 import org.jetbrains.annotations.NotNull;
 
-/** The messages of one tab with an own scroll position and the messages its player has not seen yet. */
 class TabView implements HistoryListener {
 
     private final ChatWindow content;
@@ -65,7 +64,6 @@ class TabView implements HistoryListener {
     }
 
     private void count(ChatMessage message) {
-        // After a server switch known messages are added again, they are not new
         if (active || !message.receivedAt().isAfter(seenUntil) || !filter.test(message)) return;
         unread.put(message.id(), message);
     }

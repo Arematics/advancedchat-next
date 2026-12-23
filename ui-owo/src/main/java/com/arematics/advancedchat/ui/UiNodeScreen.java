@@ -51,7 +51,6 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
     private @Nullable FlowLayout header;
     private @Nullable Picture shownLogo;
 
-    /** @param parent shown again after closing */
     UiNodeScreen(
             @NotNull Component title,
             @Nullable Screen parent,
@@ -93,7 +92,6 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         handler.onClose();
     }
 
-    /** Also runs when the size of the game window changes and when the player comes back from another screen. */
     @Override
     protected void init() {
         super.init();
@@ -103,7 +101,6 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
         replaceHeader();
     }
 
-    /** Colors are asked for every frame, but another logo also needs another place. */
     @Override
     public void tick() {
         super.tick();
@@ -112,7 +109,6 @@ class UiNodeScreen extends BaseOwoScreen<FlowLayout> implements UiView {
 
     private void replaceHeader() {
         FlowLayout replacement = header();
-        // In one step, otherwise the lists below are shorter for a moment and lose their position
         panel.<FlowLayout>configure(content -> content.removeChild(header).child(0, replacement));
         header = replacement;
     }

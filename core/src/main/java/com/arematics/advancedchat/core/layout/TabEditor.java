@@ -22,7 +22,6 @@ import com.arematics.advancedchat.core.ui.MessagePreview;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Edits one tab. Shows at once which messages the tab would get, changes apply on closing. */
 public class TabEditor implements UiHandler {
 
     private static final String PREFIX = "advancedchat.tab";
@@ -75,10 +74,6 @@ public class TabEditor implements UiHandler {
         search();
     }
 
-    /**
-     * @param openFilters opens the list of filters on top
-     * @return to be called when the filters have changed
-     */
     public static @NotNull Runnable open(
             @NotNull UiScreens screens,
             @NotNull ChatLayout chat,
@@ -147,7 +142,6 @@ public class TabEditor implements UiHandler {
     }
 
     private void chooseFilter(String filter, boolean chosen) {
-        // Filters that were deleted leave the tab here
         tab = tab.withFilters(filters.all().stream()
                 .map(ChatFilter::id)
                 .filter(id -> id.equals(filter) ? chosen : tab.filters().contains(id))
@@ -178,7 +172,6 @@ public class TabEditor implements UiHandler {
         preview.show(matching);
     }
 
-    /** @return why the tab stays empty although it looks right, or null */
     private @Nullable String filterProblem() {
         if (tab.match() != TabMatch.FILTER) return null;
 

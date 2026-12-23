@@ -9,10 +9,8 @@ import com.arematics.advancedchat.api.ui.UiTheme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** A tab or window held with the mouse. */
 class LayoutDrag {
 
-    /** A click with a shaky hand must not move anything. */
     private static final int THRESHOLD = 4;
     private static final int LABEL_PADDING = 4;
     private static final int LABEL_HEIGHT = 13;
@@ -60,12 +58,10 @@ class LayoutDrag {
         return started;
     }
 
-    /** @return id of the held tab, or null if a window is held */
     @Nullable String tab() {
         return tab;
     }
 
-    /** @return the new place of the window, or null if it stays */
     @Nullable Placement moveTo(int x, int y, @NotNull ChatFrame frame) {
         int byX = x - startX;
         int byY = y - startY;
@@ -80,7 +76,6 @@ class LayoutDrag {
         return Placement.of(bounds, screenWidth, frame.screenHeight());
     }
 
-    /** The held tab at the mouse. */
     void draw(
             @NotNull Canvas canvas,
             @NotNull ChatFrame frame,

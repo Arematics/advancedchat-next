@@ -89,7 +89,6 @@ class SetupFilesTest {
 
         assertTrue(files.hasFailed());
         assertEquals(Set.of("player"), setup.configs().keySet());
-        // The file, the rule pointing to it and the setting
         assertEquals(3, problems.size(), problems.toString());
         assertTrue(problems.stream().anyMatch(problem -> problem.contains("nothing") && problem.contains("contains")));
         assertEquals("player", setup.choose(permission -> true));

@@ -2,7 +2,6 @@ plugins {
     `java-library`
 }
 
-// Minecraft and owo-lib must never be added here or to api/core: only the adapter modules may know them.
 subprojects {
     apply(plugin = "java-library")
 

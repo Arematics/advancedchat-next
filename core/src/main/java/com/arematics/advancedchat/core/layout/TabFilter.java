@@ -11,13 +11,11 @@ import com.arematics.advancedchat.core.PatternSearch;
 import com.arematics.advancedchat.core.SearchText;
 import org.jetbrains.annotations.NotNull;
 
-/** Decides which messages belong to a tab. Always looks at the original text, so decorations do not matter. */
 public class TabFilter implements Predicate<ChatMessage> {
 
     private final Predicate<ChatMessage> condition;
     private final boolean valid;
 
-    /** @param found tells whether the filter with this id finds a message */
     public TabFilter(@NotNull ChatTab tab, @NotNull BiPredicate<String, ChatMessage> found) {
         Predicate<ChatMessage> created;
         boolean understood = true;
@@ -36,7 +34,6 @@ public class TabFilter implements Predicate<ChatMessage> {
         return condition.test(message);
     }
 
-    /** @return false if the pattern has a mistake, such a tab stays empty */
     public boolean isValid() {
         return valid;
     }
@@ -53,7 +50,6 @@ public class TabFilter implements Predicate<ChatMessage> {
     }
 
     private Predicate<ChatMessage> contains(String wanted) {
-        // An unfinished tab would otherwise catch every message
         if (wanted.isEmpty()) return message -> false;
         return message -> SearchText.of(message.original()).text().toLowerCase(Locale.ROOT).contains(wanted);
     }

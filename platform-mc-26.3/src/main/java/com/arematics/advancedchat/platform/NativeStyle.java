@@ -7,7 +7,6 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** The parts of a style the text model does not know: click, hover, insertion, font and shadow. */
 record NativeStyle(@NotNull Style style) implements NativeHandle {
 
     @Override

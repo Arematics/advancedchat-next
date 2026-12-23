@@ -10,7 +10,6 @@ import com.arematics.advancedchat.api.input.InputSuggestion;
 import com.arematics.advancedchat.api.platform.Players;
 import org.jetbrains.annotations.NotNull;
 
-/** Offers players after "@". Without it the game already completes names with the tab key. */
 public class Mentions implements SuggestionSource {
 
     private static final Pattern STARTED = Pattern.compile("(?<![\\w@.])@(\\w*)$");

@@ -62,5 +62,6 @@ The table in `README.md` is the only list. It decides for which versions somethi
 - Java 25, 4 spaces, at most 120 characters. One blank line after a class header and before its closing brace.
 - If parameters or arguments do not fit on a line, each gets its own, with the brackets on separate lines.
 - Guard clauses instead of nested `if`. Constructor injection, no singletons. `@NotNull` / `@Nullable` everywhere.
-- Comments only say why. Documentation and texts use simple words.
+- As few code comments as possible, best none: names and small methods explain the code. Only interfaces and very
+  important methods get JavaDoc, everything else goes into the docs. Documentation and texts use simple words.
 - Tests wait for events, never for a fixed time.

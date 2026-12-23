@@ -15,13 +15,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Asks to remove the modules of the old AdvancedChat. Both change the same parts of the game, so this mod stays out of the
- * way until they are gone.
- */
 class OldVersions implements UiHandler {
 
-    /** The old modules and their forks are called advancedchatcore, advancedchathud and so on. */
     private static final String OLD_PREFIX = "advancedchat";
     private static final String NEW_PREFIX = "advancedchat-";
 
@@ -39,7 +34,6 @@ class OldVersions implements UiHandler {
         this.names = names;
     }
 
-    /** @return names of the old modules that are installed */
     static @NotNull List<String> find() {
         return FabricLoader.getInstance().getAllMods().stream()
                 .map(mod -> mod.getMetadata())

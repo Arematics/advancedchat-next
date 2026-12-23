@@ -8,10 +8,8 @@ import com.arematics.advancedchat.api.text.TextSpan;
 import com.arematics.advancedchat.api.text.TextStyle;
 import org.jetbrains.annotations.NotNull;
 
-/** Breaks text at spaces and line breaks. Words may consist of several styles and are only split if they are too long. */
 public class LineWrapper {
 
-    /** Marks lines that continue a message. */
     private static final TextSpan INDENT = new TextSpan(" ", TextStyle.EMPTY);
 
     private final TextMeasurer measurer;
@@ -20,7 +18,6 @@ public class LineWrapper {
         this.measurer = measurer;
     }
 
-    /** @return at least one line, even for empty text */
     public @NotNull List<ChatText> wrap(@NotNull ChatText text, int maxWidth) {
         Wrapping wrapping = new Wrapping(maxWidth);
         for (TextSpan span : text.spans()) {

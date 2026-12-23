@@ -31,7 +31,6 @@ import net.minecraft.client.gui.screens.options.ChatOptionsScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-/** Changes settings like a player and checks that they are applied and stored. */
 class SettingsCheck {
 
     private final ClientGameTestContext context;
@@ -93,7 +92,6 @@ class SettingsCheck {
         typeColor("#FFAA00");
         expect("typed color", ChatSettings.TIME_COLOR, 0xFFAA00);
         context.takeScreenshot("settings-time");
-        // Near the upper left corner of the picker, below the text box, every hue is almost white
         pointer.click("time.color.swatch");
         context.waitFor(mc -> pointer.find("time.color").height() > 40);
         context.takeScreenshot("settings-color");
@@ -187,7 +185,6 @@ class SettingsCheck {
         Checks.check("clearing by key always works", chat.history().messages().isEmpty());
     }
 
-    /** Also covers opening without another screen, as the key does. */
     private void resetAll() {
         context.runOnClient(mc -> {
             settings().forEach(setting -> chat.settings().reset(Layer.USER, setting));

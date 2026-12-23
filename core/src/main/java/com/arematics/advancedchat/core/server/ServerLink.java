@@ -9,10 +9,8 @@ import com.google.gson.JsonParser;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Understands the messages of a server with the plugin. Nothing in them is trusted. */
 public class ServerLink {
 
-    /** Contains the version of the protocol. Both sides only talk if they know the same channel. */
     public static final String CHANNEL = "advancedchat:v1";
     public static final int MAX_LENGTH = 512 * 1024;
 
@@ -24,7 +22,6 @@ public class ServerLink {
     private @Nullable Instant second;
     private int received;
 
-    /** @param problems gets what was wrong with a message */
     public ServerLink(
             @NotNull Receiver receiver,
             @NotNull InstantSource clock,
@@ -44,7 +41,6 @@ public class ServerLink {
                 case "config" -> receiver.receive(read(json));
                 case "no_config" -> receiver.receiveNothing();
                 default -> {
-                    // From a newer version, what this one understands still works
                 }
             }
         } catch (RuntimeException exception) {
@@ -62,7 +58,6 @@ public class ServerLink {
         return config;
     }
 
-    /** A broken server must not slow down the game. */
     private boolean isTooMuch() {
         Instant now = clock.instant();
         if (second == null || !now.isBefore(second.plusSeconds(1))) {

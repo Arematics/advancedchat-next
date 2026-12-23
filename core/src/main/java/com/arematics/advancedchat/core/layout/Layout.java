@@ -8,10 +8,6 @@ import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * All tabs and the windows they are in. Always complete: there is at least one tab, every tab is in exactly one window and
- * no window is empty. Every change returns a new layout.
- */
 public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> windows) {
 
     public Layout {
@@ -28,7 +24,6 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         return tabs.stream().filter(tab -> tab.id().equals(id)).findFirst().orElse(null);
     }
 
-    /** @return index of the window a tab is in */
     public int windowOf(@NotNull String tab) {
         for (int index = 0; index < windows.size(); index++) {
             if (windows.get(index).tabs().contains(tab)) return index;
@@ -36,7 +31,6 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         throw new IllegalArgumentException("Unknown tab: " + tab);
     }
 
-    /** Adds the tab to the end of the window and shows it. */
     public @NotNull Layout add(@NotNull ChatTab tab, int window) {
         List<ChatTab> extended = new ArrayList<>(tabs);
         extended.add(tab);
@@ -50,7 +44,6 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         return new Layout(tabs.stream().map(old -> old.id().equals(tab.id()) ? tab : old).toList(), windows);
     }
 
-    /** The last tab stays. */
     public @NotNull Layout remove(@NotNull String tab) {
         if (tabs.size() == 1) return this;
         return new Layout(tabs.stream().filter(old -> !old.id().equals(tab)).toList(), windows);
@@ -65,7 +58,6 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         return new Layout(tabs, replaced(window, state));
     }
 
-    /** Moves a tab within its window or into another one and shows it there. */
     public @NotNull Layout move(@NotNull String tab, int window, int position) {
         List<WindowState> changed = without(tab);
         WindowState target = changed.get(window);
@@ -75,7 +67,6 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         return new Layout(tabs, changed);
     }
 
-    /** Gives a tab its own window. A window with only this tab just moves. */
     public @NotNull Layout detach(@NotNull String tab, @NotNull Placement placement) {
         int window = windowOf(tab);
         WindowState source = windows.get(window);
@@ -112,7 +103,6 @@ public record Layout(@NotNull List<ChatTab> tabs, @NotNull List<WindowState> win
         )).toList();
     }
 
-    /** The file can be edited by hand, so nothing about it is taken for granted. */
     private static List<WindowState> completeWindows(List<ChatTab> tabs, List<WindowState> windows) {
         Set<String> missing = new HashSet<>();
         tabs.forEach(tab -> missing.add(tab.id()));

@@ -15,11 +15,9 @@ import com.arematics.advancedchat.api.text.ChatText;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Runs the filters of the player on every new message. */
 public class Filters implements MessageProcessor {
 
     private static final int BACKGROUND_ALPHA = 0x99000000;
-    /** A server sending many lines at once must not play one sound for each of them. */
     private static final Duration SOUND_PAUSE = Duration.ofMillis(100);
 
     private final Supplier<String> server;
@@ -31,7 +29,6 @@ public class Filters implements MessageProcessor {
     private FilterRun run;
     private Instant lastSound = Instant.MIN;
 
-    /** @param server gives the address of the current server, or an empty text */
     public Filters(
             @NotNull List<ChatFilter> filters,
             @NotNull Supplier<String> server,
@@ -49,23 +46,19 @@ public class Filters implements MessageProcessor {
         return filters;
     }
 
-    /** @return also those of the current server */
     public @NotNull List<ChatFilter> all() {
         return Stream.concat(serverFilters.stream(), filters.stream()).toList();
     }
 
-    /** @return false for a filter that is turned off or does not exist */
     public boolean finds(@NotNull String id, @NotNull ChatMessage message) {
         return run.finds(id, message, server());
     }
 
-    /** Takes effect for new messages. */
     public void set(@NotNull List<ChatFilter> filters) {
         this.filters = List.copyOf(filters);
         refresh();
     }
 
-    /** Filters of the current server. They work before those of the player, who does not see them in the own list. */
     public void setServerFilters(@NotNull List<ChatFilter> filters) {
         this.serverFilters = List.copyOf(filters);
         refresh();
@@ -75,7 +68,6 @@ public class Filters implements MessageProcessor {
         run = new FilterRun(all());
     }
 
-    /** @return how many messages a filter has found since the start of the game */
     public int hits(@NotNull String id) {
         return hits.getOrDefault(id, 0);
     }

@@ -74,7 +74,6 @@ public class ChatComponentMixin implements ChatHook {
         }
     }
 
-    // Logging happens right after the visibility filter, so hidden messages are not reported
     @Inject(
             method = "addMessage",
             at = @At(

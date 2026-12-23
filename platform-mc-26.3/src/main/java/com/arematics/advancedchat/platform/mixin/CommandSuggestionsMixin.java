@@ -45,7 +45,6 @@ public abstract class CommandSuggestionsMixin {
     @Shadow
     public abstract void showSuggestions(boolean immediateNarration);
 
-    // Only reached for ordinary messages, commands take another way
     @WrapOperation(
             method = "updateCommandInfo",
             at = @At(

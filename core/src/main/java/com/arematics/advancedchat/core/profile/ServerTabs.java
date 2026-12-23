@@ -12,7 +12,6 @@ import com.arematics.advancedchat.core.server.ServerWindow;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Puts the tabs and windows of a server next to those of the player. */
 final class ServerTabs {
 
     private ServerTabs() {
@@ -59,7 +58,6 @@ final class ServerTabs {
         if (mainChanged && (before != null || main != null)) {
             merged = merged.update(0, merged.windows().getFirst().withPlacement(main));
         }
-        // Adding a tab shows it, but the player has not asked for that
         merged = merged.activate(active);
 
         List<String> offered = config.tabs().stream().map(ChatTab::id).toList();
@@ -70,7 +68,6 @@ final class ServerTabs {
         return merged;
     }
 
-    /** Uses the window of the tabs that are in the right place already, wherever the player has moved it. */
     private static Layout place(Layout layout, ServerWindow window, Set<String> misplaced) {
         String neighbor = window.tabs().stream().filter(tab -> !misplaced.contains(tab)).findFirst().orElse(null);
         String shown = neighbor == null

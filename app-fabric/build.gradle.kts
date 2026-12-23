@@ -46,10 +46,8 @@ fabricApi {
     }
 }
 
-// Minecraft draws with OpenGL or Vulkan, so the adapters are tested with both: -Pbackend=opengl|vulkan
 val backend = providers.gradleProperty("backend").orElse("opengl").get()
 
-// For a quick look at one part: -Ponly=filters,input. Names are in AdapterTest.
 val onlyChecks = providers.gradleProperty("only").orElse("").get()
 
 loom.runs.named("clientGameTest") {
@@ -69,17 +67,14 @@ val gametestJar = tasks.register<Jar>("gametestJar") {
     from(sourceSets["gametest"].output)
 }
 
-// Stands in for the old AdvancedChat, which does not exist for every version of the game
 val oldModJar = tasks.register<Jar>("oldModJar") {
     archiveClassifier = "old-mod"
     destinationDirectory = layout.buildDirectory.dir("gametest")
     from("src/gametest/old-mod")
 }
 
-// Other mods that should run along: -Pmods=<folder with jars>, or -Pmods=old for the old AdvancedChat
 val otherMods = providers.gradleProperty("mods").orElse("").get()
 
-// The same tests against the jar players install, which also proves that all nested modules load
 tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
     mods.from(gametestJar)
     if (otherMods == "old") {
@@ -92,7 +87,6 @@ tasks.register<ClientProductionRunTask>("runReleaseJarTest") {
     jvmArgs.add("-Dadvancedchat.test.only=$onlyChecks")
     runDir = layout.buildDirectory.dir("run/releaseJarTest-$backend")
 
-    // Settings and keys of an earlier run would change the next one
     val stored = listOf("config/advancedchat-next", "options.txt").map { runDir.file(it).get().asFile }
     doFirst { stored.forEach { it.deleteRecursively() } }
 }

@@ -18,7 +18,6 @@ import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/** Edits all shortcodes. Every change applies at once, rows with a mistake are left out until they are correct. */
 public class ShortcodeScreen implements UiHandler {
 
     private static final String NEW = "new";
@@ -45,7 +44,6 @@ public class ShortcodeScreen implements UiHandler {
         codes.forEach(code -> add(new Row(code.name(), code.text())));
     }
 
-    /** @param onChange gets all correct shortcodes after every change */
     public static void open(
             @NotNull UiScreens screens,
             @NotNull Translator translator,
@@ -79,12 +77,10 @@ public class ShortcodeScreen implements UiHandler {
             rows.computeIfPresent(number(id, TEXT), (number, row) -> new Row(row.name, value));
         }
         changed();
-        // A name can become free or taken by a change in another row
         Set<String> names = new HashSet<>();
         rows.forEach((number, row) -> view.replace(STATUS + number, status(row, names)));
     }
 
-    /** Seen at once, the list starts at the top again anyway. */
     private void addFirst() {
         Map<Integer, Row> others = new LinkedHashMap<>(rows);
         rows.clear();
@@ -147,7 +143,6 @@ public class ShortcodeScreen implements UiHandler {
 
     private record Row(String name, String text) {
 
-        /** @param names of the rows before, gets the name of this one */
         private String mistake(Set<String> names) {
             if (name.isEmpty() || text.isBlank()) return "unfinished";
             if (!Shortcode.isName(name)) return "invalid";

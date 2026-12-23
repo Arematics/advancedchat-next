@@ -17,7 +17,6 @@ public class NarratorMixin {
         info.cancel();
     }
 
-    // Not every computer has a voice installed
     @Inject(method = "isActive", at = @At("HEAD"), cancellable = true)
     private void advancedchat$pretendVoice(CallbackInfoReturnable<Boolean> info) {
         info.setReturnValue(true);

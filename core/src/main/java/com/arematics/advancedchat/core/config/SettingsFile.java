@@ -7,7 +7,6 @@ import java.util.Map;
 import com.google.gson.JsonElement;
 import org.jetbrains.annotations.NotNull;
 
-/** Stores the choices of the player. */
 public class SettingsFile {
 
     private static final String NAME = "settings";
@@ -18,10 +17,6 @@ public class SettingsFile {
         this.file = new JsonFile(file);
     }
 
-    /**
-     * @return no values if there is no file yet
-     * @throws IOException if the file cannot be read or is damaged
-     */
     public @NotNull Map<String, String> read() throws IOException {
         Map<String, String> values = file.read(NAME, this::parse);
         return values == null ? Map.of() : values;

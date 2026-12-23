@@ -7,13 +7,6 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.message.MessageSource;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * When a filter applies. Values missing in a file become the defaults.
- *
- * @param text   searched text or pattern
- * @param sender name of the player who wrote the message, or empty for everyone
- * @param server part of the server address, or empty for every server
- */
 public record FilterCondition(
         @NotNull FilterMatch match,
         @NotNull String text,
@@ -31,7 +24,6 @@ public record FilterCondition(
         server = requireNonNullElse(server, "");
     }
 
-    /** The same search without looking at where a message comes from, for trying it out. */
     @NotNull FilterCondition anywhere() {
         return new FilterCondition(match, text, exactCase, FilterSource.ANYONE, "", "");
     }

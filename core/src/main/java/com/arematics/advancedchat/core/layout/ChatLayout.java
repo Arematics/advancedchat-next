@@ -32,17 +32,13 @@ import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Shows all windows and lets the player arrange them with the mouse while the chat is open. */
 public class ChatLayout implements ChatDisplay, HistoryListener {
 
-    /** Small enough not to cover the window the tab comes from. */
     private static final int NEW_WIDTH = 200;
     private static final int NEW_HEIGHT = 106;
     private static final int MIN_NEW_WIDTH = 90;
 
-    /** A window has to be visible while it can be moved, even if the background is turned off. */
     private static final float MIN_OPACITY = 0.3f;
-    /** Text of a window behind must not mix with the one in front. */
     private static final float COVERING_OPACITY = 0.9f;
     private static final int DROP_OPACITY = 0x50000000;
     private static final int JUMP_MARGIN = 4;
@@ -62,7 +58,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     private @Nullable LayoutDrag drag;
     private @Nullable ChatMenu menu;
     private @Nullable String command;
-    /** The first visible tab of every window the player has moved on in. */
     private final Set<String> barStarts = new HashSet<>();
 
     public ChatLayout(
@@ -89,14 +84,12 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         return layout;
     }
 
-    /** Shows and stores a changed layout. */
     public void setLayout(@NotNull Layout changed) {
         if (changed.equals(layout)) return;
 
         boolean sameTabs = changed.tabs().equals(layout.tabs());
         List<String> neighbors = currentWindow().tabs();
         layout = changed;
-        // A server may change the tabs at any time, also while one of them is held or its menu is open
         closeMenu();
         if (layout.tab(current) == null) {
             drag = null;
@@ -107,26 +100,22 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         actions.save(layout);
     }
 
-    /** @return the visible tab of the window these tabs are in, or of the first window if all of them are gone */
     private String activeNextTo(List<String> tabs) {
         return layout.windows().stream()
                 .filter(window -> !Collections.disjoint(window.tabs(), tabs))
                 .findFirst().orElse(layout.windows().getFirst()).active();
     }
 
-    /** Needed when the filters have changed, tabs can depend on them. */
     public void refreshTabs() {
         updateFilters();
     }
 
-    /** Adds a new tab to the window of another one and shows it. */
     @NotNull String create(@NotNull String neighbor) {
         ChatTab created = actions.createTab();
         add(created, neighbor);
         return created.id();
     }
 
-    /** Adds a tab to the window the player has used last and shows it. */
     public void add(@NotNull ChatTab tab) {
         add(tab, current);
     }
@@ -136,7 +125,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         select(tab.id());
     }
 
-    /** Gives a tab its own window where there is room. */
     public void detach(@NotNull String tab) {
         if (frame == null) return;
 
@@ -153,11 +141,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         select(tab);
     }
 
-    /**
-     * Shows the next or previous tab of the window the player has used last, or of the first one that has several.
-     *
-     * @return its name, or null if every window has only one tab
-     */
     public @Nullable String showNeighbor(int step) {
         WindowState window = Stream.concat(Stream.of(currentWindow()), layout.windows().stream())
                 .filter(candidate -> candidate.tabs().size() > 1)
@@ -168,7 +151,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         return show(tabs.get(Math.floorMod(tabs.indexOf(window.active()) + step, tabs.size())));
     }
 
-    /** @return name of the tab that is shown now, or null if there is nothing unread */
     public @Nullable String showNextUnread() {
         List<String> tabs = layout.windows().stream().flatMap(window -> window.tabs().stream()).toList();
         int start = tabs.indexOf(current) + 1;
@@ -178,7 +160,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
                 .findFirst().map(this::show).orElse(null);
     }
 
-    /** For a closed chat, where old messages would stay invisible. */
     private String show(String tab) {
         select(tab);
         views.get(tab).content().reveal();
@@ -204,7 +185,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         this.frame = frame;
         boolean focused = frame.area().focused();
         if (!focused) {
-            // The button cannot be released any more, but the window has already moved
             if (drag != null && drag.started() && drag.tab() == null) actions.save(layout);
             drag = null;
             closeMenu();
@@ -239,7 +219,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         if (menu != null) menu.draw(canvas, frame, theme);
     }
 
-    /** One surface instead of one per line, so a window with few messages does not look smaller than it is. */
     private void drawBackground(Canvas canvas, WindowView view, float minOpacity) {
         Bounds bounds = view.bounds();
         int alpha = Math.round(255 * Math.max(minOpacity, view.area().backgroundOpacity()));
@@ -268,7 +247,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         );
     }
 
-    /** Shows what happens to a held tab if it is released now. */
     private void drawDrop(Canvas canvas, String tab, int x, int y) {
         TabBar bar = barAt(x, y);
         if (bar != null) {
@@ -349,7 +327,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         if (drag == null || frame == null) return false;
 
         Placement placement = drag.moveTo(x, y, frame);
-        // Only shown for now, the result is stored once the button is released
         if (placement != null) layout = layout.update(windowOfCurrent(), currentWindow().withPlacement(placement));
         return true;
     }
@@ -371,7 +348,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     @Override
     public @NotNull String startInput(@NotNull String input) {
         if (command != null) {
-            // Ordinary text becomes the message, another command would make no sense in it
             String written = input.startsWith("/") ? command : command + input;
             command = null;
             return written;
@@ -411,7 +387,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         menu = new ChatMenu(null, entries, x, y, measurer);
     }
 
-    /** @return false if the click belongs to what is below, so a right click opens the next menu at once */
     private boolean pressMenu(int x, int y, boolean primary) {
         ChatMenu pressed = menu;
         boolean inside = pressed.contains(x, y, frame);
@@ -449,7 +424,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         }
     }
 
-    /** Shows a tab and makes it the one new input belongs to. */
     private void select(String tab) {
         current = tab;
         setLayout(layout.activate(tab));
@@ -464,7 +438,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         }
     }
 
-    /** @return false if the mouse is not on a tab bar with hidden tabs */
     private boolean scrollBar(int lines) {
         TabBar bar = frame == null ? null : barAt(frame.pointerX(), frame.pointerY());
         if (bar == null || !bar.isScrollable()) return false;
@@ -479,7 +452,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         barStarts.add(tab);
     }
 
-    /** On a tab bar the tab joins that window, everywhere else it gets its own one. */
     private void drop(String tab, int x, int y) {
         TabBar bar = barAt(x, y);
         if (bar != null) {
@@ -513,7 +485,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
     }
 
     private void drawFrame(Canvas canvas, Bounds bounds, int color) {
-        // The newest line ends right at the bottom, so that side is below the window
         canvas.fill(bounds.x(), bounds.y(), bounds.width(), 1, color);
         canvas.fill(bounds.x(), bounds.y() + bounds.height(), bounds.width(), 1, color);
         canvas.fill(bounds.x(), bounds.y() + 1, 1, bounds.height() - 1, color);
@@ -536,7 +507,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         return layout.windows().get(windowOfCurrent());
     }
 
-    /** @return index of the front window at the point, or -1 */
     private int windowAt(int x, int y) {
         for (int index : backToFront().reversed()) {
             if (viewOf(layout.windows().get(index)).bounds().contains(x, y)) return index;
@@ -544,7 +514,6 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         return -1;
     }
 
-    /** Smaller windows are always in front, so none can disappear behind another one. */
     private List<Integer> backToFront() {
         List<WindowState> windows = layout.windows();
         return IntStream.range(0, windows.size()).boxed()

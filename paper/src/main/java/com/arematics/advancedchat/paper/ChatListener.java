@@ -17,7 +17,6 @@ class ChatListener implements Listener {
         this.chat = chat;
     }
 
-    /** The mod tells which channels it knows when the player joins. */
     @EventHandler
     public void onChannel(PlayerRegisterChannelEvent event) {
         if (event.getChannel().equals(ServerLink.CHANNEL)) chat.connect(event.getPlayer());

@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(PreferredGraphicsApi.class)
 public class GraphicsApiMixin {
 
-    // The test API resets options.txt, and Minecraft silently falls back to the other backend
     @Inject(method = "getBackendsToTry", at = @At("HEAD"), cancellable = true)
     private void advancedchat$forceBackend(CallbackInfoReturnable<GpuBackend[]> info) {
         boolean vulkan = "vulkan".equals(System.getProperty("advancedchat.test.backend"));

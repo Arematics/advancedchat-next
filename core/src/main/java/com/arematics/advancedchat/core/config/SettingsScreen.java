@@ -22,7 +22,6 @@ import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Pages on the left, settings of the page or search results on the right, a preview below. Changes apply on closing. */
 public class SettingsScreen implements UiHandler {
 
     private static final String SEARCH = "search";
@@ -50,7 +49,6 @@ public class SettingsScreen implements UiHandler {
     private final Runnable onClose;
     private final ChatPreview preview;
     private UiView view;
-    /** Null while the page of the profile is open. */
     private @Nullable SettingsPage page;
     private String search = "";
 
@@ -73,10 +71,6 @@ public class SettingsScreen implements UiHandler {
         this.page = profilePage.isWaiting() ? null : pages.getFirst();
     }
 
-    /**
-     * @param onClose stores and applies the settings
-     * @return to call after something else has changed the settings
-     */
     public static @NotNull Runnable open(
             @NotNull UiScreens screens,
             @NotNull ProfilePage profilePage,
@@ -99,10 +93,8 @@ public class SettingsScreen implements UiHandler {
         if (id.equals(UNDO)) {
             undo();
         } else if (id.startsWith(ProfilePage.PREFIX)) {
-            // It may show or replace what is not stored yet
             onClose.run();
             boolean isDifferent = profilePage.onClick(id, view);
-            // The next thing to do is to give it a name
             if (profilePage.isCreate(id)) show(null);
             if (isDifferent) refresh();
         } else if (id.equals(PAGE + PROFILE)) {
@@ -121,7 +113,6 @@ public class SettingsScreen implements UiHandler {
         if (id.startsWith(ProfilePage.PREFIX)) {
             onClose.run();
             profilePage.onChange(id, value);
-            // The field for the name stays, otherwise typing would end after one letter
             if (profilePage.isChoice(id)) {
                 refresh();
             } else {
@@ -139,11 +130,9 @@ public class SettingsScreen implements UiHandler {
             try {
                 settings.choose(setting, value);
             } catch (IllegalArgumentException exception) {
-                // Half typed patterns are normal, the last correct one stays
                 view.replace(STATUS + id, statusText(ChatText.of(text("settings.mistake"), MISTAKE)));
                 return;
             }
-            // The control itself stays untouched, otherwise a slider would be lost while it is dragged
             view.replace(STATUS + id, status(setting));
             changed();
         });
@@ -279,7 +268,6 @@ public class SettingsScreen implements UiHandler {
         };
     }
 
-    /** Shows where the value comes from, or offers to give up the own one. */
     private UiNode status(Setting<?> setting) {
         Layer origin = settings.origin(setting);
         if (settings.isChosen(setting)) {
@@ -291,7 +279,6 @@ public class SettingsScreen implements UiHandler {
         return statusText(ChatText.of(text("settings.origin." + name), DESCRIPTION));
     }
 
-    /** A fixed width, so it does not take the room of the description. */
     private UiNode statusText(ChatText text) {
         return new UiNode.Sized(STATUS_WIDTH, new UiNode.Label(text));
     }

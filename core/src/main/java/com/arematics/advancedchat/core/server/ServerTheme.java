@@ -7,12 +7,6 @@ import com.arematics.advancedchat.api.ui.UiTheme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Own colors and logo of a server, as it sends them. Missing parts look as usual.
- *
- * @param accent like {@code #FFAA00}, also the other colors
- * @param logo   PNG as Base64
- */
 public record ServerTheme(
         @Nullable String accent,
         @Nullable String background,
@@ -22,7 +16,6 @@ public record ServerTheme(
 
     private static final SettingType.Color COLOR = new SettingType.Color();
 
-    /** @throws IllegalArgumentException if a color or the logo is not valid */
     public ServerTheme {
         create(accent, background, border, logo);
     }

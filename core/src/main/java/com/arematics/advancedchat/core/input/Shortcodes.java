@@ -11,13 +11,10 @@ import com.arematics.advancedchat.api.input.InputSuggestion;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Turns {@code :heart:} into a symbol and offers the matching ones while typing. A single colon and tab lists all. */
 public class Shortcodes implements SuggestionSource {
 
-    /** Shorter ones are mostly smileys such as ":D". */
     private static final int AUTOMATIC_LENGTH = 2;
 
-    /** After letters and digits a colon belongs to a time or an item such as "minecraft:stone". */
     private static final String BEGINNING = "(?<![\\p{L}\\p{N}:]):";
     private static final Pattern STARTED = Pattern.compile(BEGINNING + "(\\w*)$");
     private static final Pattern COMPLETE = Pattern.compile(BEGINNING + "(\\w+):$");

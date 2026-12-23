@@ -10,7 +10,6 @@ import com.google.gson.JsonPrimitive;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Values of an object written by somebody else. Every mistake is an {@link IllegalArgumentException} with its place. */
 final class Fields {
 
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9_.-]{1,64}");
@@ -43,7 +42,6 @@ final class Fields {
         return text;
     }
 
-    /** @return null if it is missing or empty */
     @Nullable String optional(@NotNull String key, int maxLength) {
         String text = text(key, "", maxLength);
         return text.isEmpty() ? null : text;
@@ -54,7 +52,6 @@ final class Fields {
         return value == null ? missing : value.getAsBoolean();
     }
 
-    /** @return a share between 0 and 1, written as 40 or "40%" */
     double percent(@NotNull String key, double missing) {
         JsonPrimitive value = value(key);
         if (value == null) return missing;
@@ -81,13 +78,11 @@ final class Fields {
                                                                 + Arrays.toString(type.getEnumConstants()).toLowerCase(Locale.ROOT)));
     }
 
-    /** @return an empty one if it is missing */
     @NotNull JsonObject object(@NotNull String key) {
         JsonElement element = json.get(key);
         return element == null ? new JsonObject() : new Fields(element).json;
     }
 
-    /** @return an empty one if it is missing */
     @NotNull JsonArray array(@NotNull String key, int maxSize) {
         JsonElement element = json.get(key);
         if (element == null) return new JsonArray();

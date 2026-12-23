@@ -125,15 +125,10 @@ public sealed interface UiNode {
     enum Look {
 
         NORMAL,
-        /** For what most players want to do on this screen. */
         MAIN,
-        /** For what cannot be taken back. */
         DANGER,
-        /** Hardly visible, for what is rarely needed. */
         QUIET,
-        /** Entry of a side bar. Takes the full width. */
         PAGE,
-        /** The entry of the side bar that is shown right now. */
         OPEN_PAGE
 
     }

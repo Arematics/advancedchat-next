@@ -21,10 +21,6 @@ public class ShortcodeFile {
         this.file = new JsonFile(file);
     }
 
-    /**
-     * @return the defaults if there is no file yet
-     * @throws IOException if the file cannot be read or is damaged
-     */
     public @NotNull List<Shortcode> read() throws IOException {
         Shortcode[] stored = file.read(NAME, json -> {
             Shortcode[] codes = new Gson().fromJson(json, Shortcode[].class);

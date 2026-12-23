@@ -4,10 +4,6 @@ import com.arematics.advancedchat.api.platform.NativeHandle;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * @param color  RGB color, or null to inherit the default
- * @param handle click, hover and other data only the platform understands
- */
 public record TextStyle(
         @Nullable Integer color,
         boolean bold,

@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.stream.IntStream;
 import org.jetbrains.annotations.NotNull;
 
-/** Pulls edges that are almost aligned together. */
 final class Snapping {
 
     private static final int DISTANCE = 5;
@@ -20,7 +19,6 @@ final class Snapping {
         return new Bounds(x, y, moved.width(), moved.height());
     }
 
-    /** Only the upper right corner moves. */
     static @NotNull Bounds resize(@NotNull Bounds resized, @NotNull List<Bounds> others, int screenWidth) {
         int width = resized.width() + nearest(columns(others, screenWidth), resized.right());
         int difference = nearest(rows(others), resized.y());
@@ -39,7 +37,6 @@ final class Snapping {
         ).toArray();
     }
 
-    /** @return how far to go to the closest line, or 0 if none is close */
     private static int nearest(int[] lines, int... edges) {
         int best = DISTANCE + 1;
         for (int line : lines) {

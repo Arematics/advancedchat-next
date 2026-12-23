@@ -27,7 +27,6 @@ public class AdvancedChatClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // Font and chat do not exist before the client has started
         Path folder = FabricLoader.getInstance().getConfigDir().resolve("advancedchat-next");
         ServerChannel.register();
         ClientLifecycleEvents.CLIENT_STARTED.register(minecraft -> {
@@ -49,7 +48,6 @@ public class AdvancedChatClient implements ClientModInitializer {
             if (oldVersions != null && !warned && minecraft.gui.screen() instanceof TitleScreen) warn(minecraft);
         });
 
-        // Key mappings have to be registered before the client has started
         new Hotkeys(() -> chat, this::openSettings).register();
         new SettingsAccess(this::openSettings).register();
         new ChatMouse(() -> chat).register();
@@ -68,7 +66,6 @@ public class AdvancedChatClient implements ClientModInitializer {
         ));
     }
 
-    /** @return null until the client has started, or if the old AdvancedChat is installed */
     public @Nullable AdvancedChat chat() {
         return chat;
     }

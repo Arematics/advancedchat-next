@@ -28,7 +28,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 
-/** Builds filters with the real mouse and sends messages through them. */
 class FilterCheck {
 
     private static final int LOAD_FILTERS = 50;
@@ -114,7 +113,6 @@ class FilterCheck {
         Checks.equal("filter has an own tab", List.of(id), layout.tabs().getLast().filters());
     }
 
-    /** Expects one message the filter finds and others it does not. */
     private void checkTabContent() {
         OpenChat open = new OpenChat(context);
         Layout before = context.computeOnClient(mc -> chat.layout().layout());
@@ -240,7 +238,6 @@ class FilterCheck {
         context.takeScreenshot("filter-action-bar");
     }
 
-    /** Servers mark friends or ranks with symbols of their resource pack. */
     private void checkSymbols() {
         ChatFilter filter = ChatFilter.create("Diamond", ":item/diamond:");
         context.runOnClient(mc -> {
@@ -260,7 +257,6 @@ class FilterCheck {
         checkSymbolsInEditor();
     }
 
-    /** The text box shows the symbols while the filter keeps their names. */
     private void checkSymbolsInEditor() {
         context.runOnClient(mc -> chat.openFilters());
         pointer.waitFor("new");

@@ -27,7 +27,6 @@ import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** The vanilla place is 112 wide and reaches from 60 to 150, so its tab bar starts at 44. Every character is 1 wide. */
 class ChatLayoutTest {
 
     private static final int BAR = 50;
@@ -268,7 +267,6 @@ class ChatLayoutTest {
         assertFalse(menu.contains("advancedchat.tab.menu.detach"));
         chat.press(0, 10, true);
 
-        // The others are free, but never get in front
         chat.setLayout(chat.layout().move("all", 0, 0));
         assertEquals(List.of("trade", "all"), window(0).tabs());
         chat.setLayout(chat.layout().detach("all", new Placement(1, 0, 112, 27)));
@@ -316,7 +314,6 @@ class ChatLayoutTest {
         choose(MENU, BAR, 1);
         assertTrue(window(0).locked());
 
-        // The menu takes the place of the grip
         click(MENU + 12, BAR);
         assertTrue(draw(0, 0).contains("advancedchat.tab.menu.unlock"));
     }
@@ -411,7 +408,6 @@ class ChatLayoutTest {
         assertFalse(filter.test(message("([")));
     }
 
-    /** The newest line reaches from 141 to 150. */
     @Test
     void rightClickOpensAMenuForTheMessage() {
         add("first", "second");
@@ -467,7 +463,6 @@ class ChatLayoutTest {
         assertEquals("typed", chat.startInput("typed"));
     }
 
-    /** The bar has 46 for tabs between the arrows, so three of them fit. */
     @Test
     void arrowsLeadToTabsWithoutRoom() {
         addTabs(6);
@@ -603,12 +598,10 @@ class ChatLayoutTest {
         chat.release(x, y);
     }
 
-    /** @param entry position in the menu opened at the point, which has room below */
     private void choose(int x, int y, int entry) {
         chat.press(x + 1, y + 3 + entry * ChatMenu.ENTRY_HEIGHT + 2, true);
     }
 
-    /** "all" is 13 wide with its padding, the bar starts with a margin of 2 and there is a gap of 2. */
     private int tabX(String tab) {
         return window(0).tabs().indexOf(tab) * 15 + 4;
     }

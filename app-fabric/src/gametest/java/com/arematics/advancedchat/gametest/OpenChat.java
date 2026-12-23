@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 
-/** Uses the open chat with the real mouse. Positions are GUI pixels. */
 class OpenChat {
 
     private final ClientGameTestContext context;
@@ -20,7 +19,6 @@ class OpenChat {
         context.waitTick();
     }
 
-    /** Also forgets what was typed. */
     void close() {
         context.runOnClient(mc -> {
             mc.gui.setScreen(null);

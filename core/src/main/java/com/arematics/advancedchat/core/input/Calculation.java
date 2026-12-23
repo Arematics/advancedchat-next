@@ -6,12 +6,10 @@ import java.math.RoundingMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Solves a calculation with + - * / % ^ and parentheses. A multiplication can also be written as "3x64". */
 final class Calculation {
 
     private static final int DIGITS = 15;
     private static final int DECIMALS = 8;
-    /** Above this not every whole number is exact any more. */
     private static final double LIMIT = 1e15;
 
     private final String text;
@@ -22,9 +20,7 @@ final class Calculation {
         this.text = text;
     }
 
-    /** @return the result, or null if this is no calculation or has no useful result */
     static @Nullable String solve(@NotNull String text) {
-        // "1,5" is common in many languages, then the result is written the same way
         boolean comma = text.contains(",");
         if (comma && text.contains(".")) return null;
 
@@ -89,7 +85,6 @@ final class Calculation {
         if (!reads('^')) return base;
 
         operations++;
-        // The sign belongs to the exponent, and "2^3^2" is "2^(3^2)"
         return Math.pow(base, signed());
     }
 

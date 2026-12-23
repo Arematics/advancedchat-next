@@ -8,7 +8,6 @@ import com.arematics.advancedchat.core.input.Shortcode;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
-/** Types into the real chat input. */
 class InputCheck {
 
     private final ClientGameTestContext context;
@@ -24,7 +23,6 @@ class InputCheck {
     }
 
     void run() {
-        // The real mouse may be where the list opens and would select something in it
         context.getInput().setCursorPos(0, 0);
         checkShortcodes();
         checkCalculator();
@@ -78,7 +76,6 @@ class InputCheck {
         open.close();
 
         type("hi " + start, null);
-        // The first one only opens the list
         press(InputConstants.KEY_TAB);
         press(InputConstants.KEY_TAB);
         Checks.equal("names of the game still work", "hi " + name, open.input());
@@ -146,7 +143,6 @@ class InputCheck {
 
     private void type(String text, String screenshot) {
         open.open();
-        // The game selects the suggestion below the mouse, which can still be where the last check has clicked
         open.moveTo(0, 0);
         context.getInput().typeChars(text);
         context.waitTick();

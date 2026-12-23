@@ -43,7 +43,6 @@ public class AdvancedChatPlugin extends JavaPlugin {
         }
     }
 
-    /** @return null if a file has a mistake */
     private @Nullable ServerSetup readFirst() {
         SetupFiles files = new SetupFiles(getDataPath(), getLogger()::warning);
         try {

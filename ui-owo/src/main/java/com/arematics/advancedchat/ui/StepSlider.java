@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/** Slider for whole numbers with a fixed distance. */
 class StepSlider extends DiscreteSliderComponent {
 
     private static final int TRACK_HEIGHT = 4;
@@ -32,7 +31,6 @@ class StepSlider extends DiscreteSliderComponent {
         return minimum + (int) discreteValue() * step;
     }
 
-    /** The value stands above the track, so it is never hidden by the knob. */
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         Font font = Minecraft.getInstance().font;
@@ -48,7 +46,6 @@ class StepSlider extends DiscreteSliderComponent {
 
     @Override
     public boolean onMouseScroll(double mouseX, double mouseY, double amount) {
-        // Scrolling through a list must not change the values in it
         return false;
     }
 

@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 
-/** Finds and uses the elements of an open owo screen with the real mouse. */
 class OwoPointer {
 
     private static final int MAX_TURNS = 60;
@@ -44,7 +43,6 @@ class OwoPointer {
         clickAt(id, 0.5, 0.5);
     }
 
-    /** @param x share of the width, from 0 to 1 */
     void clickAt(String id, double x, double y) {
         int[] position = context.computeOnClient(mc -> point(find(id), x, y));
         clickAt(position);
@@ -54,12 +52,10 @@ class OwoPointer {
         choose(id, () -> options().getLast());
     }
 
-    /** @param position of the option, starting with 0 */
     void choose(String id, int position) {
         choose(id, () -> options().get(position));
     }
 
-    /** Shows the options of a choice. */
     void open(String id) {
         click(id);
         context.waitFor(mc -> dropdown() != null);
@@ -74,7 +70,6 @@ class OwoPointer {
         context.waitFor(mc -> dropdown() == null);
     }
 
-    /** Turns the mouse wheel until the element is completely visible. */
     void scrollTo(String id) {
         scrollTo(() -> find(id));
     }
@@ -83,7 +78,6 @@ class OwoPointer {
         for (int turn = 0; turn < MAX_TURNS; turn++) {
             int direction = context.computeOnClient(mc -> directionTo(element.get()));
             if (direction == 0) {
-                // A click while the list still glides would miss
                 context.waitFor(mc -> Math.abs(remainingWay(listAround(element.get()))) < 1);
                 context.waitTick();
                 return;
@@ -125,7 +119,6 @@ class OwoPointer {
         };
     }
 
-    /** @return where to turn the wheel, or 0 if the element is visible once the list stands still */
     private int directionTo(UIComponent element) {
         ScrollContainer<?> list = listAround(element);
         double y = element.y() - remainingWay(list);
@@ -133,7 +126,6 @@ class OwoPointer {
         return y + element.height() > list.y() + list.height() ? -1 : 0;
     }
 
-    /** Lists glide to their new position. */
     private double remainingWay(ScrollContainer<?> list) {
         return position(list, "scrollOffset") - position(list, "currentScrollPosition");
     }
@@ -148,7 +140,6 @@ class OwoPointer {
         }
     }
 
-    /** @return null if it is in none */
     private ScrollContainer<?> listAround(UIComponent element) {
         UIComponent ancestor = element;
         while (ancestor != null && !(ancestor instanceof ScrollContainer<?>)) ancestor = ancestor.parent();
@@ -164,7 +155,6 @@ class OwoPointer {
 
     private List<UIComponent> options() {
         List<UIComponent> entries = ((ParentUIComponent) dropdown().children().getFirst()).children();
-        // Long ones scroll
         if (!(entries.getFirst() instanceof ScrollContainer<?> list)) return entries;
         return ((ParentUIComponent) list.children().getFirst()).children();
     }

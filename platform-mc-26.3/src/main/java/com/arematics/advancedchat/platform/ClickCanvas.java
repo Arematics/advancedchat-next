@@ -10,7 +10,6 @@ import net.minecraft.client.gui.ActiveTextCollector;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2f;
 
-/** Draws nothing. It only tells vanilla where which text is, so clicks are found exactly where the text is shown. */
 class ClickCanvas implements Canvas {
 
     private final ActiveTextCollector texts;
@@ -52,7 +51,6 @@ class ClickCanvas implements Canvas {
 
     @Override
     public void layer(double x, double y, double scale, boolean pointed, @NotNull Consumer<Canvas> drawing) {
-        // Text covered by another window cannot be clicked
         if (!pointed) return;
 
         ActiveTextCollector.Parameters previous = texts.defaultParameters();

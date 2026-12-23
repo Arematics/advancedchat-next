@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The clipboard of the desktop belongs to whoever is using the computer. */
 @Mixin(ClipboardManager.class)
 public class ClipboardMixin {
 

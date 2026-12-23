@@ -13,7 +13,6 @@ import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Menu next to the mouse for a message or a tab. Part of the chat and not a screen, so the typed text stays. */
 class ChatMenu {
 
     static final int ENTRY_HEIGHT = 14;
@@ -21,7 +20,6 @@ class ChatMenu {
     private static final int PADDING = 5;
     private static final int TEXT_OFFSET = 3;
 
-    /** The input and the hint above it are drawn in front of the chat. */
     private static final int INPUT_HEIGHT = 28;
 
     private static final int MARGIN = 3;
@@ -33,7 +31,6 @@ class ChatMenu {
     private final int y;
     private final int width;
 
-    /** @param message the one it is for, or null */
     ChatMenu(
             @Nullable ChatMessage message,
             @NotNull List<MenuEntry> entries,
@@ -77,13 +74,11 @@ class ChatMenu {
         return bounds(frame).contains(pointX, pointY);
     }
 
-    /** Runs the entry at a point inside of the menu. The margin belongs to the nearest entry. */
     void choose(int pointY, @NotNull ChatFrame frame) {
         int index = (pointY - bounds(frame).y() - MARGIN) / ENTRY_HEIGHT;
         entries.get(Math.clamp(index, 0, entries.size() - 1)).action().run();
     }
 
-    /** Opens below the mouse, or above it if the input is in the way. Never leaves the screen. */
     private Bounds bounds(ChatFrame frame) {
         int height = entries.size() * ENTRY_HEIGHT + 2 * MARGIN;
         boolean below = y + height <= frame.screenHeight() - INPUT_HEIGHT;

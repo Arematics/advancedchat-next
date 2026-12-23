@@ -13,7 +13,6 @@ import net.minecraft.network.chat.MessageSignature;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Translates vanilla chat events for a feed. Keeps the mixins free of logic. */
 public class MessageReader {
 
     private final Minecraft minecraft;

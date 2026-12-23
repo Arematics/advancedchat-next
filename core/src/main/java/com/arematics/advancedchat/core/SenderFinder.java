@@ -15,19 +15,13 @@ import com.arematics.advancedchat.api.text.TextSpan;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Finds out who wrote a message the server sends as its own, such as "[VIP] Alex [Team]: hello". The name has to stand
- * directly before a separator, only tags may be in between. So "Alex joined the game" is not a message from Alex.
- */
 public class SenderFinder implements MessageProcessor {
 
-    /** The name is always near the beginning. Looking further would only find names in the message itself. */
     private static final int SEARCHED_LENGTH = 128;
     private static final String SEPARATORS = ":>»›→➜➤➔⟩❯▶►|┃│";
     private static final String OPENING = "[({<";
     private static final String CLOSING = "])}>";
 
-    /** Players from Bedrock Edition often have a sign in front of their name. */
     private static final Pattern NAME = Pattern.compile("[.*+]?\\w+");
 
     private final Players players;
@@ -38,7 +32,6 @@ public class SenderFinder implements MessageProcessor {
         this.players = players;
     }
 
-    /** @param pattern for unusual servers, its group "name" or first group is the player; empty for none */
     public void configure(boolean enabled, @NotNull String pattern) {
         this.enabled = enabled;
         this.custom = pattern.isEmpty() ? null : new PatternSearch(Pattern.compile(pattern));
@@ -84,7 +77,6 @@ public class SenderFinder implements MessageProcessor {
             if (links == null) links = links(styled);
             Sender sender = findBefore(index, text, links);
             if (sender != null) return sender;
-            // The message starts here, names after it are only mentioned
             if (character == ':' && depth == 0 && !isTime(text, index)) return null;
         }
         return null;
@@ -96,7 +88,6 @@ public class SenderFinder implements MessageProcessor {
     }
 
     private Sender findBefore(int separator, String text, List<Link> links) {
-        // A link also works for nicknames and for players on other servers
         for (Link link : links.reversed()) {
             if (link.start >= separator) continue;
             if (onlyTags(text, Math.min(link.end, separator), separator)) return link.sender;
@@ -131,7 +122,6 @@ public class SenderFinder implements MessageProcessor {
         return links;
     }
 
-    /** @return whether there are no words except in brackets, and no bracket is still open */
     private static boolean onlyTags(String text, int start, int end) {
         int depth = 0;
         for (int index = start; index < end; index++) {
@@ -139,7 +129,6 @@ public class SenderFinder implements MessageProcessor {
             if (OPENING.indexOf(character) >= 0) {
                 depth++;
             } else if (CLOSING.indexOf(character) >= 0) {
-                // The bracket may also have started before the name, as in "[Alex]"
                 depth = Math.max(0, depth - 1);
             } else if (depth == 0 && Character.isLetterOrDigit(character)) {
                 return false;

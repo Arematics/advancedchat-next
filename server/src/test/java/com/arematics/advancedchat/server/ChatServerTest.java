@@ -21,7 +21,6 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Players are only their names here. */
 class ChatServerTest implements Players<String>, ServerCommand.Answer {
 
     private final Set<String> team = new HashSet<>();

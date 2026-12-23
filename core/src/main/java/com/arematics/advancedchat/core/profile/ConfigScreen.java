@@ -18,7 +18,6 @@ import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Shows what a server suggests and lets the player decide about it. */
 public class ConfigScreen implements UiHandler {
 
     private static final String AUTO_UPDATE = "auto_update";
@@ -43,18 +42,11 @@ public class ConfigScreen implements UiHandler {
         this.translator = translator;
         this.form = new Form("advancedchat.server", translator);
         Profile profile = profiles.profile();
-        // On at first: most players want what the server recommends, also later
         this.autoUpdate = profile == null || profile.server().autoUpdate();
         this.keepChanges = true;
-        // Off at first: a picture from a stranger needs its own yes
         this.showLogo = profiles.isLogoAllowed(config);
     }
 
-    /**
-     * Does nothing if the server has no configuration for the player.
-     *
-     * @param themed whether the screen already looks as the server suggests
-     */
     public static void open(
             @NotNull UiScreens screens,
             @NotNull Profiles profiles,
@@ -102,7 +94,6 @@ public class ConfigScreen implements UiHandler {
         boolean update = profiles.isUpdateAvailable();
 
         List<UiNode> nodes = new ArrayList<>();
-        // The address is known to the mod, the name of the configuration is whatever the server says
         String address = profiles.address().isEmpty() ? form.text("here") : profiles.address();
         String intro = update ? "intro.update" : accepted ? "intro.active" : "intro.new";
         nodes.add(new UiNode.Label(ChatText.of(form.text(intro, address), Form.DESCRIPTION)));
@@ -144,7 +135,6 @@ public class ConfigScreen implements UiHandler {
         cards.add(new UiNode.Card(new UiNode.Label(text)));
     }
 
-    /** The player should know what a tab writes into the input. */
     private String nameOf(ChatTab tab) {
         String name = tab.name();
         if (config.placementOf(tab.id()) != null) name += " (" + form.text("own_window") + ")";

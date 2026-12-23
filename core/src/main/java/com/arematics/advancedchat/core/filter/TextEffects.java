@@ -9,12 +9,10 @@ import com.arematics.advancedchat.api.text.TextSpan;
 import com.arematics.advancedchat.api.text.TextStyle;
 import org.jetbrains.annotations.NotNull;
 
-/** Changes the look of a text. Everything that can be clicked stays clickable. */
 final class TextEffects {
 
     private static final double RAINBOW_LENGTH = 24;
 
-    /** Longer numbers have no Roman form. */
     private static final Pattern NUMBER = Pattern.compile("(?<!\\d)[1-9]\\d{0,3}(?!\\d)");
     private static final int MAX_ROMAN = 3999;
     private static final int[] ROMAN_VALUES = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
@@ -67,7 +65,6 @@ final class TextEffects {
         return channel(angle) << 16 | channel(angle - 2 * Math.PI / 3) << 8 | channel(angle + 2 * Math.PI / 3);
     }
 
-    /** Never gets dark, so the text stays readable. */
     private static int channel(double angle) {
         return (int) Math.round(170 + 85 * Math.cos(angle));
     }

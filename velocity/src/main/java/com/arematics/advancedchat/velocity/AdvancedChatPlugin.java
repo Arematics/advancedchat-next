@@ -77,7 +77,6 @@ public class AdvancedChatPlugin implements AdvancedChatProxy {
         chat.setSetup(setup);
     }
 
-    /** The mod tells which channels it knows when the player arrives, also on every other server. */
     @Subscribe
     public void onChannel(PlayerChannelRegisterEvent event) {
         if (event.getChannels().contains(CHANNEL)) chat.connect(event.getPlayer());
@@ -93,7 +92,6 @@ public class AdvancedChatPlugin implements AdvancedChatProxy {
         chat.disconnect(event.getPlayer());
     }
 
-    /** The whole network is one server for the mod, so only the setups of the proxy count. */
     @Subscribe
     public void onMessage(PluginMessageEvent event) {
         if (!event.getIdentifier().equals(CHANNEL)) return;
@@ -119,7 +117,6 @@ public class AdvancedChatPlugin implements AdvancedChatProxy {
         chat.refresh(player);
     }
 
-    /** Commands do not run on a thread of the network, so reading files here is fine. */
     private void reload(CommandSource source) {
         List<String> problems = new ArrayList<>();
         ServerSetup setup = new SetupFiles(folder, problems::add).readComplete();

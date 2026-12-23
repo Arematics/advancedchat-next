@@ -1,6 +1,5 @@
 package com.arematics.advancedchat.core.layout;
 
-/** Rectangle in GUI pixels. */
 record Bounds(int x, int y, int width, int height) {
 
     int right() {

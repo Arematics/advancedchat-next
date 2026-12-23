@@ -26,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import org.slf4j.helpers.NOPLogger;
 
-/** Uses the chat like a player: reading, scrolling, pointing, clicking and typing. */
 class ChatCheck {
 
     private static final int MANY = 5000;
@@ -245,7 +244,6 @@ class ChatCheck {
         return minecraft.gui.hud.getChat();
     }
 
-    /** A display that cannot draw. */
     private static class Recorder implements ChatDisplay {
 
         private Set<MessageSource> sources = Set.of();

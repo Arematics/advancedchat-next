@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 
-/** Chooses servers for profiles out of the real server list of the game. */
 class ProfileServersCheck {
 
     private static final String FIRST = "play.example.org";

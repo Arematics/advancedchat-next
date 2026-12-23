@@ -15,13 +15,8 @@ import com.arematics.advancedchat.core.server.ServerLink;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Knows all profiles and which one is used. Every server remembers its own choice. What a server suggests becomes a
- * profile after the player has accepted it, and is used there until the player chooses another one.
- */
 public class Profiles implements ServerLink.Receiver {
 
-    /** Single player and the menus count as one server. */
     static final String NO_SERVER = "";
 
     private final List<Profile> profiles;
@@ -60,7 +55,6 @@ public class Profiles implements ServerLink.Receiver {
         save();
     }
 
-    /** @return the profile that is used now, or null if there are no favorites */
     public @Nullable Profile selectNextFavorite() {
         List<Profile> marked = profiles.stream().filter(this::isFavorite).toList();
         if (marked.isEmpty()) return null;
@@ -69,7 +63,6 @@ public class Profiles implements ServerLink.Receiver {
         return active;
     }
 
-    /** Uses the profile on this server from now on. */
     public void select(@NotNull Profile profile) {
         choose(address, profile);
         refresh();
@@ -89,7 +82,6 @@ public class Profiles implements ServerLink.Receiver {
         }
     }
 
-    /** @return the one profile that is used on this server */
     public @NotNull Profile usedOn(@NotNull String address) {
         String chosen = memory(address).chosen();
         return profiles.stream()
@@ -97,12 +89,10 @@ public class Profiles implements ServerLink.Receiver {
                 .findFirst().orElseGet(() -> usedByItself(address));
     }
 
-    /** @return whether another profile would be used on this server without the choice of the player */
     public boolean canGiveUp(@NotNull String address) {
         return !address.equals(this.address) && !usedByItself(address).id().equals(active.id());
     }
 
-    /** @return addresses that have a profile for a reason, not only because every server needs one */
     public @NotNull Set<String> assigned() {
         Set<String> assigned = new HashSet<>();
         servers.forEach((address, memory) -> {
@@ -119,12 +109,10 @@ public class Profiles implements ServerLink.Receiver {
         remember(address, memory.withChosen(offered ? null : profile.id()));
     }
 
-    /** Adds a new profile without any changes and uses it. */
     public void create(@NotNull String name) {
         add(Profile.create(name));
     }
 
-    /** Adds a copy of the current profile and uses it here. All other servers stay with the original. */
     public void duplicate(@NotNull String name) {
         add(active.copy(name));
     }
@@ -138,13 +126,11 @@ public class Profiles implements ServerLink.Receiver {
         if (!name.isBlank() && !active.isStandard()) change(profile -> profile.withName(name.strip()));
     }
 
-    /** Back to how the server wants it, or to the defaults if it is not from a server. */
     public void reset() {
         put(active.reset());
         refresh();
     }
 
-    /** Deletes the profile that is used. Its server does not ask again, but it can still be accepted. */
     public void delete() {
         if (active.isStandard()) return;
 
@@ -172,7 +158,6 @@ public class Profiles implements ServerLink.Receiver {
         change(profile -> profile.withFilters(filters));
     }
 
-    /** Uses what is known about the server right away, so the chat does not change again when its message arrives. */
     public void join(@NotNull String address) {
         this.address = address;
         this.joined = true;
@@ -181,7 +166,6 @@ public class Profiles implements ServerLink.Receiver {
         refresh();
     }
 
-    /** May be called again and again. */
     public void leave() {
         if (!joined) return;
 
@@ -203,7 +187,6 @@ public class Profiles implements ServerLink.Receiver {
 
         Profile profile = profile();
         if (profile != null && profile.server().autoUpdate() && isUpdateAvailable()) {
-            // Also an update the player has seen and left alone, since auto update may have been turned on later
             String logo = config.theme().logo();
             boolean newLogo = logo != null && !logo.equals(profile.server().config().theme().logo());
             update(profile, config, true, false, isLogoAllowed(config));
@@ -217,7 +200,6 @@ public class Profiles implements ServerLink.Receiver {
                 ? !memory().declined().contains(config.id())
                 : profile.equals(active) && !config.revision().equals(profile.server().seen());
         if (!isNew) return;
-        // A screen in the middle of the game would be in the way, so it waits for the next time
         if (atJoin) {
             asking = true;
         } else {
@@ -235,7 +217,6 @@ public class Profiles implements ServerLink.Receiver {
         refresh();
     }
 
-    /** @return true once, when the player should be asked now */
     public boolean takeQuestion() {
         if (!asking) return false;
 
@@ -272,7 +253,6 @@ public class Profiles implements ServerLink.Receiver {
         refresh();
     }
 
-    /** The player does not want what the server suggests. */
     public void decline() {
         ServerConfig config = latest();
         if (config != null && profile() == null) remember(memory().withDeclined(config.id(), true));
@@ -293,7 +273,6 @@ public class Profiles implements ServerLink.Receiver {
         refresh();
     }
 
-    /** @return whether the player has agreed to exactly this logo */
     public boolean isLogoAllowed(@NotNull ServerConfig config) {
         Profile profile = profile();
         String logo = config.theme().logo();
@@ -301,12 +280,10 @@ public class Profiles implements ServerLink.Receiver {
                 && logo.equals(profile.server().config().theme().logo());
     }
 
-    /** @return address of the current server, or an empty text */
     public @NotNull String address() {
         return address;
     }
 
-    /** @return what the server offers, or what is known about it until it answers; null if there is nothing */
     public @Nullable ServerConfig latest() {
         if (offer != null) return offer;
 
@@ -314,7 +291,6 @@ public class Profiles implements ServerLink.Receiver {
         return !joined || profile == null ? null : profile.server().config();
     }
 
-    /** @return the profile made out of {@link #latest()}, or null if the player has not accepted it */
     public @Nullable Profile profile() {
         ServerConfig latest = latest();
         return latest == null ? null : byConfig(latest.id());
@@ -322,11 +298,9 @@ public class Profiles implements ServerLink.Receiver {
 
     public boolean isUpdateAvailable() {
         Profile profile = profile();
-        // A newer mod understands more of the same revision, so the content decides
         return profile != null && offer != null && !offer.equals(profile.server().config());
     }
 
-    /** @return whether the server suggests something the player has not decided about */
     public boolean isUndecided() {
         ServerConfig latest = latest();
         return latest != null && profile() == null && !memory().declined().contains(latest.id());
@@ -334,7 +308,6 @@ public class Profiles implements ServerLink.Receiver {
 
     private void update(Profile profile, ServerConfig config, boolean autoUpdate, boolean keep, boolean showLogo) {
         Map<String, String> settings = new HashMap<>(profile.settings());
-        // What the server has no say in stays in any case
         if (!keep) settings.keySet().removeAll(config.settings().keySet());
 
         Layout layout = ServerTabs.merge(profile.layout(), profile.server().config(), config, keep);
@@ -358,7 +331,6 @@ public class Profiles implements ServerLink.Receiver {
                 .findFirst().orElse(null);
     }
 
-    /** Tells the listener if something else is used now. */
     private void refresh() {
         Profile resolved = usedOn(address);
         if (resolved.equals(active)) return;
@@ -371,7 +343,6 @@ public class Profiles implements ServerLink.Receiver {
         replace(active, change.apply(active));
     }
 
-    /** Whoever changes it this way uses the change already. */
     private void replace(Profile before, Profile changed) {
         if (before.equals(changed)) return;
 

@@ -14,7 +14,6 @@ import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/** Filters in the order they work, with a test for all of them together. Every change applies at once. */
 class FilterListScreen implements UiHandler {
 
     private static final String NEW = "new";
@@ -50,10 +49,6 @@ class FilterListScreen implements UiHandler {
         test.run(filters);
     }
 
-    /**
-     * @param topLevel false for the sub-filters of another one
-     * @param onChange gets all filters of this screen after every change
-     */
     static void open(
             @NotNull FilterScreens context,
             @NotNull String title,
@@ -137,7 +132,6 @@ class FilterListScreen implements UiHandler {
         showRow(target);
     }
 
-    /** Only this row is rebuilt, so a long list stays where the player has scrolled it. */
     private void showRow(int index) {
         view.replace(ROW + index, row(filters.get(index)));
     }

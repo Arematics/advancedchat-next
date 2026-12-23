@@ -155,7 +155,6 @@ class ChatWindowTest {
         assertEquals(0x80FF0000, draw(true).fills().getFirst());
     }
 
-    /** The window is 20 wide, a head takes 10 of it. */
     @Test
     void headStandsInFrontOfTheFirstLineOnly() {
         UUID alex = new UUID(0, 1);
@@ -168,7 +167,6 @@ class ChatWindowTest {
         assertEquals(List.of(alex), canvas.heads());
     }
 
-    /** The time takes 6 of 20, so "hello" does not fit next to it any more and wraps. */
     @Test
     void headStandsBehindTheTime() {
         Settings settings = new Settings();

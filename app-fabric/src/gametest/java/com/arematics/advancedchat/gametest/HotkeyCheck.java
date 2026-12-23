@@ -16,7 +16,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
-/** Presses the real keys while no screen is open. */
 class HotkeyCheck {
 
     private static final Map<String, Integer> ASSIGNED = Map.of(
@@ -25,7 +24,6 @@ class HotkeyCheck {
             "previous_tab", InputConstants.KEY_LEFT,
             "next_tab", InputConstants.KEY_RIGHT
     );
-    /** Nothing is assigned to these at first, so the check uses keys the game does not need. */
     private static final Map<String, Integer> UNASSIGNED = Map.of(
             "chat_moving", InputConstants.KEY_J,
             "always_visible", InputConstants.KEY_H,
@@ -150,7 +148,6 @@ class HotkeyCheck {
                 .findFirst().orElseThrow());
     }
 
-    /** Only the keys that are free at first. */
     private void assign(boolean assigned) {
         UNASSIGNED.forEach((name, code) -> {
             KeyMapping key = key(name);

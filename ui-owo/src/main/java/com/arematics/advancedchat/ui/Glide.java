@@ -3,7 +3,6 @@ package com.arematics.advancedchat.ui;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 
-/** Moves between off and on within a moment instead of jumping. */
 class Glide {
 
     private static final float MILLIS = 120;
@@ -15,7 +14,6 @@ class Glide {
         progress = on ? 1 : 0;
     }
 
-    /** @return from 0 to 1, called once per frame */
     float towards(boolean on) {
         long now = Util.getMillis();
         float step = (now - last) / MILLIS;

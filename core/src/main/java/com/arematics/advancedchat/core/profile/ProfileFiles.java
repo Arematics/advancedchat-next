@@ -18,10 +18,6 @@ import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The profile everybody has is spread over three small files, so most players find their settings where they expect
- * them. All others are in one file.
- */
 public class ProfileFiles {
 
     private static final String NAME = "profiles";
@@ -34,7 +30,6 @@ public class ProfileFiles {
     private final BiConsumer<String, IOException> problems;
     private @Nullable ProfileData written;
 
-    /** @param problems gets the name of the file. What cannot be read starts empty. */
     public ProfileFiles(@NotNull Path folder, @NotNull BiConsumer<String, IOException> problems) {
         this.settings = new SettingsFile(folder.resolve("settings.json"));
         this.layout = new LayoutFile(folder.resolve("layout.json"));
@@ -59,7 +54,6 @@ public class ProfileFiles {
         return written;
     }
 
-    /** A profile that cannot be read, for example from a newer version, does not take the others with it. */
     private @Nullable Others readOthers() throws IOException {
         List<RuntimeException> broken = new ArrayList<>();
         Others stored = others.read(NAME, json -> {
@@ -82,7 +76,6 @@ public class ProfileFiles {
         return stored;
     }
 
-    /** Only touches files whose content is different. */
     public void write(@NotNull ProfileData data) {
         Profile standard = data.profiles().getFirst();
         Profile before = written == null ? null : written.profiles().getFirst();
@@ -124,7 +117,6 @@ public class ProfileFiles {
         private Others {
             profiles = profiles == null ? List.of() : List.copyOf(profiles);
             servers = Map.copyOf(servers);
-            // Files of older versions have none
             favorites = favorites == null ? Set.of() : Set.copyOf(favorites);
         }
 

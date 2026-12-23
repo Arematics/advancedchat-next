@@ -11,10 +11,6 @@ import com.arematics.advancedchat.api.ui.UiTheme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The line above an open window: its tabs, a button for something new, free room to move it, the menu of the window and
- * a grip to resize it. Tabs always show their whole name. If there are too many, arrows lead to the others.
- */
 class TabBar {
 
     static final int HEIGHT = 16;
@@ -31,16 +27,13 @@ class TabBar {
     private static final int ARROW_HEIGHT = 5;
     private static final int PIN_ROOM = 7;
 
-    /** Always left free, so a window full of tabs can still be moved. A single tab moves its window itself. */
     private static final int HANDLE_WIDTH = 10;
-
 
     private final Bounds bounds;
     private final boolean locked;
     private final UiTheme theme;
     private final List<Label> labels;
     private final List<Integer> widths = new ArrayList<>();
-    /** Only the tabs that are visible. */
     private final List<Item> items = new ArrayList<>();
     private final boolean scrollable;
     private final int tabsRoom;
@@ -50,7 +43,6 @@ class TabBar {
     private final int addX;
     private final int menuX;
 
-    /** @param wantedStart index of the first visible tab, or -1 to make sure that the active one is visible */
     TabBar(
             @NotNull Bounds window,
             boolean locked,
@@ -93,7 +85,6 @@ class TabBar {
         this.addX = x;
     }
 
-    /** @param pointerX outside of the bar if nothing should react to the mouse */
     void draw(@NotNull Canvas canvas, boolean current, int pointerX, int pointerY) {
         canvas.fill(bounds.x(), bounds.y(), bounds.width(), HEIGHT, theme.background());
         String pointed = tabAt(pointerX, pointerY);
@@ -115,7 +106,6 @@ class TabBar {
         if (!locked) drawGrip(canvas, isGrip(pointerX, pointerY) ? Palette.TEXT : Palette.MUTED_TEXT);
     }
 
-    /** Shows where a held tab would go. */
     void drawDrop(@NotNull Canvas canvas, int pointerX, @NotNull String dropped) {
         int position = visibleBefore(pointerX, dropped);
         List<Item> others = items.stream().filter(item -> !item.label.tab.equals(dropped)).toList();
@@ -124,7 +114,6 @@ class TabBar {
         canvas.fill(x, bounds.y() + 1, 2, HEIGHT - 2, theme.accent());
     }
 
-    /** @return the tab at the point, or null */
     @Nullable String tabAt(int x, int y) {
         if (!bounds.contains(x, y)) return null;
         return items.stream()
@@ -137,19 +126,16 @@ class TabBar {
         return scrollable;
     }
 
-    /** @return -1 for the arrow to the left, 1 for the one to the right, otherwise 0 */
     int arrowAt(int x, int y) {
         if (!scrollable || !bounds.contains(x, y)) return 0;
         if (x >= leftX && x < leftX + ARROW_WIDTH) return -1;
         return x >= rightX && x < rightX + ARROW_WIDTH ? 1 : 0;
     }
 
-    /** @return the tab that comes first after moving on by some tabs */
     @NotNull String startAfter(int steps) {
         return labels.get(Math.clamp(first + steps, 0, lastStart())).tab;
     }
 
-    /** @return the tab that has to come first so this one is visible, moving as little as possible */
     @NotNull String startShowing(@NotNull String tab) {
         return labels.get(startShowing(first, indexOf(tab))).tab;
     }
@@ -170,7 +156,6 @@ class TabBar {
         return bounds.contains(x, y);
     }
 
-    /** @return where a tab dropped here belongs, not counting the dropped one itself */
     int positionAt(int x, @NotNull String dropped) {
         boolean isBefore = labels.subList(0, first).stream().anyMatch(label -> label.tab.equals(dropped));
         return first - (isBefore ? 1 : 0) + visibleBefore(x, dropped);
@@ -200,7 +185,6 @@ class TabBar {
         return wanted;
     }
 
-    /** @return the last start that leaves no room unused */
     private int lastStart() {
         return scrollable ? startShowing(0, labels.size() - 1) : 0;
     }
@@ -209,7 +193,6 @@ class TabBar {
         return widths.subList(from, to + 1).stream().mapToInt(Integer::intValue).sum() + (to - from) * GAP;
     }
 
-    /** Stands out if there is something unread in its direction. */
     private void drawArrow(Canvas canvas, int direction, boolean pointed) {
         List<Label> hidden = direction < 0 ? labels.subList(0, first)
                                            : labels.subList(first + items.size(), labels.size());

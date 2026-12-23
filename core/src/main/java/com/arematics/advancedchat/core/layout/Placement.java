@@ -2,25 +2,12 @@ package com.arematics.advancedchat.core.layout;
 
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Where a window is. The position is a share of the free room, so a window at an edge stays there when the size of the
- * game changes.
- *
- * @param x           0 is the left edge, 1 the right one
- * @param y           0 is the upper edge, 1 the lower one
- * @param width       GUI pixels
- * @param height      GUI pixels without the tab bar
- * @param widthShare  share of the screen that is used instead of the width, or 0
- * @param heightShare share of the screen that is used instead of the height, or 0
- */
 public record Placement(double x, double y, int width, int height, double widthShare, double heightShare) {
 
     static final int MIN_WIDTH = 80;
     static final int MIN_HEIGHT = 27;
 
-    /** Keeps the input line free. */
     static final int BOTTOM_MARGIN = 16;
-    /** Where the chat of the game ends. Somebody who cannot see the screen should not cover the hotbar. */
     private static final int HOTBAR_MARGIN = 40;
 
     public Placement {
@@ -36,12 +23,10 @@ public record Placement(double x, double y, int width, int height, double widthS
         this(x, y, width, height, 0, 0);
     }
 
-    /** For somebody who does not know the size of the screen. */
     public static @NotNull Placement ofShares(double x, double y, double width, double height) {
         return new Placement(x, y, 0, 0, width, height);
     }
 
-    /** @param bounds may reach beyond the screen */
     static @NotNull Placement of(@NotNull Bounds bounds, int screenWidth, int screenHeight) {
         return new Placement(
                 share(bounds.x(), screenWidth - bounds.width()),
@@ -50,7 +35,6 @@ public record Placement(double x, double y, int width, int height, double widthS
         );
     }
 
-    /** @return the window with its tab bar */
     @NotNull Bounds bounds(int screenWidth, int screenHeight) {
         int room = Math.max(MIN_HEIGHT, screenHeight - (heightShare > 0 ? HOTBAR_MARGIN : BOTTOM_MARGIN));
         int shownWidth = Math.min(Math.max(width, (int) Math.round(widthShare * screenWidth)), screenWidth);

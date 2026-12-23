@@ -7,7 +7,6 @@ import com.arematics.advancedchat.core.filter.FilterTabs;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Lets the filter screens use the tabs of the chat. */
 public class LayoutFilterTabs implements FilterTabs {
 
     private final ChatLayout chat;

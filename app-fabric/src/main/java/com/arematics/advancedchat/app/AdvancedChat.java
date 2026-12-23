@@ -78,10 +78,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
-/** Connects the pure modules with the adapters. */
 public class AdvancedChat {
 
-    /** Filters can ask for the sender, so it has to be known before. */
     private static final int SENDER_ORDER = 0;
     private static final int FILTER_ORDER = 100;
 
@@ -211,7 +209,6 @@ public class AdvancedChat {
     }
 
     public void openServerConfig() {
-        // The settings may be open and have changes the screen asks about
         applySettings();
         ConfigScreen.open(screens, profiles, I18n::get, settings.get(ChatSettings.SERVER_THEME));
     }
@@ -220,7 +217,6 @@ public class AdvancedChat {
         ServersScreen.open(screens, profiles, servers, I18n::get, () -> settingsRefresh.run());
     }
 
-    /** Servers behind a proxy are one server: the connection stays, so changing between them means nothing here. */
     void joinServer(Connection connection) {
         if (connection == this.connection) return;
 
@@ -233,7 +229,6 @@ public class AdvancedChat {
     }
 
     void tick() {
-        // The event for leaving comes from another thread, and the game drops waiting tasks while it disconnects
         if (connection != null && !connection.isConnected()) {
             connection = null;
             profiles.leave();
@@ -242,12 +237,10 @@ public class AdvancedChat {
         if (isPlaying() && profiles.takeQuestion()) openServerConfig();
     }
 
-    /** @return whether the player is in a world without any screen */
     boolean isPlaying() {
         return minecraft.player != null && minecraft.gui.screen() == null;
     }
 
-    /** @return whether messages stay now */
     boolean toggleAlwaysVisible() {
         boolean visible = !settings.get(ChatSettings.ALWAYS_VISIBLE);
         settings.choose(ChatSettings.ALWAYS_VISIBLE, Boolean.toString(visible));
@@ -302,7 +295,6 @@ public class AdvancedChat {
         profiles.setFilters(changed);
     }
 
-    /** @return an empty text in single player */
     private static String serverAddress(Minecraft minecraft) {
         ServerData server = minecraft.getCurrentServer();
         return server == null ? "" : server.ip;

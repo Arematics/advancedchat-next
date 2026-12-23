@@ -18,7 +18,6 @@ import com.arematics.advancedchat.api.text.TextStyle;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** A view on the history. Wrapped lines are cached and only the visible ones are drawn. */
 public class ChatWindow implements HistoryListener {
 
     private static final int FADE_STEPS = 10;
@@ -40,7 +39,6 @@ public class ChatWindow implements HistoryListener {
     private final LineWrapper wrapper;
     private final InstantSource clock;
     private final List<Line> lines = new ArrayList<>();
-    /** Arrived below what the player is reading. */
     private final Set<UUID> unread = new HashSet<>();
     private ChatStyle style;
     private Predicate<ChatMessage> filter = message -> true;
@@ -77,7 +75,6 @@ public class ChatWindow implements HistoryListener {
             width = area.width();
             history.messages().forEach(message -> lines.addAll(wrap(message)));
         }
-        // Opening and closing the chat changes how many lines fit
         scroll(0);
 
         Instant now = clock.instant();
@@ -90,24 +87,20 @@ public class ChatWindow implements HistoryListener {
         if (area.focused()) drawScrollbar(canvas, area);
     }
 
-    /** @return the message at a height on the canvas, or null */
     public @Nullable ChatMessage messageAt(@NotNull ChatArea area, double y) {
         int row = (int) Math.floor((area.bottom() - y) / area.lineHeight());
         int index = lines.size() - 1 - scrolled - row;
         return row < 0 || row >= page || index < 0 ? null : lines.get(index).message;
     }
 
-    /** Highlights one message, or none. */
     public void mark(@Nullable ChatMessage message) {
         marked = message;
     }
 
-    /** Shows old messages again for a while, as if they had just arrived. */
     public void reveal() {
         revealed = clock.instant();
     }
 
-    /** @param amount positive to see older messages */
     public void scroll(int amount) {
         scrolled = Math.clamp(scrolled + (long) amount, 0, Math.max(0, lines.size() - page));
         if (scrolled == 0) unread.clear();
@@ -117,7 +110,6 @@ public class ChatWindow implements HistoryListener {
         return scrolled > 0;
     }
 
-    /** @return messages that arrived below what the player is reading */
     public int unread() {
         return unread.size();
     }
@@ -140,7 +132,6 @@ public class ChatWindow implements HistoryListener {
         lines.addAll(added);
         if (scrolled == 0) return;
 
-        // Keep showing what the player is reading
         scrolled += added.size();
         unread.add(message.id());
     }
@@ -171,7 +162,6 @@ public class ChatWindow implements HistoryListener {
         scroll(belowView ? difference : 0);
     }
 
-    /** Waits for the next frame, so hidden windows cost nothing. */
     private void rebuild() {
         width = 0;
         lines.clear();
@@ -179,7 +169,6 @@ public class ChatWindow implements HistoryListener {
     }
 
     private List<Line> wrap(ChatMessage message) {
-        // The width is unknown until the first frame, which then builds all lines
         if (width == 0 || !filter.test(message)) return List.of();
 
         ChatText time = style.time(message.receivedAt());
@@ -195,7 +184,6 @@ public class ChatWindow implements HistoryListener {
         }
 
         int room = HEAD_SIZE + HEAD_GAP;
-        // Only without a time is there a column of heads that the text should not run into
         int indent = time.spans().isEmpty() ? room : 0;
         long headLine = plain.substring(0, start).lines().count();
         List<Line> wrapped = new ArrayList<>();
@@ -205,17 +193,11 @@ public class ChatWindow implements HistoryListener {
         return wrapped;
     }
 
-    /**
-     * Servers put empty lines around a message to set it apart. The time would stand alone in the first one.
-     *
-     * @return where the text begins, or 0 if it has several lines, which look better below the time
-     */
     private int startOfOnlyLine(String text) {
         String content = text.strip();
         return content.isEmpty() || content.contains("\n") ? 0 : text.lastIndexOf('\n', text.indexOf(content)) + 1;
     }
 
-    /** The times of all messages stay below each other, so the head comes after it. */
     private Head head(UUID player, ChatText time, ChatText line) {
         int end = Math.min(time.plain().length(), line.plain().length());
         ChatText before = line.slice(0, end);
@@ -223,7 +205,6 @@ public class ChatWindow implements HistoryListener {
         return new Head(player, before, left, line.slice(end, line.plain().length()));
     }
 
-    /** Players known only by their name have none, since nobody can tell their skin. */
     private @Nullable UUID headOf(ChatMessage message) {
         return style.heads() && message.sender() != null ? message.sender().id() : null;
     }
@@ -281,7 +262,6 @@ public class ChatWindow implements HistoryListener {
         return Math.round(opacity * 255) << 24 | rgb;
     }
 
-    /** @param head only in the first line of a message */
     private record Line(ChatMessage message, ChatText text, int indent, @Nullable Head head) {
 
         private boolean belongsTo(ChatMessage other) {
@@ -290,7 +270,6 @@ public class ChatWindow implements HistoryListener {
 
     }
 
-    /** @param left where it is, which is also the width of the text before it */
     private record Head(UUID player, ChatText before, int left, ChatText after) {
 
     }

@@ -20,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
 
-/** Valid for one frame only. Uses the transformation that is active when it is created. */
 public class GuiCanvas implements Canvas {
 
     private static final int TOOLTIP_WIDTH = 210;
@@ -129,10 +128,6 @@ public class GuiCanvas implements Canvas {
         };
     }
 
-    /**
-     * @param active     whether texts and indicators react to the mouse
-     * @param insertions whether a click would insert text, such as a player name
-     */
     public record Pointer(int x, int y, boolean active, boolean insertions) {
 
         public static final Pointer NONE = new Pointer(0, 0, false, false);
