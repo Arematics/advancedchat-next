@@ -3,6 +3,7 @@ package com.arematics.advancedchat.core.layout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,6 +35,7 @@ class ChatLayoutTest {
     private static final int MENU = 92;
     private static final int LEFT = 5;
     private static final int RIGHT = 60;
+    private static final Placement ASIDE = new Placement(1, 1, 150, 80);
 
     private final MessageHistory history = new MessageHistory(100, 0);
     private final Actions actions = new Actions();
@@ -532,6 +534,68 @@ class ChatLayoutTest {
 
     private List<String> shownTabs() {
         return draw(0, 0).stream().filter(text -> text.equals("all") || text.startsWith("t-")).toList();
+    }
+
+    @Test
+    void anotherProfileBeginsInItsMainWindow() {
+        chat.setLayout(Layout.of(LayoutTest.tab("main")).add(team(), 0).detach("team", ASIDE).activate("main"));
+
+        assertEquals("", chat.startInput(""));
+    }
+
+    @Test
+    void deletingATabStaysInItsWindow() {
+        chat.setLayout(chat.layout().add(team(), 0).add(LayoutTest.tab("last"), 0).detach("last", ASIDE));
+        click(tabX("team"), BAR);
+        assertEquals("/tc ", chat.startInput(""));
+        chat.setLayout(chat.layout().activate("trade").remove("team"));
+
+        assertEquals("/trade ", chat.startInput(""));
+    }
+
+    @Test
+    void menuClosesIfTheTabsBelowItChange() {
+        chat.press(tabX("trade"), BAR, false);
+        assertTrue(draw(0, 0).contains("advancedchat.tab.menu.detach"));
+        chat.setLayout(chat.layout().remove("trade"));
+
+        assertFalse(draw(0, 0).contains("advancedchat.tab.menu.detach"));
+    }
+
+    @Test
+    void heldTabCanDisappear() {
+        chat.press(tabX("trade"), BAR, true);
+        chat.drag(200, 100);
+        Layout without = chat.layout().remove("trade");
+        chat.setLayout(without);
+        draw(200, 100);
+        chat.release(200, 100);
+
+        assertEquals(without, chat.layout());
+    }
+
+    @Test
+    void nothingIsUnreadThatATabDoesNotShowAnyMore() {
+        add("sell wood", "sell stone");
+        chat.setLayout(chat.layout().update(chat.layout().tab("trade").withText("stone")));
+        assertTrue(draw(0, 0).contains("1"));
+        chat.setLayout(chat.layout().update(chat.layout().tab("trade").withText("iron")));
+
+        assertNull(chat.showNextUnread());
+    }
+
+    @Test
+    void movedWindowIsStoredIfTheChatClosesBeforeItIsReleased() {
+        chat.press(RIGHT, BAR, true);
+        chat.drag(RIGHT + 30, BAR - 20);
+        assertNotNull(window(0).placement());
+        record(false);
+
+        assertEquals(chat.layout(), actions.saved);
+    }
+
+    private static ChatTab team() {
+        return new ChatTab("team", "Team", TabMatch.CONTAINS, "tc", "/tc ", true, List.of());
     }
 
     private void click(int x, int y) {

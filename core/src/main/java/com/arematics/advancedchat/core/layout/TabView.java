@@ -1,8 +1,8 @@
 package com.arematics.advancedchat.core.layout;
 
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import com.arematics.advancedchat.api.message.ChatMessage;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 class TabView implements HistoryListener {
 
     private final ChatWindow content;
-    private final Set<UUID> unread = new HashSet<>();
+    private final Map<UUID, ChatMessage> unread = new HashMap<>();
     private Predicate<ChatMessage> filter = message -> true;
     private Instant seenUntil;
     private boolean active;
@@ -34,6 +34,7 @@ class TabView implements HistoryListener {
 
     void setFilter(@NotNull Predicate<ChatMessage> filter) {
         this.filter = filter;
+        unread.values().removeIf(filter.negate());
         content.setFilter(filter);
     }
 
@@ -66,7 +67,7 @@ class TabView implements HistoryListener {
     private void count(ChatMessage message) {
         // After a server switch known messages are added again, they are not new
         if (active || !message.receivedAt().isAfter(seenUntil) || !filter.test(message)) return;
-        unread.add(message.id());
+        unread.put(message.id(), message);
     }
 
 }

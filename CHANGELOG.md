@@ -4,6 +4,15 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+### Fixed
+
+- After joining a server with its own setup, the chat starts in the main window. Before, it started in the last one, so the
+  input could already contain the start text of another tab. The same happened after deleting a tab.
+- No more error if an update of a server removes a tab while you hold it or its menu is open
+- Tabs do not count messages as unread any more that they no longer show, for example after changing what they search for
+- A window stays where you moved it, even if the chat closes while you are still holding it
+- The number at the arrow down does not count deleted messages any more
+
 ## 0.2.1-beta.1
 
 This is a beta and not final yet. Expect bugs, and that files and the API still change.

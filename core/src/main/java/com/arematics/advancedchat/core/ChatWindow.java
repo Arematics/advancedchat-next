@@ -4,7 +4,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import com.arematics.advancedchat.api.message.ChatMessage;
@@ -38,12 +40,13 @@ public class ChatWindow implements HistoryListener {
     private final LineWrapper wrapper;
     private final InstantSource clock;
     private final List<Line> lines = new ArrayList<>();
+    /** Arrived below what the player is reading. */
+    private final Set<UUID> unread = new HashSet<>();
     private ChatStyle style;
     private Predicate<ChatMessage> filter = message -> true;
     private int width;
     private int page = 1;
     private int scrolled;
-    private int unread;
     private @Nullable ChatMessage marked;
     private Instant revealed = Instant.MIN;
 
@@ -107,7 +110,7 @@ public class ChatWindow implements HistoryListener {
     /** @param amount positive to see older messages */
     public void scroll(int amount) {
         scrolled = Math.clamp(scrolled + (long) amount, 0, Math.max(0, lines.size() - page));
-        if (scrolled == 0) unread = 0;
+        if (scrolled == 0) unread.clear();
     }
 
     public boolean isScrolled() {
@@ -116,12 +119,12 @@ public class ChatWindow implements HistoryListener {
 
     /** @return messages that arrived below what the player is reading */
     public int unread() {
-        return unread;
+        return unread.size();
     }
 
     public void scrollToEnd() {
         scrolled = 0;
-        unread = 0;
+        unread.clear();
     }
 
     public void setFilter(@NotNull Predicate<ChatMessage> filter) {
@@ -139,7 +142,7 @@ public class ChatWindow implements HistoryListener {
 
         // Keep showing what the player is reading
         scrolled += added.size();
-        unread++;
+        unread.add(message.id());
     }
 
     @Override
@@ -149,6 +152,7 @@ public class ChatWindow implements HistoryListener {
 
     @Override
     public void onRemoved(@NotNull ChatMessage message) {
+        unread.remove(message.id());
         replace(message, List.of());
     }
 

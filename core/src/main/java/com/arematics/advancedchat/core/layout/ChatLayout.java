@@ -3,6 +3,7 @@ package com.arematics.advancedchat.core.layout;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -93,11 +94,24 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         if (changed.equals(layout)) return;
 
         boolean sameTabs = changed.tabs().equals(layout.tabs());
+        List<String> neighbors = currentWindow().tabs();
         layout = changed;
-        if (layout.tab(current) == null) current = layout.windows().getLast().active();
+        // A server may change the tabs at any time, also while one of them is held or its menu is open
+        closeMenu();
+        if (layout.tab(current) == null) {
+            drag = null;
+            current = activeNextTo(neighbors);
+        }
         if (!sameTabs) updateFilters();
         updateActive();
         actions.save(layout);
+    }
+
+    /** @return the visible tab of the window these tabs are in, or of the first window if all of them are gone */
+    private String activeNextTo(List<String> tabs) {
+        return layout.windows().stream()
+                .filter(window -> !Collections.disjoint(window.tabs(), tabs))
+                .findFirst().orElse(layout.windows().getFirst()).active();
     }
 
     /** Needed when the filters have changed, tabs can depend on them. */
@@ -190,6 +204,8 @@ public class ChatLayout implements ChatDisplay, HistoryListener {
         this.frame = frame;
         boolean focused = frame.area().focused();
         if (!focused) {
+            // The button cannot be released any more, but the window has already moved
+            if (drag != null && drag.started() && drag.tab() == null) actions.save(layout);
             drag = null;
             closeMenu();
         }

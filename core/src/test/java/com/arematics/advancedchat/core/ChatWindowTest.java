@@ -95,6 +95,20 @@ class ChatWindowTest {
     }
 
     @Test
+    void deletedMessagesAreNotUnread() {
+        for (int number = 0; number < 30; number++) add("line " + number);
+        draw(true);
+        window.scroll(5);
+        add("one", "two");
+        assertEquals(2, window.unread());
+        history.remove(history.messages().getLast());
+        assertEquals(1, window.unread());
+        history.remove(history.messages().getFirst());
+
+        assertEquals(1, window.unread());
+    }
+
+    @Test
     void wrapsAgainWhenTheWidthChanges() {
         add("hello world");
         assertEquals(List.of("hello world"), shown());
