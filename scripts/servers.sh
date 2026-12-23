@@ -3,7 +3,7 @@
 # Builds and checksums are pinned, those of Paper in versions/<version>/version.properties.
 set -euo pipefail
 
-VELOCITY="35a5596a5468a035d8a32c8de5ebb0dc6b8d8f0cc3ff5169d514aca762af8aa8/velocity-4.2.0-30.jar"
+VELOCITY="b42e65870c967e066c4ec464fcebfa115658facb676e0cce6077116b094e0b78/velocity-4.4.1-1.jar"
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 folder="$root/.servers"

@@ -5,7 +5,7 @@ anything. There is one for a proxy and one for a server without a proxy:
 
 | You have | Install | Files are in |
 |---|---|---|
-| A network with Velocity | `advancedchat-next-velocity-<version>.jar`, only on the proxy | `plugins/advancedchat-next` |
+| A network with Velocity | `advancedchat-next-velocity-<version>.jar`, only on the proxy. Minecraft 26.4 needs a Velocity that knows it, for example 4.4.1 | `plugins/advancedchat-next` |
 | One server without a proxy | `advancedchat-next-paper-mc26.4-<version>.jar`, the one for your Minecraft version | `plugins/AdvancedChatNext` |
 
 ```bash
