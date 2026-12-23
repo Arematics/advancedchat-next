@@ -68,7 +68,7 @@
   "advancedchat.tab.start_input": "Starttext",
   "advancedchat.tab.start_input.description": "Steht beim Öffnen des Chats schon da",
   "advancedchat.tab.exclusive": "Nur hier",
-  "advancedchat.tab.exclusive.description": "Blendet diese Nachrichten in anderen Tabs aus",
+  "advancedchat.tab.exclusive.description": "Blendet diese Nachrichten in anderen Tabs aus. Passen mehrere, bekommt sie der erste.",
   "advancedchat.tab.scale": "Textgröße",
   "advancedchat.tab.scale.description": "Nur für diesen Tab, in Prozent",
   "advancedchat.tab.delete": "Tab löschen",

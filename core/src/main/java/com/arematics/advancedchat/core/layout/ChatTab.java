@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
  * @param name       may be empty, such a tab is named after its messages in the language of the game
  * @param text       searched text or pattern, ignored by a {@link TabMatch} that needs none
  * @param startInput put into the empty input, for example "/msg Alex "
- * @param exclusive  whether its messages disappear from all other tabs
+ * @param exclusive  whether its messages disappear from all other tabs; if several want one, the first gets it
  * @param filters    ids of the filters whose messages it shows, only used by {@link TabMatch#FILTER}
  * @param scale      size of its text in percent of the chat scale of the game
  * @param pinned     whether it stays in front of the other tabs and cannot be moved or deleted by accident

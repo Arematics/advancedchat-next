@@ -68,7 +68,7 @@
   "advancedchat.tab.start_input": "Start text",
   "advancedchat.tab.start_input.description": "Already written when you open the chat",
   "advancedchat.tab.exclusive": "Only here",
-  "advancedchat.tab.exclusive.description": "Hides these messages in other tabs",
+  "advancedchat.tab.exclusive.description": "Hides these messages in other tabs. If several want one, the first gets it.",
   "advancedchat.tab.scale": "Text size",
   "advancedchat.tab.scale.description": "Only for this tab, in percent",
   "advancedchat.tab.delete": "Delete tab",

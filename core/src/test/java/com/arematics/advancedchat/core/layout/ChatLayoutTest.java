@@ -107,6 +107,25 @@ class ChatLayoutTest {
     }
 
     @Test
+    void onlyTheFirstExclusiveTabGetsAMessage() {
+        chat.add(new ChatTab("wood", "Wood", TabMatch.CONTAINS, "wood", "", true, List.of()));
+        click(tabX("all"), BAR);
+        add("sell wood");
+
+        assertEquals("Trade", chat.showNextUnread());
+        assertNull(chat.showNextUnread());
+        assertTrue(draw(0, 0).contains("sell wood"));
+        click(tabX("wood"), BAR);
+        assertFalse(draw(0, 0).contains("sell wood"));
+
+        // The order in the bar decides
+        chat.setLayout(chat.layout().move("wood", 0, 0));
+        assertTrue(draw(0, 0).contains("sell wood"));
+        click(tabX("trade"), BAR);
+        assertFalse(draw(0, 0).contains("sell wood"));
+    }
+
+    @Test
     void knownMessagesAreNotUnreadAfterAServerSwitch() {
         add("sell 1");
         click(tabX("trade"), BAR);
