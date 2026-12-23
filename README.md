@@ -21,7 +21,8 @@
 > **This project is AI-managed.** Code, tests, texts and the logo are made and maintained by AI (Claude) under human
 > direction. Please keep that in mind when you use it, review it or contribute.
 >
-> **Status:** beta, not final yet. Files and the API can still change.
+> **Status:** released. Your settings and the setups of servers keep working after updates. The API for extensions can still
+> change until version 1.0.
 
 ## What it can do
 
@@ -108,9 +109,6 @@ You need [JDK 25](https://adoptium.net). This starts the game with the mod:
 
 ## Supported Minecraft versions
 
-> [!IMPORTANT]
-> AdvancedChat Next is in **beta** and not final yet. Expect bugs, and that files and the API still change.
-
 Every Minecraft version is supported until **six months after its release**, the newest one we have at least until the next
 one is ready. Minecraft has four larger versions a year, so there are two or three at the same time.
 
@@ -149,7 +147,7 @@ Minecraft changes with every version. Only the adapters know it, everything else
 - [docs/releasing.md](docs/releasing.md): how a version is released
 - [CHANGELOG.md](CHANGELOG.md): what has changed
 
-A chat log and macros are not planned for the first version.
+A chat log and macros are not planned for now.
 
 ## Credits and license
 

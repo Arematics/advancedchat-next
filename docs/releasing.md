@@ -50,7 +50,7 @@ turn on the note about AI-generated content. Screenshots of the game show the re
 
 ## Before the first public release
 
-- [ ] Choose the final name and ids, changing them later breaks settings and servers
+- [x] Choose the final name and ids, changing them later breaks settings and servers
 - [x] Tell the author of the community continuation of AdvancedChat about the project
 - [ ] Try it on Windows and Linux, with other common mods and on public servers
 - [ ] Turn on private vulnerability reports in the settings of the repository

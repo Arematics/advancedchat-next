@@ -4,6 +4,11 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+## 0.3.0
+
+The first full release, for Minecraft 26.3 and 26.4. The betas are over: your settings, profiles and the setups of servers
+keep working after updates.
+
 ### Added
 
 - **Minecraft 26.4.** Every release now has one file for each Minecraft version, look for `mc26.3` or `mc26.4` in its name.

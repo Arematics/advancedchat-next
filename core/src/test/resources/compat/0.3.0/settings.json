@@ -1,0 +1,86 @@
+{
+  "look.heads": [
+    "true",
+    "false"
+  ],
+  "look.visible_seconds": [
+    "1",
+    "60"
+  ],
+  "look.always_visible": [
+    "true",
+    "false"
+  ],
+  "look.background": [
+    "#12ABef"
+  ],
+  "look.indicators": [
+    "true",
+    "false"
+  ],
+  "look.server_theme": [
+    "true",
+    "false"
+  ],
+  "time.enabled": [
+    "true",
+    "false"
+  ],
+  "time.format": [
+    "HH:mm",
+    "HH:mm:ss",
+    "[HH:mm]",
+    "[HH:mm:ss]",
+    "hh:mm a"
+  ],
+  "time.color": [
+    "#12ABef"
+  ],
+  "players.highlight_name": [
+    "true",
+    "false"
+  ],
+  "players.name_color": [
+    "#12ABef"
+  ],
+  "players.name_sound": [
+    "true",
+    "false"
+  ],
+  "players.find_sender": [
+    "true",
+    "false"
+  ],
+  "players.pattern": [
+    "",
+    "(?<name>\\w+): "
+  ],
+  "input.shortcodes": [
+    "true",
+    "false"
+  ],
+  "input.mentions": [
+    "true",
+    "false"
+  ],
+  "input.calculator": [
+    "true",
+    "false"
+  ],
+  "input.color_codes": [
+    "true",
+    "false"
+  ],
+  "history.size": [
+    "100",
+    "10000"
+  ],
+  "history.stack_range": [
+    "0",
+    "20"
+  ],
+  "history.clear_on_leave": [
+    "true",
+    "false"
+  ]
+}
