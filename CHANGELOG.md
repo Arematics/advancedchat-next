@@ -16,6 +16,11 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 - Settings, tabs and filters fit more on the screen. Point at a name to see its explanation
 
+### Fixed
+
+- *Only here* now means it: if several of these tabs match a message, only the first one shows and counts it. Before, it was in
+  all of them and unread several times. Move a tab further to the left to give it priority
+
 ## 0.2.1-beta.1
 
 This is a beta and not final yet. Expect bugs, and that files and the API still change.

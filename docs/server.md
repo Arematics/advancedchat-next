@@ -68,8 +68,9 @@ A setup can have five windows, and a tab can be in one of them. Without `x` and 
 the first one in the lower left. Players can move everything. A window moves back when an update changes its place and the
 player does not keep the own changes.
 
-With `exclusive: true` the messages of a tab only appear there and in other exclusive tabs. That is useful for a second
-window, so nothing is shown twice.
+With `exclusive: true` the messages of a tab only appear there. That is useful for a second window, so nothing is shown
+twice. If several exclusive tabs match a message, only the first one gets it, in the order of the windows and their tabs. Up
+to version 0.2.1-beta.1 all of them got it, so better use patterns that do not overlap.
 
 The texts of a filter can have up to 1000 characters.
 
