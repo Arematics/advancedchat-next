@@ -121,7 +121,8 @@ one is ready. Minecraft has four larger versions a year, so there are two or thr
 
 - Supported means: every release contains a mod and a Paper plugin for each of these versions, with the same features and
   fixes. There is one Velocity plugin for all of them.
-- Small updates such as 26.4.1 belong to their version. Only the latest one is tested.
+- Small updates such as 26.4.1 belong to their version, the files for 26.4 are for all of them. Only the latest one is
+  tested.
 - A new Minecraft version follows as soon as Fabric API exists for it.
 - Afterwards the version gets no updates any more. Its last file stays available.
 

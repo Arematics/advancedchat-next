@@ -1,7 +1,8 @@
 #!/bin/sh
 # Uploads the jars of a release to Modrinth: the mod and the Paper plugin once for each Minecraft version, the Velocity
 # plugin once for all of them. Needs MODRINTH_TOKEN with the scope VERSION_CREATE and MODRINTH_PROJECT.
-# Only prints what it would send if DRY_RUN is set.
+# Every file is offered for all small updates of its version, so 26.4 also for 26.4.1. Only prints what it would send if
+# DRY_RUN is set.
 set -eu
 
 version=$1
@@ -40,10 +41,17 @@ upload() {
 }
 
 fabric_api='[{"project_id": "P7dR8mSH", "dependency_type": "required"}]'
+known_games=$(curl --fail --silent --show-error --user-agent "Arematics/advancedchat-next" \
+    https://api.modrinth.com/v2/tag/game_version)
 every_game=
 for file in "$versions"/*/version.properties; do
     mc=$(basename "$(dirname "$file")")
-    game=$(sed -n 's/^minecraft_version=//p' "$file")
+    game=$(printf '%s' "$known_games" | jq -r --arg mc "$mc" \
+        '[.[] | select(.version_type == "release") | .version | select(. == $mc or startswith($mc + "."))] | join(" ")')
+    if [ -z "$game" ]; then
+        echo "Modrinth does not know Minecraft $mc" >&2
+        exit 1
+    fi
     every_game="${every_game:+$every_game }$game"
     upload fabric "AdvancedChat Next $version for $mc" "$version+fabric-mc$mc" "$game" \
         "$folder/advancedchat-next-fabric-mc$mc-$version.jar" "$fabric_api"
