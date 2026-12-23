@@ -1,7 +1,7 @@
 #!/bin/sh
 # Uploads the jars of a release to Modrinth: the mod and the Paper plugin once for each Minecraft version, the Velocity
 # plugin once for all of them. Needs MODRINTH_TOKEN with the scope VERSION_CREATE and MODRINTH_PROJECT.
-# Every file is offered for all small updates of its version, so 26.4 also for 26.4.1. Only prints what it would send if
+# Modrinth lists patch versions separately, so every file is offered for all of them. Only prints what it would send if
 # DRY_RUN is set.
 set -eu
 

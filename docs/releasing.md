@@ -40,7 +40,7 @@ Actions are pinned to a commit, since a tag of an action can be changed by other
 |---|---|
 | GitHub Releases | Works with the tag: mod and Paper plugin for every Minecraft version, one Velocity plugin |
 | CurseForge | Asks for a visible note on AI-made pictures that could mislead (December 2026). No automatic upload yet. |
-| Modrinth | Uploads each file for its Minecraft version with all small updates if the secret `MODRINTH_TOKEN` (scope `VERSION_CREATE`) exists. Read below first. |
+| Modrinth | Uploads each file for its Minecraft version if the secret `MODRINTH_TOKEN` (scope `VERSION_CREATE`) exists. Read below first. |
 
 [Modrinth's rules](https://modrinth.com/legal/rules) (section 6, since August 2026) do not allow public projects whose
 content is mainly the output of generative AI, nor AI-made icons, banners and other pictures. That describes this project.
