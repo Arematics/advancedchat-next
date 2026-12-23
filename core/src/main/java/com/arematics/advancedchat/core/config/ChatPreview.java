@@ -19,7 +19,6 @@ import com.arematics.advancedchat.core.MessageHistory;
 import com.arematics.advancedchat.core.NameHighlighter;
 import org.jetbrains.annotations.NotNull;
 
-/** Example messages in a real chat window, so the player sees every change at once. */
 class ChatPreview implements CanvasPainter {
 
     static final int LINES = 4;
@@ -29,7 +28,6 @@ class ChatPreview implements CanvasPainter {
     private static final int MARGINS = 12;
     private static final int TEXT_OFFSET = 8;
 
-    /** Nobody has this id, so the head is the default skin Alex. */
     private static final Sender ALEX = new Sender(new UUID(0, 0), "Alex");
     private static final Sender BEN = new Sender(new UUID(0, 1), "Ben");
 

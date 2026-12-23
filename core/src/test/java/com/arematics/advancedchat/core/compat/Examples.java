@@ -40,7 +40,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 
-/** Writes what this version sends and stores, with everything it knows. Later versions have to read it. */
 final class Examples {
 
     static final String SETUP = "setup.json";
@@ -54,7 +53,6 @@ final class Examples {
     private Examples() {
     }
 
-    /** For the task writeExamples, with the folder to write to. */
     public static void main(String[] args) throws IOException {
         write(Path.of(args[0]));
     }
@@ -79,7 +77,6 @@ final class Examples {
         Files.writeString(file, GSON.toJson(content) + "\n");
     }
 
-    /** @return valid values of every setting, all of them if it is a choice */
     private static Map<String, List<String>> settingValues() {
         Map<String, List<String>> values = new LinkedHashMap<>();
         ChatSettings.PAGES.forEach(page -> page.settings().forEach(setting ->
@@ -163,7 +160,6 @@ final class Examples {
         return windows;
     }
 
-    /** Servers write colors and choices in another way than the files of the player. */
     private static JsonArray setupFilters() {
         JsonArray written = new JsonArray();
         filters().forEach(filter -> written.add(setupFilter(filter)));
@@ -189,7 +185,6 @@ final class Examples {
         return written;
     }
 
-    /** @return filters that together use every choice there is */
     private static List<ChatFilter> filters() {
         List<ChatFilter> filters = new ArrayList<>();
         int count = Math.max(

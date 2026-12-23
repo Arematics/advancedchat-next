@@ -1,4 +1,3 @@
-// What the plugins for Paper and Velocity have in common. Both bring SnakeYAML and Gson along.
 dependencies {
     api(project(":core"))
     compileOnly("com.google.code.gson:gson:2.14.0")

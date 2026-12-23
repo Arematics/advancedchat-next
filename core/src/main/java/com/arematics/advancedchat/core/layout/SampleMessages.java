@@ -23,11 +23,9 @@ import com.arematics.advancedchat.core.filter.FilterMatch;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Messages nobody has written, so a preview shows what its tabs and filters are for. */
 public class SampleMessages {
 
     private static final int MAX_LINES = 14;
-    /** Longer texts are hardly a tag in front of a message. */
     private static final int MAX_TAG = 40;
     private static final String TAG_ENDS = "])}>:»|┃";
     private static final Duration PAUSE = Duration.ofMinutes(1);
@@ -41,7 +39,6 @@ public class SampleMessages {
         this.symbols = symbols;
     }
 
-    /** @return some chat, and something for every tab and filter that looks for a plain text */
     public @NotNull List<ChatMessage> of(@NotNull List<ChatTab> tabs, @NotNull List<ChatFilter> filters) {
         Set<String> searched = new LinkedHashSet<>();
         tabs.stream().filter(tab -> tab.match() == TabMatch.CONTAINS).map(ChatTab::text).forEach(searched::add);
@@ -61,7 +58,6 @@ public class SampleMessages {
         return of(lines);
     }
 
-    /** @param lines may have color codes and names of symbols, as filters write them */
     public @NotNull List<ChatMessage> of(@NotNull List<String> lines) {
         Instant start = Instant.now().minus(PAUSE.multipliedBy(lines.size()));
         List<ChatMessage> messages = new ArrayList<>();
@@ -86,7 +82,6 @@ public class SampleMessages {
         return translator.translate("advancedchat.preview." + key);
     }
 
-    /** Every name belongs to somebody, but to nobody who exists. Their heads are default skins. */
     private static class Everybody implements Players {
 
         @Override

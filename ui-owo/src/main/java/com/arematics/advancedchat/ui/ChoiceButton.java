@@ -10,12 +10,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/** Shows the chosen option and an arrow. It is as wide as the longest option, so it keeps its size. */
 class ChoiceButton extends FlatButton {
 
     private static final int PADDING = 7;
     private static final int ARROW_WIDTH = 5;
-    /** Players and servers choose names, the longest one must not take the whole row. */
     private static final int MAX_TEXT_WIDTH = 104;
 
     ChoiceButton(

@@ -1,6 +1,5 @@
 package com.arematics.advancedchat.api.ui;
 
-/** Colors as ARGB that are the same in every {@link UiTheme}. */
 public final class Palette {
 
     public static final int BACKDROP = 0x70000000;

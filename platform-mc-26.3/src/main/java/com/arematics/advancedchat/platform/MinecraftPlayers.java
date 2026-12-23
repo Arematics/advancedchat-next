@@ -64,7 +64,6 @@ public class MinecraftPlayers implements Players {
             && entity.type == EntityTypes.PLAYER && entity.name.isPresent()) {
             ClientPacketListener connection = minecraft.getConnection();
             PlayerInfo player = connection == null ? null : connection.getPlayerInfo(entity.uuid);
-            // The name shown may be a nickname nobody can write to
             String name = player == null ? entity.name.get().getString() : player.getProfile().name();
             return new Sender(entity.uuid, name);
         }

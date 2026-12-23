@@ -3,6 +3,7 @@ package com.arematics.advancedchat.core.layout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,7 +28,6 @@ import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** The vanilla place is 112 wide and reaches from 60 to 150, so its tab bar starts at 44. Every character is 1 wide. */
 class ChatLayoutTest {
 
     private static final int BAR = 50;
@@ -35,6 +35,7 @@ class ChatLayoutTest {
     private static final int MENU = 92;
     private static final int LEFT = 5;
     private static final int RIGHT = 60;
+    private static final Placement ASIDE = new Placement(1, 1, 150, 80);
 
     private final MessageHistory history = new MessageHistory(100, 0);
     private final Actions actions = new Actions();
@@ -119,7 +120,6 @@ class ChatLayoutTest {
         click(tabX("wood"), BAR);
         assertFalse(draw(0, 0).contains("sell wood"));
 
-        // The order in the bar decides
         chat.setLayout(chat.layout().move("wood", 0, 0));
         assertTrue(draw(0, 0).contains("sell wood"));
         click(tabX("trade"), BAR);
@@ -286,7 +286,6 @@ class ChatLayoutTest {
         assertFalse(menu.contains("advancedchat.tab.menu.detach"));
         chat.press(0, 10, true);
 
-        // The others are free, but never get in front
         chat.setLayout(chat.layout().move("all", 0, 0));
         assertEquals(List.of("trade", "all"), window(0).tabs());
         chat.setLayout(chat.layout().detach("all", new Placement(1, 0, 112, 27)));
@@ -334,7 +333,6 @@ class ChatLayoutTest {
         choose(MENU, BAR, 1);
         assertTrue(window(0).locked());
 
-        // The menu takes the place of the grip
         click(MENU + 12, BAR);
         assertTrue(draw(0, 0).contains("advancedchat.tab.menu.unlock"));
     }
@@ -429,7 +427,6 @@ class ChatLayoutTest {
         assertFalse(filter.test(message("([")));
     }
 
-    /** The newest line reaches from 141 to 150. */
     @Test
     void rightClickOpensAMenuForTheMessage() {
         add("first", "second");
@@ -485,7 +482,6 @@ class ChatLayoutTest {
         assertEquals("typed", chat.startInput("typed"));
     }
 
-    /** The bar has 46 for tabs between the arrows, so three of them fit. */
     @Test
     void arrowsLeadToTabsWithoutRoom() {
         addTabs(6);
@@ -554,17 +550,77 @@ class ChatLayoutTest {
         return draw(0, 0).stream().filter(text -> text.equals("all") || text.startsWith("t-")).toList();
     }
 
+    @Test
+    void anotherProfileBeginsInItsMainWindow() {
+        chat.setLayout(Layout.of(LayoutTest.tab("main")).add(team(), 0).detach("team", ASIDE).activate("main"));
+
+        assertEquals("", chat.startInput(""));
+    }
+
+    @Test
+    void deletingATabStaysInItsWindow() {
+        chat.setLayout(chat.layout().add(team(), 0).add(LayoutTest.tab("last"), 0).detach("last", ASIDE));
+        click(tabX("team"), BAR);
+        assertEquals("/tc ", chat.startInput(""));
+        chat.setLayout(chat.layout().activate("trade").remove("team"));
+
+        assertEquals("/trade ", chat.startInput(""));
+    }
+
+    @Test
+    void menuClosesIfTheTabsBelowItChange() {
+        chat.press(tabX("trade"), BAR, false);
+        assertTrue(draw(0, 0).contains("advancedchat.tab.menu.detach"));
+        chat.setLayout(chat.layout().remove("trade"));
+
+        assertFalse(draw(0, 0).contains("advancedchat.tab.menu.detach"));
+    }
+
+    @Test
+    void heldTabCanDisappear() {
+        chat.press(tabX("trade"), BAR, true);
+        chat.drag(200, 100);
+        Layout without = chat.layout().remove("trade");
+        chat.setLayout(without);
+        draw(200, 100);
+        chat.release(200, 100);
+
+        assertEquals(without, chat.layout());
+    }
+
+    @Test
+    void nothingIsUnreadThatATabDoesNotShowAnyMore() {
+        add("sell wood", "sell stone");
+        chat.setLayout(chat.layout().update(chat.layout().tab("trade").withText("stone")));
+        assertTrue(draw(0, 0).contains("1"));
+        chat.setLayout(chat.layout().update(chat.layout().tab("trade").withText("iron")));
+
+        assertNull(chat.showNextUnread());
+    }
+
+    @Test
+    void movedWindowIsStoredIfTheChatClosesBeforeItIsReleased() {
+        chat.press(RIGHT, BAR, true);
+        chat.drag(RIGHT + 30, BAR - 20);
+        assertNotNull(window(0).placement());
+        record(false);
+
+        assertEquals(chat.layout(), actions.saved);
+    }
+
+    private static ChatTab team() {
+        return new ChatTab("team", "Team", TabMatch.CONTAINS, "tc", "/tc ", true, List.of());
+    }
+
     private void click(int x, int y) {
         chat.press(x, y, true);
         chat.release(x, y);
     }
 
-    /** @param entry position in the menu opened at the point, which has room below */
     private void choose(int x, int y, int entry) {
         chat.press(x + 1, y + 3 + entry * ChatMenu.ENTRY_HEIGHT + 2, true);
     }
 
-    /** "all" is 13 wide with its padding, the bar starts with a margin of 2 and there is a gap of 2. */
     private int tabX(String tab) {
         return window(0).tabs().indexOf(tab) * 15 + 4;
     }

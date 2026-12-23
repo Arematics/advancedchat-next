@@ -12,7 +12,6 @@ import com.arematics.advancedchat.core.PatternSearch;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** A filter ready for use. */
 class CompiledFilter {
 
     private final ChatFilter filter;
@@ -40,13 +39,11 @@ class CompiledFilter {
         return search != null && search.isTooSlow() ? FilterProblem.TOO_SLOW : null;
     }
 
-    /** @return problem of this filter or of one below it with this id */
     @Nullable FilterProblem problem(@NotNull String id) {
         return filter.id().equals(id) ? problem() : children.problem(id);
     }
 
     boolean matches(@NotNull ChatMessage message, @NotNull String server) {
-        // A filter may look for what another one has made of the message
         return search != null
                && filter.condition().acceptsOrigin(message, server)
                && (search.matches(message.original()) || search.matches(message.display()));
@@ -56,7 +53,6 @@ class CompiledFilter {
         return filter;
     }
 
-    /** @param applied gets this filter and its children if they have found something */
     @NotNull ChatText apply(
             @NotNull ChatText text,
             @NotNull ChatMessage message,
@@ -97,7 +93,6 @@ class CompiledFilter {
         return new ChatText(spans);
     }
 
-    /** Long messages of the server itself stay usable. */
     private static boolean isTooLong(int length, ChatText before) {
         return length > ReplacementText.MAX_LENGTH && length > before.plain().length();
     }
@@ -114,7 +109,6 @@ class CompiledFilter {
         };
     }
 
-    /** @return null for an unfinished filter, it would otherwise find everything */
     private static PatternSearch createSearch(FilterCondition condition) {
         if (condition.match() == FilterMatch.ANY) return new PatternSearch(Pattern.compile(".+", Pattern.DOTALL));
         if (condition.text().isEmpty()) return null;

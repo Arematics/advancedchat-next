@@ -9,7 +9,6 @@ import com.arematics.advancedchat.api.platform.Translator;
 import com.arematics.advancedchat.core.MessageHistory;
 import org.jetbrains.annotations.NotNull;
 
-/** What the player can do with a single message. */
 public class MessageActions {
 
     private final ClientActions actions;
@@ -29,7 +28,6 @@ public class MessageActions {
         this.createFilter = createFilter;
     }
 
-    /** @param writeCommand puts the start of a command into the input of the chat */
     public @NotNull List<MenuEntry> of(@NotNull ChatMessage message, @NotNull Consumer<String> writeCommand) {
         String shown = message.display().plain();
         String original = message.original().plain();

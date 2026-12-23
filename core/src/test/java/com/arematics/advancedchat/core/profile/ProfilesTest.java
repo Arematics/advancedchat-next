@@ -52,7 +52,6 @@ class ProfilesTest implements Profiles.Listener {
             List.of(Profile.standard(Map.of(), Layout.of(ChatTab.create("Mine")), List.of())), Map.of(), Set.of()
     );
     private Profile active;
-    /** The same, if it comes from a server. */
     private @Nullable Profile used;
     private Instant now = Instant.EPOCH;
     private Profiles profiles;
@@ -649,7 +648,6 @@ class ProfilesTest implements Profiles.Listener {
         assertTrue(page.content().toString().contains("single_player[], Two"));
     }
 
-    /** Short keys are easier to look for. */
     private static String translate(String key, Object... arguments) {
         return key.replace("advancedchat.servers.", "").replace("advancedchat.profile.servers", "servers")
                + List.of(arguments);
@@ -735,7 +733,6 @@ class ProfilesTest implements Profiles.Listener {
         assertEquals(1, problems.size());
     }
 
-    /** The revision is the same, but the mod now understands what it has left out before. */
     @Test
     void anUpdateOfTheModBringsWhatWasLeftOut() {
         profiles.join(SERVER);

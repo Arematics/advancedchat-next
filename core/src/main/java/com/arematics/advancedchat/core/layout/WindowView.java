@@ -4,23 +4,13 @@ import com.arematics.advancedchat.api.platform.ChatArea;
 import com.arematics.advancedchat.api.platform.ChatFrame;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Where a window is in the current frame.
- *
- * @param bounds with the tab bar
- * @param bottom exact lower edge of the newest line
- * @param area   its lower edge is always 0
- */
 record WindowView(@NotNull Bounds bounds, double bottom, double scale, @NotNull ChatArea area) {
 
-    /** Room next to the text for trust marker and scroll bar. */
     static final int INDENT = 4;
     private static final int MARGINS = 12;
 
-    /** Scaling back and forth must not cost a line. */
     private static final double TOLERANCE = 0.001;
 
-    /** @param percent text size of the visible tab */
     static @NotNull WindowView of(@NotNull WindowState state, int percent, @NotNull ChatFrame frame) {
         ChatArea vanilla = frame.area();
         double scale = frame.scale() * percent / 100.0;

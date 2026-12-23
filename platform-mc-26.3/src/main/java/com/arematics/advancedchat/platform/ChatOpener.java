@@ -10,7 +10,6 @@ import net.minecraft.client.gui.components.ChatComponent.ChatMethod;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.jetbrains.annotations.NotNull;
 
-/** Opens the chat of the game in other ways than its own key does. */
 public class ChatOpener {
 
     private final Minecraft minecraft;
@@ -20,13 +19,11 @@ public class ChatOpener {
         this.minecraft = minecraft;
     }
 
-    /** With what the player has sent last, ready to be changed. */
     public void openWithLastMessage() {
         minecraft.gui.openChatScreen(ChatMethod.MESSAGE);
         if (minecraft.gui.screen() instanceof ChatScreen chat) chat.moveInHistory(-1);
     }
 
-    /** The player keeps doing what the movement keys say right now, until the chat is closed. */
     public void openMoving() {
         List<KeyMapping> down = movement().filter(KeyMapping::isDown).toList();
         minecraft.gui.openChatScreen(ChatMethod.MESSAGE);
@@ -54,7 +51,6 @@ public class ChatOpener {
         Stream<KeyMapping> keys = Stream.of(
                 options.keyUp, options.keyDown, options.keyLeft, options.keyRight, options.keyJump
         );
-        // With this option every press would switch between sneaking and standing
         return options.toggleCrouch().get() ? keys : Stream.concat(keys, Stream.of(options.keyShift));
     }
 

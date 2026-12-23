@@ -26,7 +26,6 @@ import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
-/** Arranges tabs and windows with the real mouse. Expects the default layout and the default chat options. */
 class LayoutCheck {
 
     private static final int BAR_HEIGHT = 16;
@@ -114,7 +113,6 @@ class LayoutCheck {
         Checks.equal("click shows the tab", trade(), layout().windows().getFirst().active());
     }
 
-    /** Both tabs are in the same window. */
     private void checkTextSize() {
         open.rightClickAt(tabX(1) + 5, vanillaBar());
         choose(tabX(1) + 5, vanillaBar(), 0);
@@ -142,7 +140,6 @@ class LayoutCheck {
 
         checkMenu();
 
-        // The empty part of the bar is just right of the plus
         int[] bar = detachedBar();
         drag(bar[0] + 80, bar[1], bar[0] + 80 + 30, bar[1] + 20);
         Checks.check("window is moved", window().placement().y() > detached.y());
@@ -164,7 +161,6 @@ class LayoutCheck {
         context.waitTick();
     }
 
-    /** Takes the same way back and forth without dragging. */
     private void checkMenu() {
         Layout before = layout();
         int[] bar = detachedBar();
@@ -196,7 +192,6 @@ class LayoutCheck {
         context.waitTick();
     }
 
-    /** @param entry of the menu opened by the click at this point */
     private void choose(int x, int y, int entry) {
         open.clickAt(x + MENU_MARGIN + 5, y + MENU_MARGIN + entry * ENTRY_HEIGHT + ENTRY_HEIGHT / 2);
     }
@@ -344,7 +339,6 @@ class LayoutCheck {
                 .findFirst().orElseThrow();
     }
 
-    /** @return left edge and middle of the tab bar of the pulled out window */
     private int[] detachedBar() {
         Placement place = window().placement();
         return context.computeOnClient(mc -> {
@@ -356,7 +350,6 @@ class LayoutCheck {
         });
     }
 
-    /** @return middle of the tab bar above the place of the vanilla chat */
     private int vanillaBar() {
         return context.computeOnClient(mc -> {
             int lines = component(mc).getLinesPerPage();
@@ -364,7 +357,6 @@ class LayoutCheck {
         });
     }
 
-    /** @return left edge of a tab in the first window, or of the plus after the last one */
     private int tabX(int position) {
         return TAB_GAP + context.computeOnClient(mc -> chat.layout().layout().tabs().stream()
                 .limit(position)

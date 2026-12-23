@@ -3,7 +3,6 @@ package com.arematics.advancedchat.core;
 import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.TextStyle;
 
-/** Every character is one wide, bold ones are two. */
 public class FixedWidth implements TextMeasurer {
 
     @Override

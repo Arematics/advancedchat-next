@@ -23,7 +23,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 
-/** Sends what a server would send through the real connection to the server inside the client. */
 class ServerCheck {
 
     private final ClientGameTestContext context;
@@ -46,7 +45,6 @@ class ServerCheck {
         checkProfiles();
     }
 
-    /** Sends the example setup. */
     void offer() {
         send(config("1", "HH:mm"));
     }
@@ -203,7 +201,6 @@ class ServerCheck {
         context.waitFor(mc -> chat.profiles().latest() == null);
     }
 
-    /** More than the list shows at once. */
     private void checkProfiles() {
         Map<String, String> before = ownSettings();
         List<String> tabs = tabNames();
@@ -220,7 +217,6 @@ class ServerCheck {
         }
         pointer.scrollTo("profile:name");
         pointer.click("profile:name");
-        // Right after another click this one is a double click, which selects a word
         context.getInput().pressKey(InputConstants.KEY_END);
         context.getInput().typeChars(" for work");
         context.waitTick();

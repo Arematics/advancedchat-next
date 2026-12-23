@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
-/** Uses the menu of a message in the open chat. Expects the default layout and no filters. */
 class MenuCheck {
 
     private static final int BOTTOM_MARGIN = 40;
@@ -79,7 +78,6 @@ class MenuCheck {
         context.runOnClient(mc -> chat.filters().set(List.of()));
     }
 
-    /** Looks like the chat of a server with an own format. */
     private void checkRecognizedPlayer(String name) {
         sendSystem(Component.literal("[VIP] " + name + " [Team] » hello"));
         Checks.equal("player in a server message", name, sender());
@@ -98,7 +96,6 @@ class MenuCheck {
         int y = screenHeight() - BOTTOM_MARGIN - LINE_HEIGHT / 2;
         open.rightClickAt(20, y);
         context.takeScreenshot("menu-recognized");
-        // Opens upwards: copy, reply, filter, remove
         open.clickAt(28, y - MARGIN - 2 * ENTRY_HEIGHT - ENTRY_HEIGHT / 2);
         Checks.equal("reply to a recognized player", "/msg " + name + " ", open.input());
     }
@@ -118,7 +115,6 @@ class MenuCheck {
         context.runOnClient(mc -> mc.options.chatScale().set(0.5));
         context.waitTick();
         int bottom = screenHeight() - BOTTOM_MARGIN;
-        // Third newest line, every line is only half as high now
         open.rightClickAt(20, bottom - LINE_HEIGHT * 5 / 4);
         context.takeScreenshot("menu-scaled");
         chooseEntry(20, bottom - LINE_HEIGHT * 5 / 4, "remove");
@@ -128,7 +124,6 @@ class MenuCheck {
         context.waitTick();
     }
 
-    /** @param line 0 is the newest one */
     private void choose(int line, String entry) {
         int y = screenHeight() - BOTTOM_MARGIN - line * LINE_HEIGHT - LINE_HEIGHT / 2;
         open.rightClickAt(20, y);

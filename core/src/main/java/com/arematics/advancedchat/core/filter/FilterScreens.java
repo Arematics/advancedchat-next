@@ -19,11 +19,6 @@ import com.arematics.advancedchat.core.SearchText;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Opens the screens for filters and gives them what they need.
- *
- * @param store saves the filters, they already apply
- */
 public record FilterScreens(
         @NotNull UiScreens screens,
         @NotNull Filters filters,
@@ -39,14 +34,11 @@ public record FilterScreens(
 
     private static final int MAX_NAME = 24;
 
-    /** @param scope where the filters count, shown in the title */
     public void open(@NotNull String scope) {
         FilterListScreen.open(this, form().text("list.title") + " · " + scope, filters.list(), true, this::apply);
     }
 
-    /** Edits a new filter that finds this message. It is kept even if it changes nothing, a tab can still use it. */
     public void openNew(@NotNull ChatMessage message) {
-        // New filters come last, so they get the text as it is shown now
         String text = SearchText.of(message.display()).text();
         String name = Symbols.shorten(text);
         ChatFilter created = ChatFilter.create(name.substring(0, Math.min(MAX_NAME, name.length())), text);
@@ -74,7 +66,6 @@ public record FilterScreens(
         return new Form("advancedchat.filter", translator);
     }
 
-    /** @return the newest message, or an example if there is none */
     @NotNull ChatMessage sample() {
         List<ChatMessage> messages = history.messages();
         if (!messages.isEmpty()) return messages.getLast();

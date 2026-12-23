@@ -15,7 +15,6 @@ import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/** Edits one filter. Shows at once what it finds and what it makes of a message, changes apply on closing. */
 class FilterEditor implements UiHandler {
 
     private static final String NAME = "name";
@@ -112,11 +111,6 @@ class FilterEditor implements UiHandler {
         test.run(tested());
     }
 
-    /**
-     * @param sample   message to try the filter on
-     * @param topLevel false for a sub-filter, only the others can have a tab
-     * @param onSave   may be called several times, since opening the sub-filters or a new tab saves as well
-     */
     static void open(
             @NotNull FilterScreens context,
             @NotNull ChatFilter filter,
@@ -136,7 +130,6 @@ class FilterEditor implements UiHandler {
                     context, form.text("children.title", name), children, false, this::setChildren
             );
             case TAB -> {
-                // The tab looks the filter up, so it has to exist
                 onSave.accept(filter());
                 context.tabs().create(filter(), tabName());
                 view.replace(TAB_SLOT, tab());
@@ -255,7 +248,6 @@ class FilterEditor implements UiHandler {
         );
     }
 
-    /** A filter that is turned off can still be tried out here. */
     private List<ChatFilter> tested() {
         return List.of(filter().withEnabled(true));
     }
@@ -324,7 +316,6 @@ class FilterEditor implements UiHandler {
         return tabHint(form.text("tab.used", tab));
     }
 
-    /** The default name would say nothing in a row of tabs. */
     private String tabName() {
         boolean unnamed = name.isBlank() || name.equals(form.text("new.name"));
         if (!unnamed || text.isBlank()) return name;
@@ -360,13 +351,11 @@ class FilterEditor implements UiHandler {
         ));
     }
 
-    /** A shared or hand-written filter may have longer texts than the editor allows, they must not be cut. */
     private UiNode input(String key, String value, int maxLength) {
         int length = Math.max(maxLength, value.length());
         return form.row(key, new UiNode.TextInput(key, value, length, form.text(key + ".hint")));
     }
 
-    /** @return all sounds on offer, first none, last one that was written into the file by hand */
     private List<String> sounds() {
         List<String> sounds = new ArrayList<>(List.of(""));
         sounds.addAll(SOUNDS);

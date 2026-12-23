@@ -95,6 +95,20 @@ class ChatWindowTest {
     }
 
     @Test
+    void deletedMessagesAreNotUnread() {
+        for (int number = 0; number < 30; number++) add("line " + number);
+        draw(true);
+        window.scroll(5);
+        add("one", "two");
+        assertEquals(2, window.unread());
+        history.remove(history.messages().getLast());
+        assertEquals(1, window.unread());
+        history.remove(history.messages().getFirst());
+
+        assertEquals(1, window.unread());
+    }
+
+    @Test
     void wrapsAgainWhenTheWidthChanges() {
         add("hello world");
         assertEquals(List.of("hello world"), shown());
@@ -141,7 +155,6 @@ class ChatWindowTest {
         assertEquals(0x80FF0000, draw(true).fills().getFirst());
     }
 
-    /** The window is 20 wide, a head takes 10 of it. */
     @Test
     void headStandsInFrontOfTheFirstLineOnly() {
         UUID alex = new UUID(0, 1);
@@ -154,7 +167,6 @@ class ChatWindowTest {
         assertEquals(List.of(alex), canvas.heads());
     }
 
-    /** The time takes 6 of 20, so "hello" does not fit next to it any more and wraps. */
     @Test
     void headStandsBehindTheTime() {
         Settings settings = new Settings();

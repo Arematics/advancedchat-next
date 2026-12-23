@@ -25,7 +25,6 @@ public class OwoUiScreens implements UiScreens {
     private final Symbols symbols;
     private final Supplier<UiTheme> colors;
 
-    /** The converters are passed in, so this module does not depend on one platform version. */
     public OwoUiScreens(
             @NotNull Minecraft minecraft,
             @NotNull Function<ChatText, Component> textConverter,

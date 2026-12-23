@@ -8,10 +8,6 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.NativeHandle;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The only store of messages. Windows, tabs and the log are views on it, so deleting or stacking a message takes effect
- * everywhere. Not thread-safe: use it from one thread only.
- */
 public class MessageHistory {
 
     private int capacity;
@@ -19,12 +15,10 @@ public class MessageHistory {
     private final List<ChatMessage> messages = new ArrayList<>();
     private final List<HistoryListener> listeners = new CopyOnWriteArrayList<>();
 
-    /** @param stackRange how many of the newest messages are checked for an equal one; 0 turns stacking off */
     public MessageHistory(int capacity, int stackRange) {
         configure(capacity, stackRange);
     }
 
-    /** Takes effect at once for the capacity and for new messages for stacking. */
     public final void configure(int capacity, int stackRange) {
         if (capacity < 1) throw new IllegalArgumentException("Capacity must be positive");
         this.capacity = capacity;
@@ -36,7 +30,6 @@ public class MessageHistory {
         listeners.add(listener);
     }
 
-    /** @return all messages, oldest first */
     public @NotNull List<ChatMessage> messages() {
         return List.copyOf(messages);
     }
@@ -47,13 +40,11 @@ public class MessageHistory {
         append(message);
     }
 
-    /** Replaces everything with messages that have been in the history before. */
     public void restore(@NotNull List<ChatMessage> previous) {
         clear();
         previous.forEach(this::append);
     }
 
-    /** @return whether a message with this signature existed */
     public boolean removeBySignature(@NotNull NativeHandle signature) {
         for (int index = messages.size() - 1; index >= 0; index--) {
             if (!signature.equals(messages.get(index).signature())) continue;
@@ -66,7 +57,6 @@ public class MessageHistory {
 
     public void remove(@NotNull ChatMessage message) {
         for (int index = messages.size() - 1; index >= 0; index--) {
-            // It may have been stacked since, so only the id is the same
             if (!messages.get(index).id().equals(message.id())) continue;
 
             removeAt(index);
@@ -93,7 +83,6 @@ public class MessageHistory {
     }
 
     private boolean stack(ChatMessage message) {
-        // Signed messages stay separate, otherwise the server could no longer delete a single one of them
         if (message.signature() != null) return false;
 
         int oldest = Math.max(0, messages.size() - stackRange);

@@ -13,7 +13,6 @@ import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiScreens;
 import com.arematics.advancedchat.api.ui.UiView;
 
-/** Screens that open on top of each other like in the game, without drawing anything. */
 public class FakeScreens implements UiScreens {
 
     private final Deque<View> open = new ArrayDeque<>();
@@ -35,17 +34,14 @@ public class FakeScreens implements UiScreens {
         return open.size();
     }
 
-    /** @return handler of the screen in front */
     public UiHandler handler() {
         return Objects.requireNonNull(open.peek()).handler;
     }
 
-    /** @return what the screen in front showed at first */
     public UiNode root() {
         return Objects.requireNonNull(open.peek()).root;
     }
 
-    /** @return what was replaced last in each slot of the screen in front */
     public Map<String, UiNode> replaced() {
         return Objects.requireNonNull(open.peek()).replaced;
     }

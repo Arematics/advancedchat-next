@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.jetbrains.annotations.NotNull;
 
-/** Immutable styled text, independent of the text classes of any Minecraft version. */
 public record ChatText(@NotNull List<TextSpan> spans) {
 
     public static final ChatText EMPTY = new ChatText(List.of());
@@ -26,7 +25,6 @@ public record ChatText(@NotNull List<TextSpan> spans) {
         return spans.stream().map(TextSpan::content).collect(Collectors.joining());
     }
 
-    /** The styled part between two positions of {@link #plain()}. */
     public @NotNull ChatText slice(int start, int end) {
         List<TextSpan> part = new ArrayList<>();
         int position = 0;

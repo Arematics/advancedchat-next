@@ -5,11 +5,6 @@ import java.util.function.Consumer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * What the command does, without the parts that are different on a server and a proxy.
- *
- * @param <P> a player
- */
 public class ServerCommand<P> {
 
     public static final String PERMISSION = "advancedchat.admin";
@@ -48,7 +43,6 @@ public class ServerCommand<P> {
         return true;
     }
 
-    /** Uses the files if they are valid. */
     public void reload(@Nullable ServerSetup setup, @NotNull List<String> problems, @NotNull Consumer<String> answer) {
         problems.forEach(answer);
         if (setup == null) {

@@ -9,11 +9,6 @@ import io.wispforest.owo.ui.core.Surface;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Shapes all components are made of. Nothing is drawn with the textures of the game.
- *
- * @param colors may change while a screen is open
- */
 record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases, @NotNull Supplier<UiTheme> colors) {
 
     static final int RADIUS = 4;
@@ -23,7 +18,6 @@ record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases, @NotNull 
     private static final int PANEL_RADIUS = 8;
     private static final int SCROLLBAR_WIDTH = 3;
 
-    /** Asked for every frame, so open screens change with it. */
     @NotNull UiTheme look() {
         return colors.get();
     }
@@ -62,7 +56,6 @@ record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases, @NotNull 
         };
     }
 
-    /** Lies on top of controls, so it needs more contrast. */
     private int menuBorder() {
         UiTheme look = look();
         return look.border() == null ? look.controlPointed() : look.border();
@@ -72,7 +65,6 @@ record Theme(@NotNull Function<GuiGraphicsExtractor, Canvas> canvases, @NotNull 
         return SCROLLBAR_WIDTH;
     }
 
-    /** The border has to be opaque below the content, so both are drawn as full boxes. */
     private void outlined(
             GuiGraphicsExtractor graphics,
             int x,

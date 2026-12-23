@@ -27,7 +27,6 @@ class SetupPreviewTest {
         List<String> texts = draw(read(""));
 
         assertTrue(texts.contains("Team"));
-        // In the first window and in the one of the tab
         assertEquals(2, texts.stream().filter(text -> text.startsWith("[Team] Anna")).count());
         assertTrue(texts.stream().noneMatch(text -> text.contains("shop")));
     }

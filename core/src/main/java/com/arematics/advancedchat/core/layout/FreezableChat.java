@@ -13,7 +13,6 @@ import com.arematics.advancedchat.api.ui.PanelPlace;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** The chat of the player. For a while it can show an example in its place, which looks open but does not react. */
 public class FreezableChat implements ChatDisplay, PanelPlace {
 
     private static final int MARGIN = 4;
@@ -27,7 +26,6 @@ public class FreezableChat implements ChatDisplay, PanelPlace {
         this.chat = chat;
     }
 
-    /** Messages still arrive, the player sees them after {@link #thaw()}. */
     public void freeze(@NotNull ChatLayout example) {
         this.example = example;
     }
@@ -46,7 +44,6 @@ public class FreezableChat implements ChatDisplay, PanelPlace {
         }
     }
 
-    /** @return where the panel covers as little of the example as possible, preferably at the top */
     @Override
     public @NotNull Position find(int screenWidth, int screenHeight, int width, int height) {
         int center = (screenWidth - width) / 2;

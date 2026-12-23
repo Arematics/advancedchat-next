@@ -17,13 +17,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Shows the symbols of a resource pack instead of their names. Each one is a single character for the text box, so the
- * cursor steps over it and one press deletes it. {@link #written} returns the names.
- */
 class SymbolField extends TextField {
 
-    /** The last private area of Unicode. Servers use the first one for their own characters. */
     private static final int FIRST_CODE = 0x100000;
 
     private final Symbols symbols;
@@ -45,7 +40,6 @@ class SymbolField extends TextField {
         addFormatter((visible, start) -> format(visible));
     }
 
-    /** @param value of this text box */
     @NotNull String written(@NotNull String value) {
         if (value.codePoints().noneMatch(code -> symbolOf(code) != null)) return value;
 
@@ -72,7 +66,6 @@ class SymbolField extends TextField {
         int cursor = getCursorPosition();
         super.insertText(withSymbols(text));
         String value = getValue();
-        // The game only counts the characters in the box, but the names are what gets stored
         if (written(value).length() > maxLength) {
             replace(before, cursor);
             return;
@@ -85,7 +78,6 @@ class SymbolField extends TextField {
         replace(changed, changed.length() - (changed.endsWith(rest) ? rest.length() : 0));
     }
 
-    /** For the clipboard, nobody else knows the characters of this text box. */
     @Override
     public @NotNull String getHighlighted() {
         return written(super.getHighlighted());
@@ -93,7 +85,6 @@ class SymbolField extends TextField {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        // Symbols are a little wider than the game expects
         graphics.enableScissor(getX() - 1, getY() - 1, getX() + width + 1, getY() + height + 1);
         super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
         graphics.disableScissor();
@@ -133,7 +124,6 @@ class SymbolField extends TextField {
         return index >= 0 && index < known.size() ? known.get(index) : null;
     }
 
-    /** @return null to let the game draw ordinary text */
     private @Nullable FormattedCharSequence format(String visible) {
         if (visible.codePoints().noneMatch(code -> symbolOf(code) != null)) return null;
 

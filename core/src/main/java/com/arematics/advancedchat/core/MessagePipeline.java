@@ -9,7 +9,6 @@ import com.arematics.advancedchat.api.message.ChatMessage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Runs all processors in a fixed order. Not thread-safe: use it from one thread only. */
 public class MessagePipeline {
 
     private static final int MAX_FAILURES = 5;
@@ -17,12 +16,10 @@ public class MessagePipeline {
     private final List<Step> steps = new ArrayList<>();
     private final BiConsumer<String, RuntimeException> failureListener;
 
-    /** @param failureListener receives the processor id and the error */
     public MessagePipeline(@NotNull BiConsumer<String, RuntimeException> failureListener) {
         this.failureListener = failureListener;
     }
 
-    /** Lower orders run first; equal orders keep their registration order. */
     public void register(@NotNull String id, int order, @NotNull MessageProcessor processor) {
         if (steps.stream().anyMatch(step -> step.id.equals(id))) {
             throw new IllegalArgumentException("Processor already registered: " + id);
@@ -41,7 +38,6 @@ public class MessagePipeline {
                 message = step.processor.process(message);
                 step.failures = 0;
             } catch (RuntimeException exception) {
-                // One broken extension must not swallow chat messages or disconnect the player
                 step.failures++;
                 failureListener.accept(step.id, exception);
             }

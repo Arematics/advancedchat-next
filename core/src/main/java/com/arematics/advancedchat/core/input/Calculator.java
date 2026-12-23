@@ -6,7 +6,6 @@ import com.arematics.advancedchat.api.input.InputHints;
 import com.arematics.advancedchat.api.input.InputSuggestion;
 import org.jetbrains.annotations.NotNull;
 
-/** Continues "3*64=" with the result and replaces "[3*64]" by it. */
 public class Calculator implements SuggestionSource {
 
     private static final String ALLOWED = "0123456789.,+-*/%^()×x ";
@@ -26,10 +25,8 @@ public class Calculator implements SuggestionSource {
         int end = cursor - 1;
         int start = end;
         while (start > 0 && ALLOWED.indexOf(text.charAt(start - 1)) >= 0) start--;
-        // A letter directly before means the rest of a word such as "max 3" or "a+3"
         if (start > 0) start = text.indexOf(' ', start);
 
-        // Numbers may stand before the calculation: "I have 5 3*64="
         while (start >= 0 && start < end) {
             String result = Calculation.solve(text.substring(start, end));
             if (result != null) return hint(new InputSuggestion(cursor, cursor, result));

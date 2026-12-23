@@ -8,13 +8,8 @@ import java.util.regex.Pattern;
 import com.arematics.advancedchat.api.text.ChatText;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Searches with a pattern the player wrote or got from somebody else. Some patterns need years for a short text and
- * would freeze the game, so every search has a limited effort.
- */
 public class PatternSearch {
 
-    /** Counts steps instead of time, so a busy computer never changes the result. Takes a few milliseconds. */
     private static final int MAX_STEPS = 1_000_000;
     private static final int MAX_FAILURES = 3;
 
@@ -25,12 +20,10 @@ public class PatternSearch {
         this.pattern = pattern;
     }
 
-    /** @return all matches that are not empty, or none if the search takes too much effort */
     public @NotNull List<MatchResult> findAll(@NotNull String text) {
         return search(text, Integer.MAX_VALUE);
     }
 
-    /** Also finds symbols by their names. The positions belong to the plain text. */
     public @NotNull List<MatchResult> findAll(@NotNull ChatText text) {
         SearchText searched = SearchText.of(text);
         return findAll(searched.text()).stream().map(searched::inPlain).toList();
@@ -44,7 +37,6 @@ public class PatternSearch {
         return !search(text, 1).isEmpty();
     }
 
-    /** @return true after several failures, such a pattern is not used any more */
     public boolean isTooSlow() {
         return failures >= MAX_FAILURES;
     }

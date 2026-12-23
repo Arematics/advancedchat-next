@@ -110,7 +110,6 @@ class LayoutTest {
         assertEquals(new Bounds(0, 0, 100, 64), new Placement(1, 1, 500, 500).bounds(100, 80));
     }
 
-    /** Like the chat of the game it ends above the hotbar. */
     @Test
     void sharesFollowTheSizeOfTheScreen() {
         Placement half = Placement.ofShares(1, 1, 0.5, 0.5);

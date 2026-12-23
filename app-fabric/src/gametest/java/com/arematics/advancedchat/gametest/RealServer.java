@@ -14,7 +14,6 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** A Paper server or a Velocity proxy in a process of its own, used through its console. */
 class RealServer implements AutoCloseable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("advancedchat-servers");
@@ -34,7 +33,6 @@ class RealServer implements AutoCloseable {
         this.stopCommand = stopCommand;
     }
 
-    /** @param files folder with Paper.jar, see scripts/servers.sh */
     static RealServer paper(String name, Path files, Path folder) {
         if (!Boolean.getBoolean("com.mojang.eula.agree")) {
             throw new AssertionError("Agree to the EULA of Minecraft with -Peula=true, see https://aka.ms/MinecraftEULA");
@@ -59,7 +57,6 @@ class RealServer implements AutoCloseable {
         return server;
     }
 
-    /** @param files folder with Velocity.jar, see scripts/servers.sh */
     static RealServer velocity(Path files, Path folder, RealServer first, RealServer second) {
         RealServer proxy = new RealServer("velocity", folder, "shutdown");
         proxy.write("velocity.toml", """
@@ -90,7 +87,6 @@ class RealServer implements AutoCloseable {
         }
     }
 
-    /** Also finds lines that are there already. The game stands still meanwhile, so never wait for a player here. */
     void waitFor(String text) {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(MAX_SECONDS);
         synchronized (lines) {
@@ -102,7 +98,6 @@ class RealServer implements AutoCloseable {
         }
     }
 
-    /** Runs a command and waits for a line it writes, earlier ones do not count. */
     void command(String command, String answer) {
         synchronized (lines) {
             lines.clear();
@@ -117,7 +112,6 @@ class RealServer implements AutoCloseable {
         }
     }
 
-    /** Replaces the file completely. */
     void write(String file, String content) {
         try {
             Path target = folder.resolve(file);
@@ -160,7 +154,6 @@ class RealServer implements AutoCloseable {
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
-        // A test that is killed must not leave servers behind
         Runtime.getRuntime().addShutdownHook(new Thread(process::destroyForcibly));
         Thread.ofVirtual().start(this::readLines);
     }

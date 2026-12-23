@@ -34,14 +34,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/** Turns a tree of {@link UiNode}s into owo-ui components. Component ids equal the node ids. */
 class UiNodeComponents {
 
     static final int GAP = 4;
 
     private static final int ROW_GAP = 6;
 
-    /** Size of elements that would fill their parent, but sit in a scrolling one without a limit. */
     private static final int UNBOUNDED_SIZE = 150;
 
     private static final int SLIDER_WIDTH = 80;
@@ -84,13 +82,11 @@ class UiNodeComponents {
     }
 
     void replace(@NotNull String id, @NotNull UiNode content) {
-        // Usually called by an element that is still handling a click and may be replaced itself
         root.queue(() -> {
             Slot slot = slots.get(id);
             if (slot == null) return;
 
             UIComponent replacement = create(content, slot.space);
-            // In one step, otherwise a list around it is shorter for a moment and loses its position
             slot.container.<FlowLayout>configure(container -> container.clearChildren().child(replacement));
             releaseLostFocus();
         });
@@ -134,7 +130,6 @@ class UiNodeComponents {
         };
     }
 
-    /** Labels quote what filters search for. */
     private ChatText withSymbols(ChatText text) {
         return new ChatText(text.spans().stream()
                 .flatMap(span -> symbols.show(span.content(), span.style()).spans().stream())
@@ -145,14 +140,12 @@ class UiNodeComponents {
         TextField box = input.symbols()
                 ? new SymbolField(theme, Sizing.fill(100), symbols, textConverter, input.maxLength())
                 : new TextField(theme, Sizing.fill(100));
-        // The limit has to be known first, otherwise a longer value is cut to the default length
         box.setMaxLength(input.maxLength());
         box.text(input.value());
         box.setHint(Component.literal(input.hint()).withStyle(ChatFormatting.DARK_GRAY));
         box.onChanged().subscribe(value -> handler.onChange(input.id(), box.written(value)));
         box.id(input.id());
 
-        // A text box has margins, with them it would stick out of a row it shares with others
         return UIContainers.verticalFlow(space.wide, Sizing.content()).child(box).padding(Insets.right(1));
     }
 
@@ -169,7 +162,6 @@ class UiNodeComponents {
         component.onChanged().subscribe(ignored ->
                 handler.onChange(slider.id(), Integer.toString(component.steppedValue())));
         component.id(slider.id());
-        // The value is drawn in front of it
         int valueWidth = Minecraft.getInstance().font.width(Integer.toString(slider.max())) + StepSlider.VALUE_GAP;
         return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
                 .child(UIContainers.verticalFlow(Sizing.fixed(valueWidth), Sizing.fixed(0)))
@@ -177,7 +169,6 @@ class UiNodeComponents {
     }
 
     private UIComponent createEntry(UiNode.Entry entry, Space space) {
-        // Everything in it is in one row, even if it is alone
         UiNode.Group row = new UiNode.Group(Direction.ROW, false, entry.content());
         FlowLayout content = createFlow(row, Space.ENTRY.wide, Space.ENTRY.tall, rowSpace(row));
         return new EntryRow(theme, space.wide, content, textConverter.apply(withSymbols(entry.hint())));
@@ -192,7 +183,6 @@ class UiNodeComponents {
     private UIComponent createSlot(UiNode.Slot slot, Space space) {
         boolean flexible = isFlexible(slot);
         Sizing width = flexible ? space.wide : Sizing.content();
-        // Something that fills its parent cannot sit in one that is as wide as its content
         Space inner = flexible ? Space.COLUMN : Space.CONTENT;
         Sizing height = fillsHeight(slot) ? space.tall : Sizing.content();
         FlowLayout container = UIContainers.verticalFlow(width, height);
@@ -227,7 +217,6 @@ class UiNodeComponents {
         return star.id(picker.favorite() + ":" + option.name());
     }
 
-    /** @param stars in front of the options, or empty */
     private FlatButton createChoice(
             String id,
             List<String> options,
@@ -254,7 +243,6 @@ class UiNodeComponents {
                     menu.surface(theme.menu());
                     options.forEach(option -> menu.button(optionText(option, selected), opened -> {
                         button.setMessage(Component.literal(option));
-                        // The menu is still handling this click, so it may only disappear afterwards
                         root.queue(() -> root.removeChild(opened));
                         handler.onChange(id, option);
                     }));
@@ -266,7 +254,6 @@ class UiNodeComponents {
         );
     }
 
-    /** Adds the stars, and scrolls if the menu would not fit on the screen. */
     private void arrange(FlowLayout menu, List<String> options, List<Supplier<UIComponent>> stars) {
         Font font = Minecraft.getInstance().font;
         int width = options.stream().mapToInt(font::width).max().orElse(0);
@@ -275,7 +262,6 @@ class UiNodeComponents {
         List<UIComponent> entries = List.copyOf(menu.children());
         menu.clearChildren();
         for (int index = 0; index < entries.size(); index++) {
-            // The menu only widens what is directly in it
             UIComponent entry = entries.get(index).horizontalSizing(Sizing.fixed(width));
             list.child(stars.isEmpty() ? entry : withStar(stars.get(index).get(), entry));
         }
@@ -323,13 +309,11 @@ class UiNodeComponents {
         return flow;
     }
 
-    /** Elements without a natural width share what buttons and toggles leave free. */
     private Space rowSpace(UiNode.Group group) {
         long flexible = group.children().stream().filter(this::isFlexible).count();
         return new Space(Sizing.expand((int) (100 / Math.max(1, flexible))), Sizing.fill(100));
     }
 
-    /** Lines that belong together stay close to each other. */
     private boolean isDense(UiNode node) {
         if (node instanceof UiNode.Slot slot) return isDense(slot.content());
         return node instanceof UiNode.Entry || node instanceof UiNode.Button button
@@ -355,11 +339,9 @@ class UiNodeComponents {
 
     }
 
-    /** How children take up the room of their parent. */
     private record Space(Sizing wide, Sizing tall) {
 
         private static final Space COLUMN = new Space(Sizing.fill(100), Sizing.expand());
-        /** Next to something without a width. */
         private static final Space ENTRY = new Space(Sizing.expand(), Sizing.content());
         private static final Space CONTENT = new Space(Sizing.content(), Sizing.content());
         private static final Space UNBOUNDED = new Space(Sizing.fixed(UNBOUNDED_SIZE), Sizing.fixed(UNBOUNDED_SIZE));

@@ -13,7 +13,6 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.client.gui.components.EditBox;
 import org.jetbrains.annotations.NotNull;
 
-/** Connects a {@link ChatInput} with the chat input and the suggestion list of the game. */
 public class InputAdapter {
 
     private final ChatInput input;
@@ -24,7 +23,6 @@ public class InputAdapter {
         this.converter = converter;
     }
 
-    /** @param vanilla asked if we have nothing to offer */
     public @NotNull CompletableFuture<Suggestions> suggest(
             @NotNull EditBox box,
             @NotNull Supplier<CompletableFuture<Suggestions>> vanilla
@@ -34,18 +32,15 @@ public class InputAdapter {
 
         InputSuggestion first = found.getFirst();
         List<Suggestion> entries = found.stream().<Suggestion>map(InputEntry::new).toList();
-        // Suggestions.create would sort them by their text, which says nothing for symbols
         return CompletableFuture.completedFuture(
                 new Suggestions(StringRange.between(first.start(), first.end()), entries)
         );
     }
 
-    /** Whether the list opens without the tab key. */
     public boolean opensList(@NotNull EditBox box) {
         return !box.getValue().startsWith("/") && hints(box).automatic();
     }
 
-    /** Replaces text that is completely typed. */
     public void complete(@NotNull EditBox box) {
         InputSuggestion completed = input.complete(box.getValue(), box.getCursorPosition());
         if (completed == null) return;

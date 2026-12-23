@@ -19,7 +19,6 @@ import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/** Chooses the servers the current profile is used on. Every server has one profile, so choosing it takes it over. */
 public class ServersScreen implements UiHandler {
 
     private static final String PREFIX = "server:";
@@ -43,7 +42,6 @@ public class ServersScreen implements UiHandler {
         this.servers = known(profiles, servers, translator);
     }
 
-    /** @param onChange called after a server was chosen or given up */
     public static void open(
             @NotNull UiScreens screens,
             @NotNull Profiles profiles,
@@ -56,7 +54,6 @@ public class ServersScreen implements UiHandler {
         screen.view = screens.open(ChatText.of(title), screen.content(), screen);
     }
 
-    /** @return single player, the saved servers and others with a profile, for example after a direct connection */
     static @NotNull List<Server> known(
             @NotNull Profiles profiles,
             @NotNull Servers servers,
@@ -112,7 +109,6 @@ public class ServersScreen implements UiHandler {
         )));
     }
 
-    /** Where nothing can be changed, the player sees why. */
     private UiNode control(Server server, Profile used) {
         String address = server.address();
         if (!isActive(used) || profiles.canGiveUp(address)) {

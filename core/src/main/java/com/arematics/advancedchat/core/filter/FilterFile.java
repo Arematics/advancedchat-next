@@ -11,11 +11,9 @@ import com.arematics.advancedchat.core.config.JsonFile;
 import com.google.gson.Gson;
 import org.jetbrains.annotations.NotNull;
 
-/** Stores filters and turns a single one into text that can be shared. */
 public class FilterFile {
 
     private static final String NAME = "filters";
-    /** Enough for every useful filter. Shared text comes from anyone, so it must not be endless. */
     private static final int MAX_SHARED_LENGTH = 50_000;
 
     private static final Gson GSON = new Gson();
@@ -26,10 +24,6 @@ public class FilterFile {
         this.file = new JsonFile(file);
     }
 
-    /**
-     * @return no filters if there is no file yet
-     * @throws IOException if the file cannot be read or is damaged
-     */
     public @NotNull List<ChatFilter> read() throws IOException {
         ChatFilter[] stored = file.read(NAME, json -> {
             ChatFilter[] filters = GSON.fromJson(json, ChatFilter[].class);

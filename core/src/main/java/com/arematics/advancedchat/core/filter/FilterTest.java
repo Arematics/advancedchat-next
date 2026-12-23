@@ -10,7 +10,6 @@ import com.arematics.advancedchat.core.ui.Form;
 import com.arematics.advancedchat.core.ui.MessagePreview;
 import org.jetbrains.annotations.NotNull;
 
-/** An input for a message and below it what the filters make of it. Never plays sounds or shows notices. */
 class FilterTest {
 
     static final String INPUT = "test";
@@ -25,7 +24,6 @@ class FilterTest {
     private final Form form;
     private ChatMessage message;
 
-    /** @param sample shown until the player types something else */
     FilterTest(@NotNull FilterScreens context, @NotNull ChatMessage sample) {
         this.context = context;
         this.form = context.form();
@@ -37,13 +35,11 @@ class FilterTest {
         this.sampleText = text.substring(0, Math.min(MAX_TEXT, text.length()));
     }
 
-    /** @param text typed by the player; the colors of the sample stay until it is changed */
     void type(@NotNull String text) {
         message = text.equals(sampleText) ? sample : context.message(text);
     }
 
     void run(@NotNull List<ChatFilter> filters) {
-        // Who wrote the message and where cannot be typed, so it does not matter here
         FilterRun run = new FilterRun(filters.stream().map(ChatFilter::anywhere).toList());
         ChatMessage received = message.withDisplay(message.original()).withBackground(null);
         FilterResult result = run.apply(received, "");

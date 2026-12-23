@@ -4,16 +4,13 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.jetbrains.annotations.NotNull;
 
-/** @param name written as {@code :name:} to get the text */
 public record Shortcode(@NotNull String name, @NotNull String text) {
 
     public static final int MAX_NAME_LENGTH = 32;
     public static final int MAX_TEXT_LENGTH = 200;
 
-    // Has to stand before the defaults, they are checked with it
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]{1," + MAX_NAME_LENGTH + "}");
 
-    /** Only characters the font of the game contains. */
     public static final List<Shortcode> DEFAULTS = List.of(
             new Shortcode("heart", "❤"), new Shortcode("star", "★"), new Shortcode("smile", "☺"),
             new Shortcode("sad", "☹"), new Shortcode("check", "✔"), new Shortcode("cross", "✘"),

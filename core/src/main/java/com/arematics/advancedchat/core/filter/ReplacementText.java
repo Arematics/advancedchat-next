@@ -9,14 +9,8 @@ import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.core.ColorCodes;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Writes the new text of a filter. {@code $0} is the found text, {@code $1} to {@code $9} and <code>${name}</code> are its
- * groups. {@code &c}, {@code &l} and {@code &#FFAA00} set color and format, {@code &r} returns to the original look.
- * Everything that is not understood stays as it is written.
- */
 class ReplacementText {
 
-    /** Filters of strangers could otherwise repeat a text until the game has no memory left. */
     static final int MAX_LENGTH = 32_768;
 
     private final ChatText source;
@@ -33,7 +27,6 @@ class ReplacementText {
         this.original = source.slice(match.start(), match.start() + 1).spans().getFirst().style();
     }
 
-    /** New text looks like the beginning of the found text and can be clicked like it. Groups keep their own look. */
     static @NotNull ChatText write(@NotNull String template, @NotNull ChatText source, @NotNull MatchResult match) {
         return new ReplacementText(source, match).write(template);
     }
@@ -56,7 +49,6 @@ class ReplacementText {
         return new ChatText(result);
     }
 
-    /** @return number of characters used, or 0 if this is ordinary text */
     private int readCode(String template, int position) {
         if (position + 1 == template.length()) return 0;
 
@@ -82,7 +74,6 @@ class ReplacementText {
         codes = changed;
     }
 
-    /** @return number of characters used, or 0 if there is no such group */
     private int readGroup(String template, int position) {
         if (position + 1 == template.length()) return 0;
 
@@ -100,7 +91,6 @@ class ReplacementText {
         if (group > match.groupCount()) return 0;
 
         finishLiteral();
-        // A group that is not part of this match has no position
         if (match.start(group) >= 0) {
             length += match.end(group) - match.start(group);
             source.slice(match.start(group), match.end(group)).spans()

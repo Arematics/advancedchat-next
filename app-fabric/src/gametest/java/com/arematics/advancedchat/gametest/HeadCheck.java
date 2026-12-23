@@ -14,7 +14,6 @@ import com.arematics.advancedchat.core.config.Layer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.network.chat.Component;
 
-/** Draws real heads and checks that texts next to them are still clicked where they are shown. */
 class HeadCheck {
 
     private static final int BOTTOM_MARGIN = 40;

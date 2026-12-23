@@ -15,17 +15,12 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Converts between Minecraft components and the text model without losing click, hover or font data. Legacy color codes
- * become real styles, so filters and line breaks never see them.
- */
 public class TextConverter {
 
     public @NotNull ChatText toChatText(@NotNull Component component) {
         return toChatText(component, true);
     }
 
-    /** @param legacyColors whether legacy color codes have an effect; they are removed in any case */
     public @NotNull ChatText toChatText(@NotNull Component component, boolean legacyColors) {
         SpanCollector collector = new SpanCollector();
         component.visit((style, content) -> {
@@ -40,7 +35,6 @@ public class TextConverter {
         return append(Component.empty(), text);
     }
 
-    /** @param defaultColor used by all spans without an own color */
     public @NotNull Component toComponent(@NotNull ChatText text, int defaultColor) {
         return append(Component.empty().withColor(defaultColor & 0xFFFFFF), text);
     }
@@ -83,7 +77,6 @@ public class TextConverter {
         );
     }
 
-    /** An unset flag keeps the style equal to one that never had it. */
     private Boolean flag(boolean value) {
         return value ? Boolean.TRUE : null;
     }

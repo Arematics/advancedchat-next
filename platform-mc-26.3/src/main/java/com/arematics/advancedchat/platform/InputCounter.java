@@ -5,7 +5,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jetbrains.annotations.NotNull;
 
-/** Minecraft cuts long input without a word, so the player sees the limit coming. */
 public final class InputCounter {
 
     private static final int SHOWN_FROM = 200;

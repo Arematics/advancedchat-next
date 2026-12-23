@@ -34,7 +34,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.resources.Identifier;
 
-/** What every platform adapter has to do, checked in the real client. */
 class AdapterTest implements FabricClientGameTest {
 
     @Override
@@ -96,7 +95,6 @@ class AdapterTest implements FabricClientGameTest {
         Checks.passed("the chat of the game still works");
     }
 
-    /** Everything runs unless some parts were chosen. */
     private void run(String name, Runnable check) {
         String only = System.getProperty("advancedchat.test.only", "");
         if (only.isEmpty() || List.of(only.split(",")).contains(name)) check.run();
@@ -191,7 +189,6 @@ class AdapterTest implements FabricClientGameTest {
         waitForMessage(context, chat, "There are 1 of a max");
         Checks.passed("click runs a command");
 
-        // Text in /me is signed, and Minecraft never signs something the player only clicked
         context.runOnClient(mc -> actions.performClick(handle(chat, new ClickEvent.RunCommand("/me clicked"))));
         context.waitForScreen(ConfirmScreen.class);
         context.setScreen(() -> null);
@@ -224,7 +221,6 @@ class AdapterTest implements FabricClientGameTest {
         return minecraft.gui.hud.getChat();
     }
 
-    /** Drawing cannot be asserted reliably, so it ends up in the screenshot "canvas". */
     private void registerCanvasCheck(TextConverter converter, Textures textures) {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("advancedchat-gametest", "canvas"), (graphics, delta) -> {
             GuiCanvas canvas = new GuiCanvas(graphics, Minecraft.getInstance().font, converter, textures, GuiCanvas.Pointer.NONE);

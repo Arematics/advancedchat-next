@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/** Still a checkbox for the keyboard and the narrator. */
 class Switch extends CheckboxComponent {
 
     private static final int WIDTH = 22;

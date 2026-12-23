@@ -11,17 +11,6 @@ import com.arematics.advancedchat.core.config.Settings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Look of a chat window.
- *
- * @param timePattern   pattern of the time in front of a message, or null for none
- * @param timeColor     RGB
- * @param visibleTime   how long messages stay while the chat is closed
- * @param alwaysVisible whether they stay forever instead
- * @param background    RGB, its opacity is a game option
- * @param indicators    whether the trust marker of a message is shown
- * @param heads         whether messages show the head of their player, after the time
- */
 public record ChatStyle(
         @Nullable String timePattern,
         int timeColor,

@@ -19,7 +19,6 @@ class FlatButton extends ButtonComponent {
 
     private final Theme theme;
     private final Look look;
-    /** Pixels that the box reaches into a neighbor, so the corners at this side are not round. */
     private int hiddenLeft;
     private int hiddenRight;
     private final Glide pointed = new Glide(false);
@@ -48,7 +47,6 @@ class FlatButton extends ButtonComponent {
         drawText(graphics);
     }
 
-    /** Makes two buttons look like one that is split. */
     static void join(@NotNull FlatButton left, @NotNull FlatButton right) {
         left.hiddenRight = Theme.RADIUS;
         right.hiddenLeft = Theme.RADIUS;
@@ -89,7 +87,6 @@ class FlatButton extends ButtonComponent {
             case NORMAL, OPEN_PAGE -> theme.look().control();
             case MAIN -> theme.look().accent();
             case DANGER -> Palette.DANGER_CONTROL;
-            // Transparent, but not black, otherwise the color would get darker on the way
             case QUIET, PAGE -> theme.look().control() & 0xFFFFFF;
         };
     }

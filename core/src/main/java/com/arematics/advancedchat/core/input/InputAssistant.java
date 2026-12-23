@@ -13,7 +13,6 @@ import com.arematics.advancedchat.core.ColorCodes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Asks all sources for suggestions. The first one that knows something wins, so a list never mixes different things. */
 public class InputAssistant implements ChatInput {
 
     private final Map<String, SuggestionSource> sources = new LinkedHashMap<>();
@@ -22,11 +21,6 @@ public class InputAssistant implements ChatInput {
     private final BooleanSupplier coloring;
     private final BiConsumer<String, RuntimeException> onFailure;
 
-    /**
-     * @param completing whether shortcodes are replaced
-     * @param coloring   whether color codes are shown in their color
-     * @param onFailure  gets the id of a source that failed; it is not asked again
-     */
     public InputAssistant(
             @NotNull Shortcodes shortcodes,
             @NotNull BooleanSupplier completing,
@@ -54,7 +48,6 @@ public class InputAssistant implements ChatInput {
                 InputHints hints = source.getValue().suggest(text, cursor);
                 if (!hints.suggestions().isEmpty()) return hints;
             } catch (RuntimeException exception) {
-                // Typing must always work, and the same error for every letter helps nobody
                 source.setValue((ignored, position) -> InputHints.NONE);
                 onFailure.accept(source.getKey(), exception);
             }

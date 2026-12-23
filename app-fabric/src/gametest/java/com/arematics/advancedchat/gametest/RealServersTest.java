@@ -24,10 +24,6 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 
-/**
- * Plays with the plugins of this version on real servers. The mod can be an older release, so this only uses its screens
- * and reads its files, whose names and content never change.
- */
 class RealServersTest {
 
     private static final int MAX_SECONDS = 60;
@@ -114,10 +110,8 @@ class RealServersTest {
         disconnect();
     }
 
-    /** The setup with everything this version knows, and a logo. */
     private void writeFullSetup(RealServer server, String place) {
         JsonObject setup = read(Path.of(System.getProperty("advancedchat.test.setup"))).getAsJsonObject();
-        // A file names its picture, JSON is also valid YAML
         setup.getAsJsonObject("theme").addProperty("logo", "logo.png");
         server.write(place + "configs/team.yml", setup.toString());
         Path logo = FabricLoader.getInstance().getModContainer("advancedchat-gametest").orElseThrow()
@@ -135,7 +129,6 @@ class RealServersTest {
                 """.formatted(tab);
     }
 
-    /** Everything the version of the mod has to understand, this is what its own plugin could send. */
     private void checkFullSetup() {
         JsonObject expected = read(Path.of(System.getProperty("advancedchat.test.expected"))).getAsJsonObject();
         JsonObject stored = context.computeOnClient(mc -> configNow("team"));
@@ -155,7 +148,6 @@ class RealServersTest {
         await("the setup is accepted", mc -> mc.gui.screen() == null);
     }
 
-    /** The mod asks as soon as the world is visible. */
     private void checkNotAsked(String name) {
         await("the world is visible", mc -> mc.gui.screen() == null || mc.gui.screen() instanceof BaseOwoScreen<?>);
         context.waitTick();
@@ -181,14 +173,12 @@ class RealServersTest {
         context.setScreen(TitleScreen::new);
     }
 
-    /** Messages keep their order, so everything the server has sent before has arrived after this. */
     private void mark(RealServer server) {
         int level = ++marks;
         server.command("experience set " + player + " " + level + " levels");
         await("everything arrived", mc -> mc.player != null && mc.player.experienceLevel == level);
     }
 
-    /** Real servers need real time, while the ticks of a test can be much faster. */
     private void await(String name, Predicate<Minecraft> condition) {
         long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(MAX_SECONDS);
         boolean passed = context.computeOnClient(condition::test);
@@ -205,7 +195,6 @@ class RealServersTest {
         return context.computeOnClient(mc -> tabsNow(setup));
     }
 
-    /** @return ids of the tabs of all profiles made from this setup */
     private Set<String> tabsNow(String setup) {
         Set<String> tabs = new TreeSet<>();
         for (JsonObject profile : profilesOf(setup)) {
@@ -234,7 +223,6 @@ class RealServersTest {
                 .toList();
     }
 
-    /** Runs in the thread of the game, which also writes the file. */
     private JsonObject profilesNow() {
         return read(profiles).getAsJsonObject().getAsJsonObject("profiles");
     }

@@ -44,7 +44,6 @@ public class ChatScreenMixin {
         if (adapter != null) adapter.complete(input);
     }
 
-    // Command suggestions are drawn in front, so they get the click first
     @Inject(
             method = "mouseClicked",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/input/MouseButtonEvent;button()I", ordinal = 0),

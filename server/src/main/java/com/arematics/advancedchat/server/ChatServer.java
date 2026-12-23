@@ -11,11 +11,6 @@ import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Tells the mods of the players which configuration they get. Works with several threads, a proxy has no main thread.
- *
- * @param <P> a player
- */
 public class ChatServer<P> {
 
     private static final JsonObject NO_CONFIG = new JsonObject();
@@ -35,13 +30,11 @@ public class ChatServer<P> {
         this.problems = problems;
     }
 
-    /** Players whose configuration has changed get the new version. */
     public void setSetup(@NotNull ServerSetup setup) {
         this.setup = setup;
         refreshAll();
     }
 
-    /** @param chooser returns the id of a configuration or null for none; null to use the permissions again */
     public void setChooser(@Nullable Function<P, String> chooser) {
         this.chooser = chooser;
         refreshAll();
@@ -66,7 +59,6 @@ public class ChatServer<P> {
         }
     }
 
-    /** Forgets what the player was told. */
     public void disconnect(@NotNull P player) {
         connections.remove(players.id(player));
     }
@@ -75,12 +67,10 @@ public class ChatServer<P> {
         return connections.containsKey(players.id(player));
     }
 
-    /** Chooses again and tells the player if the result is different. */
     public void refresh(@NotNull P player) {
         Connection connection = connections.get(players.id(player));
         if (connection == null) return;
 
-        // Otherwise an older choice could arrive last
         synchronized (connection) {
             if (connection.isPaused()) return;
 
@@ -93,7 +83,6 @@ public class ChatServer<P> {
         return setup;
     }
 
-    /** @return id of the configuration the player was offered, or null for none */
     @Nullable String configOf(@NotNull P player) {
         Connection connection = connections.get(players.id(player));
         JsonObject config = connection == null ? null : connection.config();

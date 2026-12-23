@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 
-/** One line of a list. It gets lighter below the mouse, and its hint appears below it. */
 class EntryRow extends FlowLayout {
 
     private static final Insets PADDING = Insets.of(1, 1, 8, 6);
@@ -28,7 +27,6 @@ class EntryRow extends FlowLayout {
     private final ParentUIComponent content;
     private final Component hint;
 
-    /** @param hint may be empty */
     EntryRow(
             @NotNull Theme theme,
             @NotNull Sizing width,
@@ -39,7 +37,6 @@ class EntryRow extends FlowLayout {
         this.theme = theme;
         this.content = content;
         this.hint = hint;
-        // All lines are equally high, whatever is in them
         child(UIContainers.verticalFlow(Sizing.fixed(0), Sizing.fixed(Theme.CONTROL_HEIGHT)));
         child(content);
         padding(PADDING);
@@ -48,14 +45,12 @@ class EntryRow extends FlowLayout {
 
     @Override
     public void draw(OwoUIGraphics graphics, int mouseX, int mouseY, float partialTicks, float delta) {
-        // Controls in it have to stand out from both colors
         float light = isInBoundingBox(mouseX, mouseY) ? 0.5f : 0;
         int color = Glide.mix(light, theme.look().card(), theme.look().control());
         theme.box(graphics, x, y, width, height, Theme.RADIUS, color);
         super.draw(graphics, mouseX, mouseY, partialTicks, delta);
     }
 
-    /** Not on the controls, there it would only be in the way. */
     @Override
     public boolean shouldDrawTooltip(double mouseX, double mouseY) {
         if (hint.getString().isEmpty() || !isInBoundingBox(mouseX, mouseY)) return false;
@@ -64,7 +59,6 @@ class EntryRow extends FlowLayout {
                 .noneMatch(child -> child.isInBoundingBox(mouseX, mouseY));
     }
 
-    /** Stays in one place while the mouse moves along the line. */
     @Override
     public void drawTooltip(OwoUIGraphics graphics, int mouseX, int mouseY, float partialTicks, float delta) {
         if (!shouldDrawTooltip(mouseX, mouseY)) return;

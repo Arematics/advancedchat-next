@@ -1,6 +1,5 @@
 package com.arematics.advancedchat.core.filter;
 
-/** What happens to the text a filter has found. */
 public enum Replacement {
 
     KEEP(false),

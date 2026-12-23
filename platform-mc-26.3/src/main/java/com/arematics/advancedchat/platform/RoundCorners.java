@@ -11,10 +11,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Draws boxes with smooth corners. The corners are cut out of a circle that is made for the real pixels of the screen,
- * which looks the same on every GUI scale and needs only a few shapes per box.
- */
 public class RoundCorners {
 
     private static final int SAMPLES = 4;
@@ -74,7 +70,6 @@ public class RoundCorners {
         return id;
     }
 
-    /** @return share of the pixel inside of the circle, so its edge is smooth */
     private float coverage(int x, int y, int radius) {
         int inside = 0;
         for (int sample = 0; sample < SAMPLES * SAMPLES; sample++) {

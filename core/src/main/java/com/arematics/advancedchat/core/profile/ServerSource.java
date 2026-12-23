@@ -4,14 +4,6 @@ import java.util.Objects;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Where a profile comes from if a server has suggested it.
- *
- * @param address  server that updates it
- * @param config   the version the player uses
- * @param seen     newest revision the player was asked about
- * @param showLogo whether the player has agreed to the logo of this version
- */
 public record ServerSource(
         @NotNull String address,
         @NotNull ServerConfig config,

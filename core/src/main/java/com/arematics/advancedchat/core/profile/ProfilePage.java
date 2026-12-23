@@ -15,10 +15,8 @@ import com.arematics.advancedchat.api.ui.UiView;
 import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 
-/** Part of the settings: chooses a profile and manages the one that is used. */
 public class ProfilePage {
 
-    /** Start of all ids. */
     public static final String PREFIX = "profile:";
 
     private static final String CHOICE = PREFIX + "choice";
@@ -40,10 +38,6 @@ public class ProfilePage {
     private final Runnable openServers;
     private String confirming = "";
 
-    /**
-     * @param openSetup   shows what the current server suggests
-     * @param openServers chooses where the current profile is used
-     */
     public ProfilePage(
             @NotNull Profiles profiles,
             @NotNull Servers servers,
@@ -59,12 +53,10 @@ public class ProfilePage {
         this.openServers = openServers;
     }
 
-    /** @return name the player sees */
     public static @NotNull String nameOf(@NotNull Profile profile, @NotNull Translator translator) {
         return profile.isStandard() ? translator.translate("advancedchat.profile.standard") : profile.name();
     }
 
-    /** @return name that only this profile has in the list */
     static @NotNull String listedName(
             @NotNull Profiles profiles,
             @NotNull Profile profile,
@@ -74,7 +66,6 @@ public class ProfilePage {
         return names(profiles, translator).get(ids.indexOf(profile.id()));
     }
 
-    /** @return all profiles, favorites first, and a button for a new one */
     public @NotNull UiNode choice() {
         List<String> names = names(profiles, translator);
         List<Profile> all = profiles.all();
@@ -112,26 +103,19 @@ public class ProfilePage {
         return new UiNode.Group(Direction.COLUMN, true, rows);
     }
 
-    /** @return whether the player has to look at this page, since something waits for a decision */
     public boolean isWaiting() {
         return profiles.isUndecided();
     }
 
-    /** A question is only open as long as the player looks at it. */
     public void forgetQuestion() {
         confirming = "";
     }
 
-    /**
-     * @param view where the page is shown
-     * @return whether something else is shown now
-     */
     public boolean onClick(@NotNull String id, @NotNull UiView view) {
         String before = confirming;
         boolean asks = (id.equals(RESET) || id.equals(DELETE)) && !before.equals(id);
         confirming = asks ? id : "";
         if (asks) {
-            // Only the buttons, otherwise the list would jump back to its start
             if (!before.isEmpty()) view.replace(before, questionButton(before));
             view.replace(id, questionButton(id));
             return false;
@@ -144,7 +128,6 @@ public class ProfilePage {
             case RESET -> profiles.reset();
             case DELETE -> profiles.delete();
             default -> {
-                // Nothing else can be clicked
             }
         }
         return true;
@@ -165,7 +148,6 @@ public class ProfilePage {
         }
     }
 
-    /** @return whether the rows are different after this change */
     public boolean isChoice(@NotNull String id) {
         return id.equals(CHOICE);
     }
@@ -174,7 +156,6 @@ public class ProfilePage {
         return id.equals(CREATE);
     }
 
-    /** Names may be the same, but the player has to see which one is meant. */
     private static List<String> names(Profiles profiles, Translator translator) {
         List<String> names = new ArrayList<>();
         profiles.all().forEach(profile -> {
@@ -191,7 +172,6 @@ public class ProfilePage {
                 .filter(server -> profiles.usedOn(server.address()).id().equals(profiles.active().id()))
                 .map(Server::name)
                 .toList();
-        // Where the player is right now always belongs to the current profile, so there is at least one
         String names = String.join(", ", used.subList(0, Math.min(used.size(), NAMED_SERVERS)));
         int more = used.size() - NAMED_SERVERS;
         return more > 0 ? names + ", " + form.text("servers.more", more) : names;
@@ -209,7 +189,6 @@ public class ProfilePage {
         return form.text("new_name", number);
     }
 
-    /** It cannot be undone, so the first press only asks. */
     private UiNode question(String id) {
         return new UiNode.Slot(id, questionButton(id));
     }

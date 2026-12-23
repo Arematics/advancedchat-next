@@ -24,7 +24,6 @@ class FreezableChatTest {
     @Test
     void anExampleLooksOpenUntilItIsReleased() {
         chat.freeze(ChatLayoutTest.chat(Layout.of(LayoutTest.tab("example"))));
-        // Only an open chat shows its tabs
         assertTrue(draw().contains("example"));
 
         chat.thaw();
@@ -38,7 +37,6 @@ class FreezableChatTest {
         draw();
         assertEquals(new Position(100, 4), chat.find(400, 240, 200, 80));
 
-        // Fills the upper left part
         chat.freeze(ChatLayoutTest.chat(top.detach("example", new Placement(0, 0, 180, 150))));
         assertEquals(new Position(196, 4), chat.find(400, 240, 200, 80));
     }

@@ -6,7 +6,6 @@ import java.util.Objects;
 import com.arematics.advancedchat.core.menu.MenuEntry;
 import org.jetbrains.annotations.NotNull;
 
-/** Everything the mouse can do with tabs and windows, for players who do not try out dragging. */
 class TabMenu {
 
     private final ChatLayout chat;
@@ -17,7 +16,6 @@ class TabMenu {
         this.actions = actions;
     }
 
-    /** Only what concerns this tab. */
     @NotNull List<MenuEntry> ofTab(@NotNull String id) {
         Layout layout = chat.layout();
         ChatTab tab = Objects.requireNonNull(layout.tab(id));
@@ -35,7 +33,6 @@ class TabMenu {
         return entries;
     }
 
-    /** What concerns the whole window. The visible tab can be edited too, since nobody tries a right click on it. */
     @NotNull List<MenuEntry> ofWindow(@NotNull String visible) {
         Layout layout = chat.layout();
         int index = layout.windowOf(visible);
@@ -55,7 +52,6 @@ class TabMenu {
         return entries;
     }
 
-    /** @param tab one of the window the new tab belongs to */
     @NotNull List<MenuEntry> ofNew(@NotNull String tab) {
         return List.of(
                 entry("new_tab", () -> actions.edit(chat.create(tab))),

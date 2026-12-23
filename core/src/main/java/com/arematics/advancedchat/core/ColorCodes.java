@@ -8,10 +8,8 @@ import com.arematics.advancedchat.api.text.TextStyle;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** The codes {@code &c}, {@code &l}, {@code &r} and {@code &#FFAA00}, as many servers understand them. */
 public final class ColorCodes {
 
-    /** Length of {@code &#FFAA00}. */
     public static final int HEX_LENGTH = 8;
 
     private static final String CODES = "0123456789abcdef";
@@ -23,11 +21,9 @@ public final class ColorCodes {
     private ColorCodes() {
     }
 
-    /** @return the look after this code, or null if there is no such code */
     public static @Nullable TextStyle apply(@NotNull TextStyle before, char letter) {
         char code = Character.toLowerCase(letter);
         int color = CODES.indexOf(code);
-        // Like in Minecraft, a color ends the formats before it
         if (color >= 0) return TextStyle.EMPTY.withColor(COLORS[color]);
 
         boolean bold = before.bold() || code == 'l';
@@ -43,7 +39,6 @@ public final class ColorCodes {
         };
     }
 
-    /** @return the color of a code like {@code &#FFAA00} at this position, or null */
     public static @Nullable TextStyle hex(@NotNull String text, int position) {
         int end = position + HEX_LENGTH;
         if (end > text.length() || text.charAt(position + 1) != '#') return null;
@@ -52,7 +47,6 @@ public final class ColorCodes {
         return hex.matches("[0-9a-fA-F]{6}") ? TextStyle.EMPTY.withColor(Integer.parseInt(hex, 16)) : null;
     }
 
-    /** @return the text in the colors of its codes, without them */
     public static @NotNull ChatText read(@NotNull String text) {
         List<TextSpan> spans = new ArrayList<>();
         TextStyle style = TextStyle.EMPTY;
@@ -71,7 +65,6 @@ public final class ColorCodes {
         return new ChatText(spans);
     }
 
-    /** @return the text in the colors of its codes, which stay visible; null if there are none */
     public static @Nullable ChatText preview(@NotNull String text) {
         List<TextSpan> spans = new ArrayList<>();
         TextStyle style = TextStyle.EMPTY;
@@ -92,7 +85,6 @@ public final class ColorCodes {
         return new ChatText(spans);
     }
 
-    /** Wider letters would not fit to the cursor, and unreadable ones cannot be edited. */
     private static TextStyle visible(TextStyle style) {
         return new TextStyle(
                 style.color(), false, style.italic(), style.underlined(), style.strikethrough(), false, null

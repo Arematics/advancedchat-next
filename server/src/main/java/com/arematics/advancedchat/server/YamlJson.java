@@ -12,17 +12,14 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.error.YAMLException;
 
-/** Turns files into what is sent to the players. */
 final class YamlJson {
 
     private YamlJson() {
     }
 
-    /** @throws IllegalArgumentException if it is not valid YAML */
     static @NotNull JsonObject read(@NotNull String yaml) {
         Object content;
         try {
-            // Only plain values, a file must not be able to create other objects
             content = new Yaml(new SafeConstructor(new LoaderOptions())).load(yaml);
         } catch (YAMLException exception) {
             throw new IllegalArgumentException(exception.getMessage(), exception);

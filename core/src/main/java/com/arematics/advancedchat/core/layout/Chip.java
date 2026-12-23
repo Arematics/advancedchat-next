@@ -7,7 +7,6 @@ import com.arematics.advancedchat.api.ui.UiTheme;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** A short text on a round background, for example a number of unread messages. */
 record Chip(@NotNull String text, int width) {
 
     static final int HEIGHT = 9;
@@ -16,12 +15,10 @@ record Chip(@NotNull String text, int width) {
     private static final int PADDING = 3;
 
     static @NotNull Chip of(@NotNull String text, @NotNull TextMeasurer measurer) {
-        // Every character ends with an empty column, which would move the text out of the middle
         int textWidth = Math.max(1, measurer.width(text, TextStyle.EMPTY) - 1);
         return new Chip(text, Math.max(HEIGHT, textWidth + 2 * PADDING));
     }
 
-    /** @return null for nothing to count */
     static @Nullable Chip ofCount(int count, @NotNull TextMeasurer measurer) {
         return count == 0 ? null : of(countText(count), measurer);
     }

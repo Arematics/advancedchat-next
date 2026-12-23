@@ -20,7 +20,6 @@ import com.arematics.advancedchat.core.ui.Form;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** A panel beside the chat, which meanwhile looks as the server suggests. The player only has to say yes or no. */
 public class ConfigScreen implements UiHandler {
 
     private static final String AUTO_UPDATE = "auto_update";
@@ -49,18 +48,11 @@ public class ConfigScreen implements UiHandler {
         this.translator = translator;
         this.form = new Form("advancedchat.server", translator);
         Profile profile = profiles.profile();
-        // On at first: most players want what the server recommends, also later
         this.autoUpdate = profile == null || profile.server().autoUpdate();
         this.keepChanges = true;
-        // Off at first: a picture from a stranger needs its own yes
         this.showLogo = profiles.isLogoAllowed(config);
     }
 
-    /**
-     * Does nothing if the server has no configuration for the player.
-     *
-     * @param themed whether the screen already looks as the server suggests
-     */
     public static void open(
             @NotNull UiScreens screens,
             @NotNull Profiles profiles,
@@ -115,14 +107,11 @@ public class ConfigScreen implements UiHandler {
         boolean accepted = profile != null;
         boolean update = profiles.isUpdateAvailable();
 
-        // The address is known to the mod, the name of the configuration is whatever the server says
         String address = profiles.address().isEmpty() ? form.text("here") : profiles.address();
         String intro = update ? "intro.update" : accepted ? "intro.active" : "intro.new";
 
         List<UiNode> nodes = new ArrayList<>();
-        // Everything in detail is in the hint, the chat already shows most of it
         nodes.add(Form.entry(ChatText.of(form.text(intro, address), Form.DESCRIPTION), contents()));
-        // The only part that changes what the player sends, so it does not wait for the mouse
         String written = config.tabs().stream()
                 .filter(tab -> !tab.startInput().isBlank())
                 .map(tab -> tab.name() + " → " + tab.startInput().strip())
@@ -137,7 +126,6 @@ public class ConfigScreen implements UiHandler {
         return new UiNode.Group(Direction.COLUMN, false, nodes);
     }
 
-    /** The panel has to stay small. */
     private static String shorten(String text) {
         return text.length() <= MAX_TEXT ? text : text.substring(0, MAX_TEXT) + "…";
     }

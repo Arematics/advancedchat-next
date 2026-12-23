@@ -6,7 +6,6 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/") { name = "papermc" }
 }
 
-// The rules for configurations and views are the same as in the mod, so the plugin ships them
 val bundled = configurations.create("bundled") { isTransitive = false }
 
 dependencies {

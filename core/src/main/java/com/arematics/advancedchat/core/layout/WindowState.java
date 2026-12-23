@@ -4,12 +4,6 @@ import java.util.List;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * @param tabs      ids in the order shown
- * @param active    id of the visible tab
- * @param placement null to stay where vanilla shows its chat, following the options of the game
- * @param locked    whether it cannot be moved or resized by accident
- */
 public record WindowState(
         @NotNull List<String> tabs,
         @NotNull String active,
@@ -37,7 +31,6 @@ public record WindowState(
         return new WindowState(tabs, active, placement, locked);
     }
 
-    /** Keeps the visible tab if it still exists. */
     @NotNull WindowState withTabs(@NotNull List<String> tabs) {
         String visible = tabs.contains(active) || tabs.isEmpty() ? active : tabs.getFirst();
         return new WindowState(tabs, visible, placement, locked);

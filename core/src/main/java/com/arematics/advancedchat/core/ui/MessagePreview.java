@@ -13,7 +13,6 @@ import com.arematics.advancedchat.core.ChatWindow;
 import com.arematics.advancedchat.core.MessageHistory;
 import org.jetbrains.annotations.NotNull;
 
-/** Shows messages in a screen exactly as the chat would. */
 public class MessagePreview implements CanvasPainter {
 
     private static final int LINE_HEIGHT = 9;
@@ -32,7 +31,6 @@ public class MessagePreview implements CanvasPainter {
         show(List.of());
     }
 
-    /** @param messages oldest first, only the newest ones have room */
     public final void show(@NotNull List<ChatMessage> messages) {
         MessageHistory newest = new MessageHistory(lines, 0);
         newest.restore(messages.subList(Math.max(0, messages.size() - lines), messages.size()));

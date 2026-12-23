@@ -1,6 +1,5 @@
 package com.arematics.advancedchat.core.filter;
 
-/** How a filter finds the text it works on. */
 public enum FilterMatch {
 
     CONTAINS(true),

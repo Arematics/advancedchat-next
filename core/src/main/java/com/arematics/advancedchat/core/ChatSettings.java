@@ -5,7 +5,6 @@ import com.arematics.advancedchat.api.config.Setting;
 import com.arematics.advancedchat.api.config.SettingType;
 import com.arematics.advancedchat.api.config.SettingsPage;
 
-/** All settings of the chat itself. The defaults look like vanilla. */
 public final class ChatSettings {
 
     public static final Setting<Integer> VISIBLE_SECONDS = new Setting<>(
@@ -18,7 +17,6 @@ public final class ChatSettings {
     public static final Setting<Boolean> INDICATORS = new Setting<>("look.indicators", new SettingType.Toggle(), true);
     public static final Setting<Boolean> HEADS = new Setting<>("look.heads", new SettingType.Toggle(), false);
 
-    /** Off for players who always want the same look. */
     public static final Setting<Boolean> SERVER_THEME = new Setting<>(
             "look.server_theme", new SettingType.Toggle(), true
     );
@@ -63,7 +61,6 @@ public final class ChatSettings {
     );
     public static final Setting<Boolean> MENTIONS = new Setting<>("input.mentions", new SettingType.Toggle(), true);
     public static final Setting<Boolean> CALCULATOR = new Setting<>("input.calculator", new SettingType.Toggle(), true);
-    /** Off at first, since it would promise colors on servers that do not support them. */
     public static final Setting<Boolean> COLOR_CODES = new Setting<>(
             "input.color_codes", new SettingType.Toggle(), false
     );

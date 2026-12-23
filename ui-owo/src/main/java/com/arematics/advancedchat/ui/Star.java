@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/** Marks an entry of a list as a favorite. It is drawn, since the star of the font is blurry. */
 class Star extends FlatButton {
 
     private static final List<String> SHAPE = List.of(

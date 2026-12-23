@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.NotNull;
 
-/** Heads of players. They are kept after a player has left, since their messages are still there. */
 public class PlayerHeads {
 
     private static final int MAX_KEPT = 1000;
@@ -43,7 +42,6 @@ public class PlayerHeads {
         PlayerFaceExtractor.extractRenderState(graphics, texture, x, y, size, info.showHat(), false, color);
     }
 
-    /** The newest entry counts, a player can come back with another skin. */
     private PlayerInfo find(UUID player) {
         ClientPacketListener connection = minecraft.getConnection();
         PlayerInfo current = connection == null ? null : connection.getPlayerInfo(player);

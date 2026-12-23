@@ -10,14 +10,12 @@ import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.Sizing;
 import org.jetbrains.annotations.NotNull;
 
-/** Shows the color and a text box for exact values. A click on the color opens the color area and the hue bar. */
 class ColorInput extends FlowLayout {
 
     private static final int WIDTH = 80;
     private static final int PICKER_HEIGHT = 40;
     private static final int HUE_WIDTH = 10;
     private static final int GAP = 4;
-    /** Left and right together, given by owo. */
     private static final int BOX_MARGINS = 2;
 
     private final ColorPickerComponent picker = new ColorPickerComponent();
@@ -44,7 +42,6 @@ class ColorInput extends FlowLayout {
         box.onChanged().subscribe(this::typed);
     }
 
-    /** The click is still being handled, so the content may only change afterwards. */
     private void togglePicker() {
         queue(() -> {
             if (picker.hasParent()) {

@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-/** Buttons for the settings in the menu and in the chat options of the game. */
 class SettingsAccess {
 
     private static final int BUTTON_WIDTH = 90;
@@ -46,7 +45,6 @@ class SettingsAccess {
         Screens.getWidgets(screen).add(button);
     }
 
-    /** Joins the row of small buttons, which stays centered. Another mod may have removed it, then a corner is used. */
     private void addIcon(Screen screen, int width) {
         List<AbstractWidget> widgets = Screens.getWidgets(screen);
         Button icon = SpriteIconButton.builder(

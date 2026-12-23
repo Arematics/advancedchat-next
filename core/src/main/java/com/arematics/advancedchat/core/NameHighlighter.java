@@ -15,11 +15,9 @@ import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.text.TextSpan;
 import org.jetbrains.annotations.NotNull;
 
-/** Points the player at messages in which somebody else writes their name. */
 public class NameHighlighter implements MessageProcessor {
 
     private static final String SOUND = "block.note_block.bell";
-    /** Somebody repeating a name must not become an alarm. */
     private static final Duration SOUND_PAUSE = Duration.ofSeconds(1);
     private static final int BACKGROUND_ALPHA = 0x50000000;
 
@@ -45,7 +43,6 @@ public class NameHighlighter implements MessageProcessor {
 
     @Override
     public @NotNull ChatMessage process(@NotNull ChatMessage message) {
-        // The server itself names the player all the time, such as when they join or die
         if (!colored && !audible || message.sender() == null) return message;
 
         String name = players.ownName();
@@ -58,7 +55,6 @@ public class NameHighlighter implements MessageProcessor {
         return colored ? highlighted : message;
     }
 
-    /** @return the same message if the name is not in it */
     public static @NotNull ChatMessage highlight(@NotNull ChatMessage message, @NotNull String name, int color) {
         ChatText text = message.display();
         String plain = text.plain();
@@ -77,7 +73,6 @@ public class NameHighlighter implements MessageProcessor {
 
         spans.addAll(text.slice(position, plain.length()).spans());
         ChatMessage colored = message.withDisplay(new ChatText(spans));
-        // A filter of the player says more about the message than this
         return message.background() == null ? colored.withBackground(BACKGROUND_ALPHA | color) : colored;
     }
 

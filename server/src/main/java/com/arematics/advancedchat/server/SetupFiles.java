@@ -24,7 +24,6 @@ import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** The files of the plugin. Reads them once; a file with a mistake is reported and left out. */
 public class SetupFiles {
 
     private static final String MAIN = "config.yml";
@@ -43,7 +42,6 @@ public class SetupFiles {
         this.problems = problems;
     }
 
-    /** Examples only come with the first start, so deleted ones stay away. */
     public void createExamples() throws IOException {
         if (Files.exists(folder.resolve(MAIN))) return;
 
@@ -69,7 +67,6 @@ public class SetupFiles {
         }
     }
 
-    /** @throws IOException if the folder cannot be read */
     @NotNull ServerSetup read() throws IOException {
         JsonObject main = new JsonObject();
         try {
@@ -84,7 +81,6 @@ public class SetupFiles {
         return new ServerSetup(rules(main, configs), Map.copyOf(configs));
     }
 
-    /** @return true if something is missing, then players could get a configuration that is meant for others */
     boolean hasFailed() {
         return failed;
     }
@@ -120,14 +116,12 @@ public class SetupFiles {
 
         ConfigReader reader = new ConfigReader();
         reader.read(config);
-        // Newer mods skip what they do not know, but here it is a mistake somebody can fix
         if (!reader.leftOut().isEmpty()) throw new IllegalArgumentException(reader.leftOut().getFirst());
         reader.unknownSettings().forEach(key ->
                 problems.accept("configs/" + id + ENDING + ": unknown setting or wrong value: " + key));
         return config;
     }
 
-    /** @return the theme of the server with everything the file does differently, ready to send */
     private JsonObject theme(JsonObject server, JsonObject file) {
         JsonObject theme = server.deepCopy();
         JsonObject own = file.has("theme") ? file.getAsJsonObject("theme") : new JsonObject();
@@ -172,7 +166,6 @@ public class SetupFiles {
         return json.has(key) ? json.get(key).getAsString() : "";
     }
 
-    /** The same content always has the same revision, also after a restart or on another server of a network. */
     private static String hash(String content) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(content.getBytes(StandardCharsets.UTF_8));

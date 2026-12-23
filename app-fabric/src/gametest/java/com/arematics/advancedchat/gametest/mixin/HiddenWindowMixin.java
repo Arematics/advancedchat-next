@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin({GlBackend.class, VulkanBackend.class})
 public class HiddenWindowMixin {
 
-    // The tests must not disturb whoever is using the computer
     @ModifyVariable(method = "createWindow", at = @At("HEAD"), argsOnly = true)
     private long advancedchat$hide(long flags) {
         return flags | SDLVideo.SDL_WINDOW_HIDDEN;

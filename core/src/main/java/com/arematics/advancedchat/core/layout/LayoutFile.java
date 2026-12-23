@@ -8,7 +8,6 @@ import com.google.gson.Gson;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Stores tabs and windows. */
 public class LayoutFile {
 
     private static final String NAME = "layout";
@@ -20,10 +19,6 @@ public class LayoutFile {
         this.file = new JsonFile(file);
     }
 
-    /**
-     * @return null if there is no file yet
-     * @throws IOException if the file cannot be read or is damaged
-     */
     public @Nullable Layout read() throws IOException {
         return file.read(NAME, json -> Objects.requireNonNull(gson.fromJson(json, Layout.class)));
     }

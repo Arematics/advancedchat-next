@@ -26,7 +26,6 @@ import com.arematics.advancedchat.core.menu.MenuEntry;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import org.jetbrains.annotations.NotNull;
 
-/** Makes a chat as it would be with the setup of a server, with messages nobody has written. */
 public class SetupPreview {
 
     private final TextMeasurer measurer;
@@ -39,10 +38,6 @@ public class SetupPreview {
         this.translator = translator;
     }
 
-    /**
-     * @param address of the server, some filters only work there
-     * @param themed  whether the player wants the look of servers
-     */
     @NotNull ChatLayout of(@NotNull ServerConfig config, @NotNull String address, boolean themed) {
         Settings settings = new Settings();
         settings.load(Layer.SERVER, config.settings());
@@ -64,7 +59,6 @@ public class SetupPreview {
         return chat;
     }
 
-    /** Nothing in an example can be clicked. */
     private record Untouchable(Filters filters, Translator translator) implements LayoutActions {
 
         @Override
@@ -106,7 +100,6 @@ public class SetupPreview {
 
     }
 
-    /** Filters may play sounds, but not for messages nobody has written. */
     private static class Silence implements Notifier {
 
         @Override

@@ -14,7 +14,6 @@ import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.core.UIComponent;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
-/** Opens a described screen and uses every kind of element with mouse and keyboard. */
 class UiCheck implements UiHandler {
 
     private final ClientGameTestContext context;
@@ -38,7 +37,6 @@ class UiCheck implements UiHandler {
         expect(place + " toggle", "sound=true");
 
         pointer.click("name");
-        // The clicks follow so quickly that Minecraft sees a double click and selects the word
         context.getInput().pressKey(InputConstants.KEY_END);
         context.getInput().typeChars("ö");
         context.waitTick();

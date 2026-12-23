@@ -14,14 +14,6 @@ import com.arematics.advancedchat.core.server.ServerConfig;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * A complete chat: settings, tabs, windows and filters. Profiles never share anything.
- *
- * @param name     empty for the one everybody has
- * @param settings only what the player has changed
- * @param filters  of the player, those of the server are in its configuration
- * @param server   null if it is not from a server
- */
 public record Profile(
         @NotNull String id,
         @NotNull String name,
@@ -33,7 +25,6 @@ public record Profile(
 
     public static final int MAX_NAME = 40;
 
-    /** The one everybody has. It cannot be deleted. */
     static final String STANDARD = "standard";
 
     public Profile {
@@ -62,10 +53,6 @@ public record Profile(
         return new Profile(newId(), config.name(), Map.of(), layout, List.of(), server);
     }
 
-    /**
-     * What a server has set becomes part of the copy. It does not belong to the server any more, otherwise two profiles
-     * would wait for the same updates.
-     */
     @NotNull Profile copy(@NotNull String name) {
         Map<String, String> allSettings = new HashMap<>();
         List<ChatFilter> allFilters = new ArrayList<>();
@@ -86,7 +73,6 @@ public record Profile(
         return Layout.of(ChatTab.create(""));
     }
 
-    /** @return as it was in the beginning, or as the server wants it */
     @NotNull Profile reset() {
         Profile fresh = server == null ? create(name) : create(server);
         return new Profile(id, name, Map.of(), fresh.layout, List.of(), server);
@@ -120,7 +106,6 @@ public record Profile(
         return server == null ? UiTheme.DEFAULT : server.config().theme().toUi(server.showLogo());
     }
 
-    /** @return whether an update would overwrite something the player did */
     boolean isChanged() {
         if (server == null) return false;
 

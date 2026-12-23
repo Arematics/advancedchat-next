@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.PauseScreen;
 
-/** Opens the settings from the menu behind the escape key. */
 class PauseMenuCheck {
 
     private final ClientGameTestContext context;

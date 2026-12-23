@@ -5,13 +5,6 @@ import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * What is remembered about a server.
- *
- * @param offered  id of the configuration the server had for the player last, or null
- * @param chosen   id of the profile the player wants there, or null for the one of the server
- * @param declined ids of configurations the player does not want to be asked about
- */
 public record ServerMemory(@Nullable String offered, @Nullable String chosen, @NotNull Set<String> declined) {
 
     static final ServerMemory EMPTY = new ServerMemory(null, null, Set.of());

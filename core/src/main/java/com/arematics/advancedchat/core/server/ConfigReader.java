@@ -27,11 +27,6 @@ import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Reads a {@link ServerConfig}. A server can be newer than the mod, so a single part that is not understood is left out
- * and the rest still works. The plugin uses it as well and refuses such files, so mistakes are found before a player gets
- * them.
- */
 public final class ConfigReader {
 
     private static final int MAX_TABS = 20;
@@ -67,17 +62,14 @@ public final class ConfigReader {
         );
     }
 
-    /** @return keys that were left out, because this version does not know them or their value is wrong */
     public @NotNull List<String> unknownSettings() {
         return List.copyOf(unknownSettings);
     }
 
-    /** @return why tabs, windows, filters or parts of the theme were left out */
     public @NotNull List<String> leftOut() {
         return List.copyOf(leftOut);
     }
 
-    /** @return null if this part cannot be used */
     private <T> @Nullable T readPart(Supplier<T> part) {
         try {
             return part.get();
@@ -87,7 +79,6 @@ public final class ConfigReader {
         }
     }
 
-    /** They only decorate a preview, so a mistake never costs the setup. */
     private List<String> examples(Fields fields) {
         List<String> examples = readPart(() -> readEach(fields.array("examples", MAX_EXAMPLES), text -> {
             if (text.length() <= MAX_TEXT) return text;
@@ -125,7 +116,6 @@ public final class ConfigReader {
                 known.get(entry.getKey()).type().parse(value);
                 values.put(entry.getKey(), value);
             } catch (RuntimeException exception) {
-                // A server may be newer than the mod, the rest is still useful
                 unknownSettings.add(entry.getKey());
             }
         });
@@ -183,7 +173,6 @@ public final class ConfigReader {
         return new ServerWindow(ids, placement);
     }
 
-    /** @return the values of all names that can be used */
     private List<String> readEach(JsonArray names, UnaryOperator<String> reader) {
         List<String> values = new ArrayList<>();
         for (JsonElement name : names) {
@@ -193,7 +182,6 @@ public final class ConfigReader {
         return values;
     }
 
-    /** Servers refer to filters by their names. */
     private List<String> filterIds(JsonArray names, List<ChatFilter> filters) {
         List<String> ids = readEach(names, name -> filters.stream()
                 .filter(filter -> filter.name().equals(name))
@@ -212,7 +200,6 @@ public final class ConfigReader {
             String place = prefix + "#" + index;
             ChatFilter filter = readPart(() -> {
                 String name = new Fields(given).text("name", "", MAX_TEXT);
-                // A name stays the same when the server inserts another filter, so tabs do not lose theirs
                 complete(given, name.isEmpty() || !names.add(name) ? place : prefix + name);
                 return new Gson().fromJson(given, ChatFilter.class);
             });
@@ -221,7 +208,6 @@ public final class ConfigReader {
         return filters;
     }
 
-    /** Servers do not write ids, and colors look the same everywhere. */
     private JsonObject complete(JsonElement element, String id) {
         if (++filterCount > MAX_FILTERS) throw new IllegalArgumentException("More than " + MAX_FILTERS + " filters");
 

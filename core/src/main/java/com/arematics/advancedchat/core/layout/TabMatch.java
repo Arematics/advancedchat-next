@@ -1,10 +1,8 @@
 package com.arematics.advancedchat.core.layout;
 
-/** Which messages a tab shows. */
 public enum TabMatch {
 
     ALL(false),
-    /** What the chosen filters find, also if they are only there for that. */
     FILTER(false),
     PLAYERS(false),
     SERVER(false),

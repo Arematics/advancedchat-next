@@ -24,7 +24,6 @@ class UiThemeTest {
 
         assertNotEquals(0xFF000000, theme.accent());
         assertNotEquals(0xFFFFFFFF, theme.background());
-        // White text needs a dark background, dark text a bright button
         assertEquals(0xFFFFFFFF, theme.onAccent());
         assertNotEquals(0xFFFFFFFF, UiTheme.DEFAULT.onAccent());
     }

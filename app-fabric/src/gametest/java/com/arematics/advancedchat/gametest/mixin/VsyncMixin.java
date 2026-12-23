@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(GpuSurface.PresentMode.class)
 public class VsyncMixin {
 
-    // On macOS a window waits forever for vsync while the screen is locked or off
     @ModifyVariable(method = "getSupportedVsyncMode", at = @At("HEAD"), argsOnly = true)
     private static boolean advancedchat$disableVsync(boolean vsync) {
         return false;
