@@ -69,7 +69,7 @@ public record Profile(
         return UUID.randomUUID().toString();
     }
 
-    private static Layout emptyLayout() {
+    static @NotNull Layout emptyLayout() {
         return Layout.of(ChatTab.create(""));
     }
 

@@ -21,13 +21,16 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
+The name of every mod and Paper plugin contains its Minecraft version. The versions come from the folders in `versions`, so
+there is nothing to set in the pipeline. The Velocity plugin does not depend on Minecraft and exists once.
+
 `release.yml` stops if tag, version and changelog do not belong together, or if the examples are missing.
 Versions with a hyphen such as `0.2.0-beta.1` become a prerelease.
 
 | Workflow | When | What |
 |---|---|---|
 | `build.yml` | Every push to `main`, pull requests, releases | Build, tests without the game, jars as a download |
-| `release.yml` | Tags `v*` | Check, build, GitHub release with the mod and both plugins, upload to Modrinth |
+| `release.yml` | Tags `v*` | Check, build, GitHub release with the mod and both plugins for every Minecraft version, upload to Modrinth |
 
 Actions are pinned to a commit, since a tag of an action can be changed by others.
 
@@ -35,9 +38,9 @@ Actions are pinned to a commit, since a tag of an action can be changed by other
 
 | Place | State |
 |---|---|
-| GitHub Releases | Works with the tag, the mod and the plugins for Paper and Velocity |
+| GitHub Releases | Works with the tag: mod and Paper plugin for every Minecraft version, one Velocity plugin |
 | CurseForge | Asks for a visible note on AI-made pictures that could mislead (December 2026). No automatic upload yet. |
-| Modrinth | Uploads all three files if the secret `MODRINTH_TOKEN` (scope `VERSION_CREATE`) exists. Read below first. |
+| Modrinth | Uploads each file for its Minecraft version if the secret `MODRINTH_TOKEN` (scope `VERSION_CREATE`) exists. Read below first. |
 
 [Modrinth's rules](https://modrinth.com/legal/rules) (section 6, since August 2026) do not allow public projects whose
 content is mainly the output of generative AI, nor AI-made icons, banners and other pictures. That describes this project.
@@ -47,8 +50,7 @@ turn on the note about AI-generated content. Screenshots of the game show the re
 
 ## Before the first public release
 
-- [ ] Choose the final name and ids, changing them later breaks settings and servers
-- [ ] Read the bundled owo-lib port completely and check its license notice in the jar
+- [x] Choose the final name and ids, changing them later breaks settings and servers
 - [x] Tell the author of the community continuation of AdvancedChat about the project
 - [ ] Try it on Windows and Linux, with other common mods and on public servers
 - [ ] Turn on private vulnerability reports in the settings of the repository

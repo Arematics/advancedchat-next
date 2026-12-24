@@ -1,0 +1,1194 @@
+{
+  "version": 1,
+  "profiles": {
+    "profiles": [
+      {
+        "id": "80176c6c-1a06-415f-80ec-7eeaab8a099f",
+        "name": "Team",
+        "settings": {},
+        "layout": {
+          "tabs": [
+            {
+              "id": "6451eb3e-a580-40b9-ab36-1426d1fc8f8a",
+              "name": "",
+              "match": "ALL",
+              "text": "",
+              "startInput": "",
+              "exclusive": false,
+              "filters": [],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "server:team:all",
+              "name": "Tab all",
+              "match": "ALL",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "server:team:Filter 0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "server:team:filter",
+              "name": "Tab filter",
+              "match": "FILTER",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "server:team:Filter 0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "server:team:players",
+              "name": "Tab players",
+              "match": "PLAYERS",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "server:team:Filter 0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "server:team:server",
+              "name": "Tab server",
+              "match": "SERVER",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "server:team:Filter 0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "server:team:contains",
+              "name": "Tab contains",
+              "match": "CONTAINS",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "server:team:Filter 0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "server:team:regex",
+              "name": "Tab regex",
+              "match": "REGEX",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "server:team:Filter 0"
+              ],
+              "scale": 100,
+              "pinned": false
+            }
+          ],
+          "windows": [
+            {
+              "tabs": [
+                "6451eb3e-a580-40b9-ab36-1426d1fc8f8a",
+                "server:team:players",
+                "server:team:server",
+                "server:team:contains",
+                "server:team:regex"
+              ],
+              "active": "6451eb3e-a580-40b9-ab36-1426d1fc8f8a",
+              "placement": {
+                "x": 0.0,
+                "y": 1.0,
+                "width": 80,
+                "height": 27,
+                "widthShare": 0.48,
+                "heightShare": 0.45
+              },
+              "locked": false
+            },
+            {
+              "tabs": [
+                "server:team:all",
+                "server:team:filter"
+              ],
+              "active": "server:team:all",
+              "placement": {
+                "x": 1.0,
+                "y": 0.505,
+                "width": 80,
+                "height": 27,
+                "widthShare": 0.38,
+                "heightShare": 0.3
+              },
+              "locked": false
+            }
+          ]
+        },
+        "filters": [],
+        "server": {
+          "address": "play.example.org",
+          "config": {
+            "id": "team",
+            "revision": "1",
+            "name": "Team",
+            "description": "Everything a setup can contain",
+            "theme": {
+              "accent": "#22CC88",
+              "background": "#101418",
+              "border": "#335577",
+              "logo": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "settings": {
+              "look.visible_seconds": "60",
+              "history.clear_on_leave": "false",
+              "time.format": "hh:mm a",
+              "history.size": "10000",
+              "time.enabled": "false",
+              "input.calculator": "false",
+              "players.name_sound": "false",
+              "look.background": "#12ABef",
+              "look.server_theme": "false",
+              "history.stack_range": "20",
+              "input.mentions": "false",
+              "input.shortcodes": "false",
+              "look.always_visible": "false",
+              "players.find_sender": "false",
+              "players.name_color": "#12ABef",
+              "look.indicators": "false",
+              "time.color": "#12ABef",
+              "look.heads": "false",
+              "players.pattern": "(?<name>\\w+): ",
+              "players.highlight_name": "false",
+              "input.color_codes": "false"
+            },
+            "tabs": [
+              {
+                "id": "server:team:all",
+                "name": "Tab all",
+                "match": "ALL",
+                "text": "[Team]",
+                "startInput": "/team ",
+                "exclusive": true,
+                "filters": [
+                  "server:team:Filter 0"
+                ],
+                "scale": 100,
+                "pinned": false
+              },
+              {
+                "id": "server:team:filter",
+                "name": "Tab filter",
+                "match": "FILTER",
+                "text": "[Team]",
+                "startInput": "/team ",
+                "exclusive": true,
+                "filters": [
+                  "server:team:Filter 0"
+                ],
+                "scale": 100,
+                "pinned": false
+              },
+              {
+                "id": "server:team:players",
+                "name": "Tab players",
+                "match": "PLAYERS",
+                "text": "[Team]",
+                "startInput": "/team ",
+                "exclusive": true,
+                "filters": [
+                  "server:team:Filter 0"
+                ],
+                "scale": 100,
+                "pinned": false
+              },
+              {
+                "id": "server:team:server",
+                "name": "Tab server",
+                "match": "SERVER",
+                "text": "[Team]",
+                "startInput": "/team ",
+                "exclusive": true,
+                "filters": [
+                  "server:team:Filter 0"
+                ],
+                "scale": 100,
+                "pinned": false
+              },
+              {
+                "id": "server:team:contains",
+                "name": "Tab contains",
+                "match": "CONTAINS",
+                "text": "[Team]",
+                "startInput": "/team ",
+                "exclusive": true,
+                "filters": [
+                  "server:team:Filter 0"
+                ],
+                "scale": 100,
+                "pinned": false
+              },
+              {
+                "id": "server:team:regex",
+                "name": "Tab regex",
+                "match": "REGEX",
+                "text": "[Team]",
+                "startInput": "/team ",
+                "exclusive": true,
+                "filters": [
+                  "server:team:Filter 0"
+                ],
+                "scale": 100,
+                "pinned": false
+              }
+            ],
+            "windows": [
+              {
+                "tabs": [],
+                "placement": {
+                  "x": 0.0,
+                  "y": 1.0,
+                  "width": 80,
+                  "height": 27,
+                  "widthShare": 0.48,
+                  "heightShare": 0.45
+                }
+              },
+              {
+                "tabs": [
+                  "server:team:all",
+                  "server:team:filter"
+                ],
+                "placement": {
+                  "x": 1.0,
+                  "y": 0.505,
+                  "width": 80,
+                  "height": 27,
+                  "widthShare": 0.38,
+                  "heightShare": 0.3
+                }
+              }
+            ],
+            "filters": [
+              {
+                "id": "server:team:Filter 0",
+                "name": "Filter 0",
+                "enabled": true,
+                "condition": {
+                  "match": "CONTAINS",
+                  "text": "shop",
+                  "exactCase": true,
+                  "source": "ANYONE",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "KEEP",
+                  "text": "Store",
+                  "color": 16711680,
+                  "colorMessage": true,
+                  "background": 65280,
+                  "notice": "NONE",
+                  "sound": "block.note_block.bell",
+                  "narrate": true
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 0.0",
+                    "name": "Child 0",
+                    "enabled": true,
+                    "condition": {
+                      "match": "CONTAINS",
+                      "text": "shop",
+                      "exactCase": true,
+                      "source": "ANYONE",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "KEEP",
+                      "text": "Store",
+                      "color": 16711680,
+                      "colorMessage": true,
+                      "background": 65280,
+                      "notice": "NONE",
+                      "sound": "block.note_block.bell",
+                      "narrate": true
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 1",
+                "name": "Filter 1",
+                "enabled": true,
+                "condition": {
+                  "match": "REGEX",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "PLAYERS",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "HIDE",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "ACTION_BAR",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 1.0",
+                    "name": "Child 1",
+                    "enabled": true,
+                    "condition": {
+                      "match": "REGEX",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "PLAYERS",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "HIDE",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "ACTION_BAR",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 2",
+                "name": "Filter 2",
+                "enabled": true,
+                "condition": {
+                  "match": "ANY",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "SERVER",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "FOUND_TEXT",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "TOAST",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 2.0",
+                    "name": "Child 2",
+                    "enabled": true,
+                    "condition": {
+                      "match": "ANY",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "SERVER",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "FOUND_TEXT",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "TOAST",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 3",
+                "name": "Filter 3",
+                "enabled": true,
+                "condition": {
+                  "match": "CONTAINS",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "ANYONE",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "WHOLE_MESSAGE",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "NONE",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 3.0",
+                    "name": "Child 3",
+                    "enabled": true,
+                    "condition": {
+                      "match": "CONTAINS",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "ANYONE",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "WHOLE_MESSAGE",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "NONE",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 4",
+                "name": "Filter 4",
+                "enabled": true,
+                "condition": {
+                  "match": "REGEX",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "PLAYERS",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "RAINBOW",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "ACTION_BAR",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 4.0",
+                    "name": "Child 4",
+                    "enabled": true,
+                    "condition": {
+                      "match": "REGEX",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "PLAYERS",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "RAINBOW",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "ACTION_BAR",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 5",
+                "name": "Filter 5",
+                "enabled": true,
+                "condition": {
+                  "match": "ANY",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "SERVER",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "BACKWARDS",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "TOAST",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 5.0",
+                    "name": "Child 5",
+                    "enabled": true,
+                    "condition": {
+                      "match": "ANY",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "SERVER",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "BACKWARDS",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "TOAST",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 6",
+                "name": "Filter 6",
+                "enabled": true,
+                "condition": {
+                  "match": "CONTAINS",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "ANYONE",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "ROMAN",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "NONE",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 6.0",
+                    "name": "Child 6",
+                    "enabled": true,
+                    "condition": {
+                      "match": "CONTAINS",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "ANYONE",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "ROMAN",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "NONE",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "server:team:Filter 7",
+                "name": "Filter 7",
+                "enabled": true,
+                "condition": {
+                  "match": "REGEX",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "PLAYERS",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "OWO",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "ACTION_BAR",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": [
+                  {
+                    "id": "server:team:Filter 7.0",
+                    "name": "Child 7",
+                    "enabled": true,
+                    "condition": {
+                      "match": "REGEX",
+                      "text": "shop",
+                      "exactCase": false,
+                      "source": "PLAYERS",
+                      "sender": "Alex",
+                      "server": "example"
+                    },
+                    "action": {
+                      "replacement": "OWO",
+                      "text": "Store",
+                      "colorMessage": false,
+                      "notice": "ACTION_BAR",
+                      "sound": "block.note_block.bell",
+                      "narrate": false
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ],
+            "examples": [
+              "&c[Team] &fAlex: Hello",
+              "The server restarts"
+            ]
+          },
+          "autoUpdate": true,
+          "seen": "1",
+          "showLogo": true
+        }
+      },
+      {
+        "id": "5031d5c6-e8d7-483e-b459-597d894c7c44",
+        "name": "Work",
+        "settings": {
+          "look.visible_seconds": "60",
+          "history.clear_on_leave": "false",
+          "time.format": "hh:mm a",
+          "history.size": "10000",
+          "time.enabled": "false",
+          "input.calculator": "false",
+          "players.name_sound": "false",
+          "look.background": "#12ABef",
+          "look.server_theme": "false",
+          "history.stack_range": "20",
+          "input.mentions": "false",
+          "input.shortcodes": "false",
+          "look.always_visible": "false",
+          "players.find_sender": "false",
+          "players.name_color": "#12ABef",
+          "look.indicators": "false",
+          "time.color": "#12ABef",
+          "look.heads": "false",
+          "players.pattern": "(?<name>\\w+): ",
+          "players.highlight_name": "false",
+          "input.color_codes": "false"
+        },
+        "layout": {
+          "tabs": [
+            {
+              "id": "tab0",
+              "name": "Tab all",
+              "match": "ALL",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": true,
+              "filters": [
+                "filter0"
+              ],
+              "scale": 150,
+              "pinned": true
+            },
+            {
+              "id": "tab1",
+              "name": "Tab filter",
+              "match": "FILTER",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": false,
+              "filters": [
+                "filter0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "tab2",
+              "name": "Tab players",
+              "match": "PLAYERS",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": false,
+              "filters": [
+                "filter0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "tab3",
+              "name": "Tab server",
+              "match": "SERVER",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": false,
+              "filters": [
+                "filter0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "tab4",
+              "name": "Tab contains",
+              "match": "CONTAINS",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": false,
+              "filters": [
+                "filter0"
+              ],
+              "scale": 100,
+              "pinned": false
+            },
+            {
+              "id": "tab5",
+              "name": "Tab regex",
+              "match": "REGEX",
+              "text": "[Team]",
+              "startInput": "/team ",
+              "exclusive": false,
+              "filters": [
+                "filter0"
+              ],
+              "scale": 100,
+              "pinned": false
+            }
+          ],
+          "windows": [
+            {
+              "tabs": [
+                "tab0",
+                "tab1"
+              ],
+              "active": "tab1",
+              "locked": false
+            },
+            {
+              "tabs": [
+                "tab2"
+              ],
+              "active": "tab2",
+              "placement": {
+                "x": 0.25,
+                "y": 0.5,
+                "width": 200,
+                "height": 90,
+                "widthShare": 0.0,
+                "heightShare": 0.0
+              },
+              "locked": true
+            },
+            {
+              "tabs": [
+                "tab3",
+                "tab4",
+                "tab5"
+              ],
+              "active": "tab3",
+              "placement": {
+                "x": 1.0,
+                "y": 1.0,
+                "width": 80,
+                "height": 27,
+                "widthShare": 0.4,
+                "heightShare": 0.3
+              },
+              "locked": false
+            }
+          ]
+        },
+        "filters": [
+          {
+            "id": "filter0",
+            "name": "Filter 0",
+            "enabled": true,
+            "condition": {
+              "match": "CONTAINS",
+              "text": "shop",
+              "exactCase": true,
+              "source": "ANYONE",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "KEEP",
+              "text": "Store",
+              "color": 16711680,
+              "colorMessage": true,
+              "background": 65280,
+              "notice": "NONE",
+              "sound": "block.note_block.bell",
+              "narrate": true
+            },
+            "children": [
+              {
+                "id": "child0",
+                "name": "Child 0",
+                "enabled": true,
+                "condition": {
+                  "match": "CONTAINS",
+                  "text": "shop",
+                  "exactCase": true,
+                  "source": "ANYONE",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "KEEP",
+                  "text": "Store",
+                  "color": 16711680,
+                  "colorMessage": true,
+                  "background": 65280,
+                  "notice": "NONE",
+                  "sound": "block.note_block.bell",
+                  "narrate": true
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter1",
+            "name": "Filter 1",
+            "enabled": false,
+            "condition": {
+              "match": "REGEX",
+              "text": "shop",
+              "exactCase": false,
+              "source": "PLAYERS",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "HIDE",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "ACTION_BAR",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child1",
+                "name": "Child 1",
+                "enabled": false,
+                "condition": {
+                  "match": "REGEX",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "PLAYERS",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "HIDE",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "ACTION_BAR",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter2",
+            "name": "Filter 2",
+            "enabled": false,
+            "condition": {
+              "match": "ANY",
+              "text": "shop",
+              "exactCase": false,
+              "source": "SERVER",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "FOUND_TEXT",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "TOAST",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child2",
+                "name": "Child 2",
+                "enabled": false,
+                "condition": {
+                  "match": "ANY",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "SERVER",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "FOUND_TEXT",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "TOAST",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter3",
+            "name": "Filter 3",
+            "enabled": false,
+            "condition": {
+              "match": "CONTAINS",
+              "text": "shop",
+              "exactCase": false,
+              "source": "ANYONE",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "WHOLE_MESSAGE",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "NONE",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child3",
+                "name": "Child 3",
+                "enabled": false,
+                "condition": {
+                  "match": "CONTAINS",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "ANYONE",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "WHOLE_MESSAGE",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "NONE",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter4",
+            "name": "Filter 4",
+            "enabled": false,
+            "condition": {
+              "match": "REGEX",
+              "text": "shop",
+              "exactCase": false,
+              "source": "PLAYERS",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "RAINBOW",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "ACTION_BAR",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child4",
+                "name": "Child 4",
+                "enabled": false,
+                "condition": {
+                  "match": "REGEX",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "PLAYERS",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "RAINBOW",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "ACTION_BAR",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter5",
+            "name": "Filter 5",
+            "enabled": false,
+            "condition": {
+              "match": "ANY",
+              "text": "shop",
+              "exactCase": false,
+              "source": "SERVER",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "BACKWARDS",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "TOAST",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child5",
+                "name": "Child 5",
+                "enabled": false,
+                "condition": {
+                  "match": "ANY",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "SERVER",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "BACKWARDS",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "TOAST",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter6",
+            "name": "Filter 6",
+            "enabled": false,
+            "condition": {
+              "match": "CONTAINS",
+              "text": "shop",
+              "exactCase": false,
+              "source": "ANYONE",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "ROMAN",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "NONE",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child6",
+                "name": "Child 6",
+                "enabled": false,
+                "condition": {
+                  "match": "CONTAINS",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "ANYONE",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "ROMAN",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "NONE",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "filter7",
+            "name": "Filter 7",
+            "enabled": false,
+            "condition": {
+              "match": "REGEX",
+              "text": "shop",
+              "exactCase": false,
+              "source": "PLAYERS",
+              "sender": "Alex",
+              "server": "example"
+            },
+            "action": {
+              "replacement": "OWO",
+              "text": "Store",
+              "colorMessage": false,
+              "notice": "ACTION_BAR",
+              "sound": "block.note_block.bell",
+              "narrate": false
+            },
+            "children": [
+              {
+                "id": "child7",
+                "name": "Child 7",
+                "enabled": false,
+                "condition": {
+                  "match": "REGEX",
+                  "text": "shop",
+                  "exactCase": false,
+                  "source": "PLAYERS",
+                  "sender": "Alex",
+                  "server": "example"
+                },
+                "action": {
+                  "replacement": "OWO",
+                  "text": "Store",
+                  "colorMessage": false,
+                  "notice": "ACTION_BAR",
+                  "sound": "block.note_block.bell",
+                  "narrate": false
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "servers": {
+      "play.example.org": {
+        "offered": "team",
+        "declined": []
+      },
+      "other.example.org": {
+        "offered": "player",
+        "chosen": "5031d5c6-e8d7-483e-b459-597d894c7c44",
+        "declined": [
+          "player"
+        ]
+      }
+    },
+    "favorites": [
+      "5031d5c6-e8d7-483e-b459-597d894c7c44"
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import com.arematics.advancedchat.api.message.ChatMessage;
 import com.arematics.advancedchat.api.platform.ClientActions;
+import com.arematics.advancedchat.api.platform.FileChooser;
 import com.arematics.advancedchat.api.platform.Notifier;
 import com.arematics.advancedchat.api.platform.Players;
 import com.arematics.advancedchat.api.platform.Servers;
@@ -52,6 +53,7 @@ import com.arematics.advancedchat.core.profile.Profile;
 import com.arematics.advancedchat.core.profile.ProfileData;
 import com.arematics.advancedchat.core.profile.ProfileFiles;
 import com.arematics.advancedchat.core.profile.ProfilePage;
+import com.arematics.advancedchat.core.profile.ProfileSharing;
 import com.arematics.advancedchat.core.profile.Profiles;
 import com.arematics.advancedchat.core.profile.ServerSource;
 import com.arematics.advancedchat.core.profile.ServersScreen;
@@ -70,9 +72,10 @@ import com.arematics.advancedchat.platform.MinecraftNotifier;
 import com.arematics.advancedchat.platform.MinecraftPlayers;
 import com.arematics.advancedchat.platform.MinecraftServers;
 import com.arematics.advancedchat.platform.MinecraftSymbols;
+import com.arematics.advancedchat.platform.SystemFileChooser;
 import com.arematics.advancedchat.platform.TextConverter;
 import com.arematics.advancedchat.platform.Textures;
-import com.arematics.advancedchat.ui.OwoUiScreens;
+import com.arematics.advancedchat.platform.ui.GameUiScreens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.language.I18n;
@@ -108,6 +111,7 @@ public class AdvancedChat {
     private final ChatOverlay overlay;
     private final MessagePipeline pipeline;
     private final ClientActions actions;
+    private final FileChooser fileChooser;
     private final TextMeasurer measurer;
     private final UiScreens screens;
     private final Minecraft minecraft;
@@ -136,10 +140,11 @@ public class AdvancedChat {
 
         this.pipeline = new MessagePipeline((id, exception) -> logger.error("Processor {} failed", id, exception));
         this.actions = new MinecraftActions(minecraft);
+        this.fileChooser = new SystemFileChooser(minecraft, logger);
         this.measurer = new FontMeasurer(minecraft.font, converter);
         this.textures = Textures.create(minecraft);
         this.symbols = new MinecraftSymbols(minecraft);
-        this.screens = createScreens(minecraft, converter, textures, symbols, () -> theme);
+        this.screens = createScreens(minecraft, converter, textures, symbols, actions, () -> theme);
 
         this.history = new MessageHistory(
                 settings.get(ChatSettings.HISTORY_SIZE), settings.get(ChatSettings.STACK_RANGE)
@@ -199,12 +204,13 @@ public class AdvancedChat {
             @NotNull TextConverter converter,
             @NotNull Textures textures,
             @NotNull Symbols symbols,
+            @NotNull ClientActions actions,
             @NotNull Supplier<UiTheme> theme
     ) {
-        return new OwoUiScreens(
-                minecraft, converter::toComponent,
+        return new GameUiScreens(
+                minecraft, converter,
                 graphics -> new GuiCanvas(graphics, minecraft.font, converter, textures, GuiCanvas.Pointer.NONE),
-                symbols, theme
+                symbols, actions, theme
         );
     }
 
@@ -214,7 +220,12 @@ public class AdvancedChat {
                 new SettingsLink("shortcodes", "input", this::openShortcodes)
         );
         settingsRefresh = SettingsScreen.open(
-                screens, new ProfilePage(profiles, servers, I18n::get, this::openServerConfig, this::openServers),
+                screens,
+                new ProfilePage(
+                        profiles, servers, I18n::get,
+                        new ProfileSharing(profiles, actions, fileChooser, this::applySettings),
+                        this::openServerConfig, this::openServers
+                ),
                 ChatSettings.PAGES, links, settings, I18n::get, measurer, players.ownName(),
                 this::applySettings
         );

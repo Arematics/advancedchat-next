@@ -1,19 +1,34 @@
 # Architecture
 
-## Only adapters know Minecraft or owo-lib
+## Only adapters know Minecraft
 
-Both change incompatibly between versions. Everything except the adapters is therefore plain Java:
+It changes incompatibly between versions. Everything except the adapters is therefore plain Java:
 
-- Minecraft and owo-lib are not on the classpath of the pure modules, so a wrong import does not compile.
+- Minecraft is not on the classpath of the pure modules, so a wrong import does not compile.
 - Data only Minecraft understands, such as click actions and signatures, travels as an opaque `NativeHandle`.
 - Ports (`ClientActions`, `Canvas`, `TextMeasurer`, `MainThread`, `UiScreens`) cover only what the mod really needs.
-- Screens are described as a tree of `UiNode`. The UI adapter turns it into widgets.
-- The extension API contains no Minecraft or owo-lib types.
-
-- `ui-owo` gets the text conversion passed in and does not depend on a platform module.
+- Screens are described as a tree of `UiNode`. The module `ui` turns it into controls.
+- The extension API contains no Minecraft types.
 - Mixins contain no logic. They only forward to a normal class of the platform adapter.
 
-A version update means a new platform adapter and a rebuilt UI adapter. Logic and extensions stay as they are.
+## Several Minecraft versions from one source
+
+`platform-mc`, `app-fabric` and `paper` are built once for every folder in `versions`. Such a folder contains the versions of
+the dependencies and the few classes that cannot be the same. They have the same name and methods in every folder, so the
+shared code calls them without knowing the version. Everything else exists only once and cannot drift apart.
+
+`velocity` knows no Minecraft version and is built once.
+
+## Our own screens
+
+The module `ui` contains everything a screen needs: `Flow` arranges elements in rows and columns, `Scroll` moves what does not
+fit, `Root` passes on mouse and keys and knows what is focused. The controls are in `control`, and `NodeView` makes a screen
+out of `UiNode`. It draws only through `Canvas`, so it is tested without the game.
+
+- A library for screens would have to be ready for a Minecraft version before we can be. That is why there is none.
+- `NodeScreen` in `platform-mc` connects a `Root` with the game. Text fields stay those of the game (`GameTextBox`), so
+  selection, clipboard and foreign keyboards work as usual.
+- Changed sizes are only noted. The layout is calculated once before the next frame.
 
 `AdapterTest` in `app-fabric` describes what every adapter has to do. It runs in the real client with OpenGL and Vulkan.
 
@@ -83,8 +98,8 @@ and the option to turn suggestions off work as usual. Commands are left to the g
 ## One look for everything
 
 Screens describe what a button means (`UiNode.Look`), not how it looks. The colors are in `UiTheme`, which a server can
-replace, the shapes in `Theme` of the owo adapter. Colors are asked for every frame, so open screens change with them. `RoundCorners` cuts round corners out of circles made for the real pixels, so they are smooth on every
-GUI scale. The components still extend those of owo, so keyboard and narrator work like everywhere in the game.
+replace, the shapes in `Theme` of `ui`. Colors are asked for every frame, so open screens change with them. `RoundCorners` cuts round corners out of circles made for the real pixels, so they are smooth on every
+GUI scale.
 
 ## Heads belong to the first line
 
@@ -131,6 +146,8 @@ the player has chosen on this server, otherwise the one of the server, otherwise
 - Changes always go into the profile that is used. There is no way to change another one, so the chat shows every change.
 - `ServerMemory` keeps the one chosen profile of a server, so two profiles can never claim the same one. `ServersScreen`
   shows this, with the saved servers of the game from the port `Servers`.
+- `SharedProfile` is a profile as JSON for others. It comes from strangers, so sizes are limited and what is unknown is left
+  out. `ProfileSharing` copies and loads it, a file comes from the port `FileChooser`.
 
 ## A server suggests, the player decides
 

@@ -11,12 +11,12 @@ import net.minecraft.client.gui.screens.PauseScreen;
 class PauseMenuCheck {
 
     private final ClientGameTestContext context;
-    private final OwoPointer pointer;
+    private final UiPointer pointer;
     private final OpenChat mouse;
 
     PauseMenuCheck(ClientGameTestContext context) {
         this.context = context;
-        this.pointer = new OwoPointer(context);
+        this.pointer = new UiPointer(context);
         this.mouse = new OpenChat(context);
     }
 
@@ -51,7 +51,12 @@ class PauseMenuCheck {
     private void checkPlace(String when) {
         Checks.check("one button that covers no other one" + when, context.computeOnClient(mc -> {
             AbstractWidget button = button(mc);
-            return widgets(mc).stream().noneMatch(other -> other != button && other.visible && covers(button, other));
+            return widgets(mc).stream().noneMatch(other -> other != button && VersionedTests.isVisible(other) && covers(button, other));
+        }));
+        Checks.check("it stands in the row of icons" + when, context.computeOnClient(mc -> {
+            AbstractWidget button = button(mc);
+            return widgets(mc).stream().anyMatch(other -> other != button && other.getY() == button.getY()
+                    && other.getWidth() == button.getWidth());
         }));
     }
 

@@ -12,10 +12,12 @@ import com.arematics.advancedchat.api.platform.TextMeasurer;
 import com.arematics.advancedchat.api.text.TextStyle;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.core.ChatSettings;
+import com.arematics.advancedchat.core.FakeClipboard;
 import com.arematics.advancedchat.core.FakeScreens;
 import com.arematics.advancedchat.core.profile.Profile;
 import com.arematics.advancedchat.core.profile.ProfileData;
 import com.arematics.advancedchat.core.profile.ProfilePage;
+import com.arematics.advancedchat.core.profile.ProfileSharing;
 import com.arematics.advancedchat.core.profile.Profiles;
 import com.arematics.advancedchat.core.server.ServerConfig;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,7 +35,10 @@ class SettingsScreenTest {
 
     @BeforeEach
     void setUp() {
-        ProfilePage page = new ProfilePage(profiles, List::of, (key, arguments) -> key, () -> { }, () -> { });
+        ProfileSharing sharing = new ProfileSharing(
+                profiles, new FakeClipboard(), (maxBytes, onChosen) -> { }, () -> { }
+        );
+        ProfilePage page = new ProfilePage(profiles, List::of, (key, arguments) -> key, sharing, () -> { }, () -> { });
         SettingsScreen.open(
                 screens, page, ChatSettings.PAGES,
                 List.of(new SettingsLink("extra", "input", () -> opened = true)), settings,

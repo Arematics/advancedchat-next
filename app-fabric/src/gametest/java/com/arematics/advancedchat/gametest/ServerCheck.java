@@ -27,12 +27,12 @@ class ServerCheck {
 
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
-    private final OwoPointer pointer;
+    private final UiPointer pointer;
 
     ServerCheck(ClientGameTestContext context, AdvancedChat chat) {
         this.context = context;
         this.chat = chat;
-        this.pointer = new OwoPointer(context);
+        this.pointer = new UiPointer(context);
     }
 
     void run() {

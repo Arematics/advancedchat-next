@@ -116,7 +116,7 @@ public class ConfigScreen implements UiHandler {
                 .filter(tab -> !tab.startInput().isBlank())
                 .map(tab -> tab.name() + " → " + tab.startInput().strip())
                 .collect(Collectors.joining(", "));
-        if (!written.isEmpty()) nodes.add(new UiNode.Label(ChatText.of(shorten(written), Form.DESCRIPTION)));
+        if (!written.isEmpty()) nodes.add(Form.entry(ChatText.of(shorten(written), Form.DESCRIPTION), ""));
 
         nodes.add(form.toggle(AUTO_UPDATE, autoUpdate));
         if (config.theme().logo() != null) nodes.add(form.toggle(LOGO, showLogo));

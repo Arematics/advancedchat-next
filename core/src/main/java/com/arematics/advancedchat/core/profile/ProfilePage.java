@@ -28,12 +28,18 @@ public class ProfilePage {
     private static final String CREATE = PREFIX + "create";
     private static final String SERVERS = PREFIX + "servers";
     private static final String DUPLICATE = PREFIX + "duplicate";
+    private static final String SHARE = PREFIX + "share";
+    private static final String PASTE = PREFIX + "paste";
+    private static final String FILE = PREFIX + "file";
+    private static final String SHARE_ROW = PREFIX + "share_row";
+    private static final String LOAD_ROW = PREFIX + "load_row";
     private static final int NAMED_SERVERS = 3;
 
     private final Profiles profiles;
     private final Form form;
     private final Translator translator;
     private final Servers servers;
+    private final ProfileSharing sharing;
     private final Runnable openSetup;
     private final Runnable openServers;
     private String confirming = "";
@@ -42,6 +48,7 @@ public class ProfilePage {
             @NotNull Profiles profiles,
             @NotNull Servers servers,
             @NotNull Translator translator,
+            @NotNull ProfileSharing sharing,
             @NotNull Runnable openSetup,
             @NotNull Runnable openServers
     ) {
@@ -49,6 +56,7 @@ public class ProfilePage {
         this.servers = servers;
         this.form = new Form("advancedchat.profile", translator);
         this.translator = translator;
+        this.sharing = sharing;
         this.openSetup = openSetup;
         this.openServers = openServers;
     }
@@ -95,6 +103,8 @@ public class ProfilePage {
         }
         String duplicate = server == null ? "duplicate.description" : "duplicate.server";
         rows.add(row(form.text("duplicate"), form.text(duplicate), button(DUPLICATE, "duplicate.button", Look.NORMAL)));
+        rows.add(new UiNode.Slot(SHARE_ROW, shareRow("")));
+        rows.add(new UiNode.Slot(LOAD_ROW, loadRow("")));
         String reset = server == null ? "reset.description" : "reset.server";
         rows.add(row(form.text("reset"), form.text(reset), question(RESET)));
         if (!active.isStandard()) {
@@ -121,6 +131,22 @@ public class ProfilePage {
             return false;
         }
         switch (id) {
+            case SHARE -> {
+                sharing.copy(nameOf(profiles.active(), translator));
+                view.replace(SHARE_ROW, shareRow(form.text("share.copied")));
+                return false;
+            }
+            case PASTE -> {
+                boolean isLoaded = sharing.paste(newName());
+                if (!isLoaded) showMistake(view, "load.nothing_copied");
+                return isLoaded;
+            }
+            case FILE -> {
+                sharing.chooseFile(newName(), isLoaded -> {
+                    if (!isLoaded) showMistake(view, "load.wrong_file");
+                });
+                return false;
+            }
             case SERVER -> openSetup.run();
             case SERVERS -> openServers.run();
             case CREATE -> profiles.create(newName());
@@ -187,6 +213,23 @@ public class ProfilePage {
         int number = names.size() + 1;
         while (names.contains(form.text("new_name", number))) number++;
         return form.text("new_name", number);
+    }
+
+    private void showMistake(UiView view, String key) {
+        view.replace(LOAD_ROW, loadRow(form.text(key)));
+    }
+
+    private UiNode shareRow(String result) {
+        ChatText name = ChatText.of(form.text("share")).append(ChatText.of("  " + result, Form.DESCRIPTION));
+        return Form.entry(name, form.text("share.description"), button(SHARE, "share.button", Look.NORMAL));
+    }
+
+    private UiNode loadRow(String mistake) {
+        ChatText name = ChatText.of(form.text("load")).append(ChatText.of("  " + mistake, Form.WARNING));
+        return Form.entry(
+                name, form.text("load.description"),
+                button(PASTE, "load.paste", Look.NORMAL), button(FILE, "load.file", Look.NORMAL)
+        );
     }
 
     private UiNode question(String id) {

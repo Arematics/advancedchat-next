@@ -9,6 +9,7 @@ profile, no setting.
 | The server is newer | A tab, filter, window, color or setting the mod does not know is left out, the rest works. After an update of the mod the missing parts arrive, also if the server has changed nothing. |
 | Files are from an older version | Everything is kept, new values get a default |
 | Files are from a newer version | A profile that cannot be read is left out, the others stay. The whole file is kept as `profiles.json.broken`. |
+| A shared profile is from another version | Settings, tabs and filters the mod does not know are left out, the rest is loaded. |
 
 Mods up to 0.2.0-beta.1 refuse the whole setup of a newer server instead, and lose all profiles except the standard one if a
 single one cannot be read.

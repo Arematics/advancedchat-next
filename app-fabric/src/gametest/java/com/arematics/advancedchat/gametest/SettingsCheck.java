@@ -21,10 +21,10 @@ import com.arematics.advancedchat.core.config.Layer;
 import com.arematics.advancedchat.core.config.Settings;
 import com.arematics.advancedchat.core.config.SettingsFile;
 import com.arematics.advancedchat.core.layout.TabEditor;
+import com.arematics.advancedchat.ui.Container;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
-import io.wispforest.owo.ui.core.ParentUIComponent;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
@@ -40,12 +40,12 @@ class SettingsCheck {
 
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
-    private final OwoPointer pointer;
+    private final UiPointer pointer;
 
     SettingsCheck(ClientGameTestContext context, AdvancedChat chat) {
         this.context = context;
         this.chat = chat;
-        this.pointer = new OwoPointer(context);
+        this.pointer = new UiPointer(context);
     }
 
     void run() {
@@ -132,6 +132,7 @@ class SettingsCheck {
 
         pointer.click("page:players");
         pointer.waitFor("players.pattern");
+        pointer.scrollTo("players.pattern");
         pointer.click("players.pattern");
         context.getInput().typeChars("^(a");
         context.waitTicks(2);
@@ -324,9 +325,9 @@ class SettingsCheck {
 
     private void typeColor(String color) {
         context.runOnClient(mc -> {
-            ParentUIComponent row = (ParentUIComponent) ((ParentUIComponent) pointer.find("time.color")).children().getFirst();
-            row.children().getFirst().id("time.color.swatch");
-            row.children().getLast().id("time.color.text");
+            Container row = (Container) ((Container) pointer.find("time.color")).children().getFirst();
+            row.children().getFirst().setId("time.color.swatch");
+            row.children().getLast().setId("time.color.text");
         });
         pointer.click("time.color.text");
         context.getInput().pressKey(InputConstants.KEY_END);

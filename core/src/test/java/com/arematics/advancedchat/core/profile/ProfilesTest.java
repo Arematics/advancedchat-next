@@ -18,11 +18,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 import com.arematics.advancedchat.api.platform.Servers.Server;
 import com.arematics.advancedchat.api.platform.Translator;
+import com.arematics.advancedchat.api.text.ChatText;
 import com.arematics.advancedchat.api.ui.UiNode;
 import com.arematics.advancedchat.api.ui.UiTheme;
 import com.arematics.advancedchat.api.ui.UiView;
+import com.arematics.advancedchat.core.FakeClipboard;
 import com.arematics.advancedchat.core.FakeScreens;
 import com.arematics.advancedchat.core.FixedWidth;
 import com.arematics.advancedchat.core.filter.ChatFilter;
@@ -56,6 +59,9 @@ class ProfilesTest implements Profiles.Listener {
     private Instant now = Instant.EPOCH;
     private Profiles profiles;
     private ServerLink link;
+    private final FakeClipboard clipboard = new FakeClipboard();
+    private ProfileSharing sharing;
+    private Consumer<String> fileDialog;
 
     ProfilesTest() {
         start();
@@ -446,7 +452,7 @@ class ProfilesTest implements Profiles.Listener {
     @Test
     void thePageManagesProfiles() {
         ProfilePage page = new ProfilePage(
-                profiles, List::of, (key, arguments) -> key + List.of(arguments), () -> { }, () -> { }
+                profiles, List::of, (key, arguments) -> key + List.of(arguments), sharing, () -> { }, () -> { }
         );
         Map<String, UiNode> replaced = new HashMap<>();
         UiView view = new UiView() {
@@ -589,9 +595,39 @@ class ProfilesTest implements Profiles.Listener {
     }
 
     @Test
+    void profilesAreSharedAndLoaded() {
+        ProfilePage page = new ProfilePage(
+                profiles, List::of, (key, arguments) -> key + List.of(arguments), sharing, () -> { }, () -> { }
+        );
+        UiView view = screens.open(ChatText.EMPTY, page.content(), null, null);
+        assertFalse(page.onClick("profile:paste", view));
+        assertTrue(screens.replaced().get("profile:load_row").toString().contains("load.nothing_copied"));
+        assertEquals(1, profiles.all().size());
+
+        profiles.create("Work");
+        profiles.setSettings(Map.of("time.enabled", "true"));
+        assertFalse(page.onClick("profile:share", view));
+        assertTrue(screens.replaced().get("profile:share_row").toString().contains("share.copied"));
+        String shared = clipboard.clipboard();
+        profiles.delete();
+        assertTrue(page.onClick("profile:paste", view));
+        assertEquals("Work", active().name());
+        assertEquals(Map.of("time.enabled", "true"), active.settings());
+        assertEquals(List.of("saved"), toasts);
+
+        page.onClick("profile:file", view);
+        assertEquals(2, profiles.all().size());
+        fileDialog.accept(null);
+        assertTrue(screens.replaced().get("profile:load_row").toString().contains("load.wrong_file"));
+        fileDialog.accept(shared);
+        assertEquals(List.of("advancedchat.profile.standard[]", "Work", "Work (2)"), names(page));
+        assertEquals(profiles.all().getLast(), active);
+    }
+
+    @Test
     void theNameOfACopyFits() {
         ProfilePage page = new ProfilePage(
-                profiles, List::of, (key, arguments) -> "Copy of " + arguments[0], () -> { }, () -> { }
+                profiles, List::of, (key, arguments) -> "Copy of " + arguments[0], sharing, () -> { }, () -> { }
         );
         profiles.create("x".repeat(Profile.MAX_NAME));
         page.onClick("profile:duplicate", null);
@@ -641,7 +677,7 @@ class ProfilesTest implements Profiles.Listener {
         List<Server> listed = List.of(
                 new Server("One", "1", null), new Server("Two", "2", null), new Server("Three", "3", null)
         );
-        ProfilePage page = new ProfilePage(profiles, () -> listed, ProfilesTest::translate, () -> { }, () -> { });
+        ProfilePage page = new ProfilePage(profiles, () -> listed, ProfilesTest::translate, sharing, () -> { }, () -> { });
         assertTrue(page.content().toString().contains("single_player[], One, Two, servers.more[1]"));
         profiles.create("Work");
         profiles.assign("2", true);
@@ -885,6 +921,9 @@ class ProfilesTest implements Profiles.Listener {
     private void start() {
         profiles = new Profiles(stored, this);
         use(profiles.active());
+        sharing = new ProfileSharing(
+                profiles, clipboard, (maxBytes, onChosen) -> fileDialog = onChosen, () -> toasts.add("saved")
+        );
         link = new ServerLink(profiles, () -> now, problems::add);
     }
 

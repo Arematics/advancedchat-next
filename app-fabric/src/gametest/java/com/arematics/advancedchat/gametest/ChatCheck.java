@@ -173,24 +173,17 @@ class ChatCheck {
         });
         double resizing = measure(mc -> {
             mc.options.chatWidth().set(0.5);
-            draw(mc);
+            VersionedTests.drawChat(mc);
         });
         double drawing = measure(mc -> {
             for (int index = 0; index < 100; index++) {
-                draw(mc);
+                VersionedTests.drawChat(mc);
             }
         }) / 100;
         context.runOnClient(mc -> mc.options.chatWidth().set(1.0));
         Checks.equal("history keeps many messages", MANY, chat.history().messages().size());
         Checks.passed(String.format("timing: %.1f ms for %d messages, %.1f ms for a new width, %.3f ms per frame",
                                     adding, MANY, resizing, drawing));
-    }
-
-    private void draw(Minecraft minecraft) {
-        GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(minecraft, new GuiRenderState(), 0, 0);
-        component(minecraft).extractRenderState(
-                graphics, minecraft.font, 0, 0, 0, ChatComponent.DisplayMode.FOREGROUND, false
-        );
     }
 
     private double measure(Consumer<Minecraft> task) {

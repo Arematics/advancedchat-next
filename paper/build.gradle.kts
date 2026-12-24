@@ -1,6 +1,6 @@
-val paperVersion = providers.gradleProperty("paper_version").get()
+val minecraftName = property("minecraft_name").toString()
 
-base.archivesName = "advancedchat-next-paper"
+base.archivesName = "advancedchat-next-paper-mc$minecraftName"
 
 repositories {
     maven("https://repo.papermc.io/repository/maven-public/") { name = "papermc" }
@@ -9,7 +9,7 @@ repositories {
 val bundled = configurations.create("bundled") { isTransitive = false }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:$paperVersion")
+    compileOnly("io.papermc.paper:paper-api:${property("paper_version")}")
     api(project(":api"))
     implementation(project(":core"))
     implementation(project(":server"))
@@ -21,12 +21,4 @@ dependencies {
 tasks.jar {
     from(rootProject.file("LICENSE")) { into("META-INF") }
     from(bundled.elements.map { files -> files.map { zipTree(it) } })
-}
-
-tasks.processResources {
-    val version = project.version.toString()
-    inputs.property("version", version)
-    filesMatching("plugin.yml") {
-        expand("version" to version)
-    }
 }

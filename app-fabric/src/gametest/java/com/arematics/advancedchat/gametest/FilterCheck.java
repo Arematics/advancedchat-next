@@ -16,6 +16,7 @@ import com.arematics.advancedchat.core.filter.Notice;
 import com.arematics.advancedchat.core.filter.Replacement;
 import com.arematics.advancedchat.core.layout.Layout;
 import com.arematics.advancedchat.core.layout.TabEditor;
+import com.arematics.advancedchat.ui.control.TextField;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -35,12 +36,12 @@ class FilterCheck {
 
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
-    private final OwoPointer pointer;
+    private final UiPointer pointer;
 
     FilterCheck(ClientGameTestContext context, AdvancedChat chat) {
         this.context = context;
         this.chat = chat;
-        this.pointer = new OwoPointer(context);
+        this.pointer = new UiPointer(context);
     }
 
     void run() {
@@ -268,7 +269,7 @@ class FilterCheck {
         context.waitTick();
         context.takeScreenshot("filter-symbols-editor");
         String copied = context.computeOnClient(mc -> {
-            EditBox box = (EditBox) pointer.find("text");
+            EditBox box = (EditBox) ((TextField) pointer.find("text")).box();
             box.setHighlightPos(0);
             return box.getHighlighted();
         });

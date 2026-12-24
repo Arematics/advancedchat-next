@@ -4,16 +4,26 @@ Every version has a section here, it becomes the text of the release. Write for 
 
 ## Unreleased
 
+## 0.3.0
+
+The first full release, for Minecraft 26.3 and 26.4. The betas are over: your settings, profiles and the setups of servers
+keep working after updates.
+
 ### Added
 
+- **Minecraft 26.4.** Every release now has one file for each Minecraft version, look for `mc26.3` or `mc26.4` in its name.
+  There is still only one plugin for Velocity
 - When a server suggests a setup, your chat shows it right in the game: with its windows, tabs, filters and colors, and with
   example messages. A small panel beside it has the options and *Use it*
 - Highlight your name when another player writes it, with your own color and a sound if you like: *Players → Highlight my name*.
   Both are off at first
+- Share a profile with friends: *Profile → Share profile* copies it as JSON. *Load profile* adds it again, from what you have
+  copied or from a file
 - For servers: `examples` in a setup are the messages of its preview
 
 ### Changed
 
+- The screens do not need owo-lib any more. They look and work as before, and the file is smaller
 - Settings, tabs and filters fit more on the screen. Point at a name to see its explanation
 
 ### Fixed

@@ -18,11 +18,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
@@ -37,13 +35,13 @@ class LayoutCheck {
 
     private final ClientGameTestContext context;
     private final AdvancedChat chat;
-    private final OwoPointer pointer;
+    private final UiPointer pointer;
     private final OpenChat open;
 
     LayoutCheck(ClientGameTestContext context, AdvancedChat chat) {
         this.context = context;
         this.chat = chat;
-        this.pointer = new OwoPointer(context);
+        this.pointer = new UiPointer(context);
         this.open = new OpenChat(context);
     }
 
@@ -260,7 +258,7 @@ class LayoutCheck {
             chat.layout().setLayout(new Layout(tabs, windows));
             chat.history().configure(10000, 0);
             component(mc).clearMessages(false);
-            draw(mc);
+            VersionedTests.drawChat(mc);
         });
         double adding = measure(mc -> {
             for (int index = 0; index < 10000; index++) {
@@ -269,7 +267,7 @@ class LayoutCheck {
         });
         double drawing = measure(mc -> {
             for (int index = 0; index < 100; index++) {
-                draw(mc);
+                VersionedTests.drawChat(mc);
             }
         }) / 100;
         Checks.equal("long history", 10000, chat.history().messages().size());
@@ -298,13 +296,6 @@ class LayoutCheck {
         context.waitTick();
         context.takeScreenshot("tabs-many-end");
         open.close();
-    }
-
-    private void draw(Minecraft minecraft) {
-        GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(minecraft, new GuiRenderState(), 0, 0);
-        component(minecraft).extractRenderState(
-                graphics, minecraft.font, 0, 0, 0, ChatComponent.DisplayMode.FOREGROUND, false
-        );
     }
 
     private double measure(Consumer<Minecraft> task) {

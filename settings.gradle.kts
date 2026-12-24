@@ -5,14 +5,22 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        id("net.fabricmc.fabric-loom") version "1.18.4"
+        id("net.fabricmc.fabric-loom") version "1.19.7"
     }
 }
 
 rootProject.name = "advancedchat-next"
 
-include("api", "core")
+include("api", "core", "ui", "server", "velocity")
 
-include("platform-mc-26.3", "ui-owo", "app-fabric")
+val perMinecraftVersion = listOf("platform-mc", "app-fabric", "paper")
 
-include("server", "paper", "velocity")
+file("versions").listFiles { folder -> folder.resolve("version.properties").exists() }!!.sorted().forEach { version ->
+    perMinecraftVersion.forEach { module ->
+        val folder = version.resolve(module)
+        folder.mkdirs()
+        include("$module-${version.name}")
+        project(":$module-${version.name}").projectDir = folder
+        project(":$module-${version.name}").buildFileName = "../../../$module/build.gradle.kts"
+    }
+}

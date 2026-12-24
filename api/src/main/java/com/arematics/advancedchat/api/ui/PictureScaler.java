@@ -2,6 +2,10 @@ package com.arematics.advancedchat.api.ui;
 
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Makes pictures smaller without losing thin lines, which happens if the game draws them directly: it only skips pixels.
+ * Uses a Lanczos filter, since an average looks blurry.
+ */
 public final class PictureScaler {
 
     private static final int REACH = 3;
@@ -10,6 +14,10 @@ public final class PictureScaler {
     private PictureScaler() {
     }
 
+    /**
+     * @param argb rows from top to bottom
+     * @return the same picture in the new size
+     */
     public static int @NotNull [] scale(int @NotNull [] argb, int width, int height, int newWidth, int newHeight) {
         float[][] rows = new float[height][];
         for (int y = 0; y < height; y++) rows[y] = row(argb, y * width, width);
@@ -23,6 +31,7 @@ public final class PictureScaler {
         return result;
     }
 
+    /** Mixes whole rows, every new one out of those around its place. */
     private static float[][] shrink(float[][] rows, int size) {
         double step = (double) rows.length / size;
         double stretch = Math.max(1, step);
@@ -57,6 +66,7 @@ public final class PictureScaler {
         return columns;
     }
 
+    /** Colors are multiplied with the opacity, otherwise invisible pixels would darken the edges. */
     private static float[] row(int[] argb, int start, int width) {
         float[] row = new float[width * CHANNELS];
         for (int x = 0; x < width; x++) {

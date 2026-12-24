@@ -2,6 +2,15 @@ package com.arematics.advancedchat.api.ui;
 
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Colors of all screens and menus, so everything looks like one piece. All other shades follow from these, and they are
+ * adjusted so that text always stays readable.
+ *
+ * @param accent     for what is chosen or important
+ * @param background of screens
+ * @param border     around screens, menus and open chat windows; null for a quiet one and none around chat windows
+ * @param logo       at the top of screens, or null for none
+ */
 public record UiTheme(int accent, int background, @Nullable Integer border, @Nullable Picture logo) {
 
     public static final UiTheme DEFAULT = new UiTheme(0xFFAA00, 0x141519, null, null);
@@ -45,6 +54,7 @@ public record UiTheme(int accent, int background, @Nullable Integer border, @Nul
         return mix(background, LIGHT, 0.225f);
     }
 
+    /** @return the border, or a quiet one if there is none */
     public int outline() {
         return border == null ? mix(background, LIGHT, 0.13f) : border;
     }

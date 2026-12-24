@@ -1,6 +1,6 @@
 # paper
 
-Plugin for a Paper 26.3 server without a proxy. With a proxy use [`velocity`](../velocity). How to use it is described in
+Plugin for a Paper server without a proxy, built once for every Minecraft version. With a proxy use [`velocity`](../velocity). How to use it is described in
 [docs/server.md](../docs/server.md).
 
 Only contains what needs Bukkit: events, command and `AdvancedChatService` for other plugins. The rest is in

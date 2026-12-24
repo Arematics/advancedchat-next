@@ -5,6 +5,7 @@
   "client": [
     "BackgroundAppMixin",
     "ClipboardMixin",
+    "FileDialogMixin",
     "GraphicsApiMixin",
     "HiddenWindowMixin",
     "NarratorMixin",

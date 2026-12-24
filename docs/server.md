@@ -5,14 +5,14 @@ anything. There is one for a proxy and one for a server without a proxy:
 
 | You have | Install | Files are in |
 |---|---|---|
-| A network with Velocity | `advancedchat-next-velocity-<version>.jar`, only on the proxy | `plugins/advancedchat-next` |
-| One server without a proxy | `advancedchat-next-paper-<version>.jar`, needs Paper 26.3 | `plugins/AdvancedChatNext` |
+| A network with Velocity | `advancedchat-next-velocity-<version>.jar`, only on the proxy. Minecraft 26.4 needs a Velocity that knows it, for example 4.4.1 | `plugins/advancedchat-next` |
+| One server without a proxy | `advancedchat-next-paper-mc26.4-<version>.jar`, the one for your Minecraft version | `plugins/AdvancedChatNext` |
 
 ```bash
-./gradlew :velocity:jar :paper:jar
+./gradlew :velocity:jar :paper-26.4:jar
 ```
 
-They are in `build/libs` of each module and need Java 25. The first start creates examples. The files are the same for both.
+They are in `velocity/build/libs` and `versions/26.4/paper/build/libs` and need Java 25. The first start creates examples. The files are the same for both.
 
 **A network is one server for the mod.** Players are asked once, use one profile everywhere and notice nothing when they
 change the server. If a server behind the proxy has the plugin as well, it is ignored and the proxy writes a warning.

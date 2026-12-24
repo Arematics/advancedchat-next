@@ -2,8 +2,10 @@ package com.arematics.advancedchat.api.ui;
 
 import org.jetbrains.annotations.NotNull;
 
+/** Reacts to what the player does on a screen. Ids are those of the {@link UiNode}s. */
 public interface UiHandler {
 
+    /** A button was pressed. */
     void onClick(@NotNull String id);
 
     /** @param value the new value as text; toggles report "true" or "false", colors "#RRGGBB" */
