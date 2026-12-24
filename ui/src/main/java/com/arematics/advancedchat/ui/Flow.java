@@ -45,7 +45,7 @@ public class Flow extends Container {
     protected void measureChildren(int spaceWidth, int spaceHeight) {
         children.stream().filter(child -> !isExpanding(child)).forEach(child -> child.resize(spaceWidth, spaceHeight));
 
-        int used = children.stream().filter(child -> !isExpanding(child)).mapToInt(this::length).sum() + gaps();
+        int used = shown().stream().filter(child -> !isExpanding(child)).mapToInt(this::length).sum() + gaps();
         int freeWidth = isRow() ? Math.max(0, spaceWidth - used) : spaceWidth;
         int freeHeight = isRow() ? spaceHeight : Math.max(0, spaceHeight - used);
         children.stream().filter(this::isExpanding).forEach(child -> child.resize(freeWidth, freeHeight));
@@ -55,7 +55,7 @@ public class Flow extends Container {
     protected void placeChildren() {
         int room = height() - padding().vertical();
         int position = 0;
-        for (Element child : children) {
+        for (Element child : shown()) {
             int left = x() + padding().left() + child.margins().left();
             int top = y() + padding().top() + child.margins().top();
             if (isRow()) {
@@ -69,23 +69,31 @@ public class Flow extends Container {
 
     @Override
     protected int contentWidth() {
-        int content = isRow() ? totalLength() : children.stream().mapToInt(Element::fullWidth).max().orElse(0);
+        int content = isRow() ? totalLength() : shown().stream().mapToInt(Element::fullWidth).max().orElse(0);
         return content + padding().horizontal();
     }
 
     @Override
     protected int contentHeight() {
-        int content = isRow() ? children.stream().mapToInt(Element::fullHeight).max().orElse(0) : totalLength();
+        int content = isRow() ? shown().stream().mapToInt(Element::fullHeight).max().orElse(0) : totalLength();
         return content + padding().vertical();
     }
 
     private int totalLength() {
-        return children.stream().mapToInt(this::length).sum() + gaps();
+        return shown().stream().mapToInt(this::length).sum() + gaps();
     }
 
-    /** @return less than nothing without any children, so an empty element does not double the gap around it */
     private int gaps() {
-        return gap * (children.size() - 1);
+        return gap * Math.max(0, shown().size() - 1);
+    }
+
+    /** An empty child takes no room, not even the gap around it. */
+    private List<Element> shown() {
+        return children.stream().filter(child -> !(child instanceof Flow flow && flow.isEmpty())).toList();
+    }
+
+    private boolean isEmpty() {
+        return tall().isContent() && shown().isEmpty();
     }
 
     private int length(Element child) {

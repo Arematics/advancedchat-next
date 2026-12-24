@@ -71,7 +71,7 @@ public class NodeView implements UiView {
         this.root = new Root(platform, place == null ? CENTER : place);
         this.builder = new NodeBuilder(root, handler, symbols, theme);
         this.header = createHeader();
-        this.panel = new Flow(Direction.COLUMN, Length.content(), Length.content(), NodeBuilder.GAP);
+        this.panel = new Flow(Direction.COLUMN, Length.content(), Length.content(), NodeBuilder.SECTION_GAP);
         panel.setPadding(Insets.all(PADDING));
         panel.setBackground(theme.panel());
         panel.add(header).add(builder.createRoot(content));

@@ -16,8 +16,9 @@ import org.jetbrains.annotations.NotNull;
 /** A line of a list that lights up and explains itself when the player points at it. */
 public class EntryRow extends Flow {
 
-    private static final Insets PADDING = new Insets(1, 1, 8, 6);
+    private static final Insets PADDING = new Insets(2, 2, 8, 6);
     private static final int HINT_WIDTH = 220;
+    private static final int HINT_DISTANCE = 2;
     private static final int HINT_PADDING = 5;
     private static final int LINE_GAP = 2;
 
@@ -30,7 +31,7 @@ public class EntryRow extends Flow {
         this.theme = theme;
         this.content = content;
         this.hint = hint;
-        add(new Flow(Direction.COLUMN, Length.fixed(0), Length.fixed(Theme.CONTROL_HEIGHT), 0));
+        add(new Flow(Direction.COLUMN, Length.fixed(0), Length.fixed(Theme.FIELD_HEIGHT), 0));
         add(content);
         setPadding(PADDING);
     }
@@ -53,8 +54,8 @@ public class EntryRow extends Flow {
         int hintWidth = lines.stream().mapToInt(font::width).max().orElse(0) + 2 * HINT_PADDING;
         int hintHeight = lines.size() * lineHeight - LINE_GAP + 2 * HINT_PADDING;
         int left = Math.max(0, Math.min(x() + HINT_PADDING, root().width() - hintWidth));
-        boolean fitsBelow = bottom() + 1 + hintHeight <= root().height();
-        int top = fitsBelow ? bottom() + 1 : y() - 1 - hintHeight;
+        boolean fitsBelow = bottom() + HINT_DISTANCE + hintHeight <= root().height();
+        int top = fitsBelow ? bottom() + HINT_DISTANCE : y() - HINT_DISTANCE - hintHeight;
         theme.outlined(
                 frame.canvas(), left, top, hintWidth, hintHeight,
                 theme.look().controlPointed(), theme.look().background()

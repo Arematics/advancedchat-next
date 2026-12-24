@@ -81,7 +81,7 @@ A server can suggest tabs, filters, settings and its own colors, with a differen
 what it contains before you accept it. Updates arrive automatically or after asking you.
 
 An accepted setup is a **profile** with its own settings, filters, tabs and windows. You can create more of them,
-duplicate them and choose the servers each one is used on.
+duplicate them, share them as JSON, load shared ones and choose the servers each one is used on.
 
 ## Try it out
 

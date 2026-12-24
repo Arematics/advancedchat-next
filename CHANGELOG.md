@@ -17,6 +17,8 @@ keep working after updates.
   example messages. A small panel beside it has the options and *Use it*
 - Highlight your name when another player writes it, with your own color and a sound if you like: *Players → Highlight my name*.
   Both are off at first
+- Share a profile with friends: *Profile → Share profile* copies it as JSON. *Load profile* adds it again, from what you have
+  copied or from a file
 - For servers: `examples` in a setup are the messages of its preview
 
 ### Changed

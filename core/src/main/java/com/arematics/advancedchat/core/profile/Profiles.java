@@ -117,6 +117,10 @@ public class Profiles implements ServerLink.Receiver {
         add(active.copy(name));
     }
 
+    void load(@NotNull Profile shared) {
+        add(shared);
+    }
+
     private void add(Profile created) {
         profiles.add(created);
         select(created);

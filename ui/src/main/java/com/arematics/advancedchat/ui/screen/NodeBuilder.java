@@ -34,11 +34,15 @@ import org.jetbrains.annotations.Nullable;
 class NodeBuilder {
 
     static final int GAP = 4;
+    static final int SECTION_GAP = 6;
 
     private static final int ROW_GAP = 6;
     private static final int UNBOUNDED_SIZE = 150;
     private static final int SLIDER_WIDTH = 80;
     private static final int PAGE_GAP = 2;
+    private static final int ENTRY_GAP = 3;
+    private static final Insets CONTROL_MARGINS = new Insets(ENTRY_GAP, ENTRY_GAP, 0, 0);
+    private static final Insets ENTRY_TEXT_MARGINS = new Insets(3, 3, 0, 0);
     private static final int SCROLLBAR_GAP = 3;
     private static final Insets CARD_PADDING = new Insets(5, 5, 8, 8);
 
@@ -137,6 +141,9 @@ class NodeBuilder {
     private Element createEntry(UiNode.Entry entry, Space space) {
         UiNode.Group row = new UiNode.Group(Direction.ROW, false, entry.content());
         Flow content = createFlow(row, Length.expand(100), Length.content(), rowSpace(row));
+        content.children().stream()
+                .filter(Label.class::isInstance)
+                .forEach(label -> label.setMargins(ENTRY_TEXT_MARGINS));
         return new EntryRow(theme, space.wide, content, withSymbols(entry.hint()));
     }
 
@@ -217,11 +224,21 @@ class NodeBuilder {
     }
 
     private Flow createFlow(UiNode.Group group, Length width, Length height, Space childSpace) {
-        boolean dense = group.children().stream().anyMatch(this::isDense);
-        int gap = dense ? PAGE_GAP : group.direction() == Direction.ROW ? ROW_GAP : GAP;
-        Flow flow = new Flow(group.direction(), width, height, gap);
-        group.children().forEach(child -> flow.add(create(child, childSpace)));
+        boolean hasEntries = group.children().stream().anyMatch(this::isEntry);
+        Flow flow = new Flow(group.direction(), width, height, gap(group, hasEntries));
+        for (UiNode child : group.children()) {
+            Element element = create(child, childSpace);
+            if (hasEntries && isControl(child)) element.setMargins(CONTROL_MARGINS);
+            flow.add(element);
+        }
         return flow;
+    }
+
+    private int gap(UiNode.Group group, boolean hasEntries) {
+        if (hasEntries) return ENTRY_GAP;
+        if (group.children().stream().anyMatch(this::isPage)) return PAGE_GAP;
+        if (group.direction() == Direction.ROW) return ROW_GAP;
+        return group.children().stream().anyMatch(this::fillsHeight) ? SECTION_GAP : GAP;
     }
 
     private Space rowSpace(UiNode.Group group) {
@@ -229,9 +246,17 @@ class NodeBuilder {
         return new Space(Length.expand((int) (100 / Math.max(1, flexible))), Length.fill(100));
     }
 
-    private boolean isDense(UiNode node) {
-        if (node instanceof UiNode.Slot slot) return isDense(slot.content());
-        return node instanceof UiNode.Entry || node instanceof UiNode.Button button
+    private boolean isEntry(UiNode node) {
+        if (node instanceof UiNode.Slot slot) return isEntry(slot.content());
+        return node instanceof UiNode.Entry;
+    }
+
+    private boolean isControl(UiNode node) {
+        return node instanceof UiNode.Group || node instanceof UiNode.Button;
+    }
+
+    private boolean isPage(UiNode node) {
+        return node instanceof UiNode.Button button
                 && (button.look() == Look.PAGE || button.look() == Look.OPEN_PAGE);
     }
 

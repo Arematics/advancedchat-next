@@ -146,6 +146,8 @@ the player has chosen on this server, otherwise the one of the server, otherwise
 - Changes always go into the profile that is used. There is no way to change another one, so the chat shows every change.
 - `ServerMemory` keeps the one chosen profile of a server, so two profiles can never claim the same one. `ServersScreen`
   shows this, with the saved servers of the game from the port `Servers`.
+- `SharedProfile` is a profile as JSON for others. It comes from strangers, so sizes are limited and what is unknown is left
+  out. `ProfileSharing` copies and loads it, a file comes from the port `FileChooser`.
 
 ## A server suggests, the player decides
 

@@ -22,6 +22,7 @@ import com.arematics.advancedchat.ui.FakePlatform;
 import com.arematics.advancedchat.ui.KeyPress.Key;
 import com.arematics.advancedchat.ui.Pen;
 import com.arematics.advancedchat.ui.Scroll;
+import com.arematics.advancedchat.ui.control.EntryRow;
 import com.arematics.advancedchat.ui.control.Option;
 import com.arematics.advancedchat.ui.control.StepSlider;
 import org.junit.jupiter.api.Test;
@@ -261,6 +262,29 @@ class NodeViewTest implements UiHandler {
 
         assertTrue(pen.draw(button.x() - 30, button.y() + 5).texts.contains("How loud"));
         assertFalse(pen.draw(button.x() + 2, button.y() + 5).texts.contains("How loud"));
+    }
+
+    @Test
+    void entriesHaveTheSameHeightAndDistance() {
+        open(column(
+                entry("Text", new UiNode.TextInput("text", "", 10, "")),
+                new UiNode.Slot("nothing", new UiNode.Group(Direction.COLUMN, false, List.of())),
+                entry("Toggle", new UiNode.Toggle("toggle", ChatText.EMPTY, true)),
+                entry("Button", new UiNode.Button("button", ChatText.of("Open")))
+        ));
+        List<Element> rows = new ArrayList<>();
+        view.root().visit(element -> {
+            if (element instanceof EntryRow) rows.add(element);
+        });
+
+        assertEquals(List.of(24, 24, 24), rows.stream().map(Element::height).toList());
+        assertEquals(rows.get(0).bottom() + 3, rows.get(1).y());
+        assertEquals(rows.get(1).bottom() + 3, rows.get(2).y());
+        assertEquals(rows.get(2).y() + 3, pen.find("button").y());
+    }
+
+    private static UiNode entry(String name, UiNode control) {
+        return new UiNode.Entry(List.of(new UiNode.Label(ChatText.of(name)), control), ChatText.EMPTY);
     }
 
     private Cursor cursorAt(int x, int y) {

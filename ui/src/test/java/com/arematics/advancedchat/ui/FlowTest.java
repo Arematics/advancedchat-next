@@ -76,6 +76,21 @@ class FlowTest {
         assertEquals("10,20 10x10", describe(lower));
     }
 
+    @Test
+    void emptyElementsTakeNoRoomAndNoGap() {
+        Element upper = box(Length.fixed(10), Length.fixed(10));
+        Element lower = box(Length.fixed(10), Length.fixed(10));
+        Flow slot = column(Length.fill(100), Length.content(), 0).add(column(Length.fill(100), Length.content(), 9));
+        Flow flow = column(Length.fixed(50), Length.content(), 3).add(upper).add(slot).add(lower);
+        show(flow);
+        assertEquals("10,33 10x10", describe(lower));
+        assertEquals(23, flow.height());
+
+        slot.add(box(Length.fixed(10), Length.fixed(5)));
+        root.settle();
+        assertEquals("10,41 10x10", describe(lower));
+    }
+
     private void show(Element content) {
         root.setContent(content);
         root.setScreen(200, 100);

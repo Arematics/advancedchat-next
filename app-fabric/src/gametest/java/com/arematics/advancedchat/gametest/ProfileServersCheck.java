@@ -3,6 +3,8 @@ package com.arematics.advancedchat.gametest;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Objects;
 import com.arematics.advancedchat.app.AdvancedChat;
 import com.arematics.advancedchat.core.profile.Profile;
@@ -69,6 +71,7 @@ class ProfileServersCheck {
             chat.profiles().delete();
             chat.profiles().select(chat.profiles().all().getLast());
         });
+        checkSharing();
         close();
 
         switchLanguage("de_de");
@@ -88,6 +91,52 @@ class ProfileServersCheck {
         });
         Checks.equal("without the profiles everything is as before", standard,
                      context.computeOnClient(mc -> chat.profiles().usedOn(SECOND)));
+    }
+
+    private void checkSharing() {
+        pointer.scrollTo("profile:share");
+        pointer.click("profile:share");
+        String shared = context.computeOnClient(mc -> mc.keyboardHandler.getClipboard());
+        context.waitTicks(2);
+        context.takeScreenshot("profile-shared");
+
+        chooseFile("nothing.json", "not a profile");
+        context.waitFor(mc -> !ChosenFile.isWaiting());
+        context.waitTicks(2);
+        context.takeScreenshot("profile-wrong-file");
+        Checks.equal("a wrong file changes nothing", 3, countProfiles());
+
+        chooseFile("profile.json", shared);
+        context.waitFor(mc -> chat.profiles().all().size() == 4);
+        Checks.equal("a file becomes a profile", "Play", context.computeOnClient(mc -> chat.profiles().active().name()));
+        context.runOnClient(mc -> {
+            chat.profiles().delete();
+            chat.profiles().select(chat.profiles().all().getLast());
+        });
+
+        pointer.scrollTo("profile:paste");
+        pointer.click("profile:paste");
+        Checks.equal("a copied profile can be pasted", 4, countProfiles());
+        context.runOnClient(mc -> {
+            chat.profiles().delete();
+            chat.profiles().select(chat.profiles().all().getLast());
+        });
+    }
+
+    private void chooseFile(String name, String content) {
+        try {
+            Path file = Files.createTempDirectory("advancedchat").resolve(name);
+            Files.writeString(file, content);
+            ChosenFile.set(file);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+        pointer.scrollTo("profile:file");
+        pointer.click("profile:file");
+    }
+
+    private int countProfiles() {
+        return context.computeOnClient(mc -> chat.profiles().all().size());
     }
 
     private void open() {

@@ -15,6 +15,8 @@ public record Theme(@NotNull UiPlatform platform, @NotNull Supplier<UiTheme> col
     public static final int CONTROL_HEIGHT = 18;
     public static final int SCROLLBAR_WIDTH = 3;
 
+    /** A text field has a border around it, so it is a bit larger than the other controls. */
+    static final int FIELD_HEIGHT = CONTROL_HEIGHT + 2;
     static final int RADIUS = 4;
 
     private static final int TEXT_HEIGHT = 8;

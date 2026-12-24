@@ -132,6 +132,7 @@ class SettingsCheck {
 
         pointer.click("page:players");
         pointer.waitFor("players.pattern");
+        pointer.scrollTo("players.pattern");
         pointer.click("players.pattern");
         context.getInput().typeChars("^(a");
         context.waitTicks(2);
